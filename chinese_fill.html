@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>misoup 中文科：不供詞填充與 RPG 戰鬥系統（雲端錯題同步版）</title>
+<title>misoup 中文科：不供詞填充與 RPG 戰鬥系統（26詞溫習表 & 全特效版）</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
   :root {
@@ -15,7 +15,7 @@
     --health-green: #2e7d32;
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
     background-color: #1a110a;
@@ -65,22 +65,36 @@
   }
   .hidden { display: none !important; }
 
-  .lobby-title { font-size: 2.2rem; color: var(--brass); text-shadow: 2px 2px 0 var(--wood-dark); margin-bottom: 4px; text-align: center; }
+  .lobby-title { font-size: 2.1rem; color: var(--brass); text-shadow: 2px 2px 0 var(--wood-dark); margin-bottom: 4px; text-align: center; font-weight: bold; }
   .lobby-sub { font-size: 0.92rem; margin-bottom: 14px; color: #e6d5b8; text-align: center; }
 
-  .lobby-cards { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 540px; margin: 0 auto; }
+  .lobby-cards { display: flex; flex-direction: column; align-items: center; gap: 11px; width: 100%; max-width: 560px; margin: 0 auto; }
   .lobby-card {
     background: var(--parchment); color: var(--wood-dark); border: 3px solid var(--brass);
-    border-radius: 10px; padding: 14px 16px; text-align: center; cursor: pointer;
+    border-radius: 10px; padding: 12px 16px; text-align: center; cursor: pointer;
     box-shadow: 0 4px 0 var(--wood-light), 0 6px 10px rgba(0,0,0,0.6);
     transition: transform 0.15s; display: flex; flex-direction: column; justify-content: space-between;
     width: 100%;
   }
-  .lobby-card:hover { transform: translateY(-4px); background: #fff8e7; }
-  .card-icon { font-size: 2rem; margin-bottom: 2px; }
-  .card-title { font-size: 1.25rem; font-weight: bold; margin-bottom: 2px; color: var(--blood-red); }
+  .lobby-card:hover { transform: translateY(-3px); background: #fff8e7; }
+  .card-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 2px; color: var(--blood-red); }
   .card-desc { font-size: 0.85rem; line-height: 1.35; color: var(--wood-light); margin-bottom: 8px; }
   .card-btn { background: var(--wood-light); color: var(--parchment); padding: 6px; border-radius: 5px; font-weight: bold; font-size: 0.95rem; border: 2px solid var(--wood-dark); }
+
+  /* 26詞語溫習表 */
+  #study-screen { justify-content: flex-start; padding-top: 56px; background: #1a110a; }
+  .study-wrapper {
+    width: 100%; max-width: 900px; background: var(--parchment); color: var(--wood-dark);
+    border: 4px solid var(--brass); border-radius: 12px; padding: 18px 22px;
+    overflow-y: auto; max-height: 710px;
+  }
+  .vocab-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .vocab-card {
+    background: #fff8e7; border: 2px solid var(--brass); border-radius: 8px;
+    padding: 10px 14px; display: flex; flex-direction: column; gap: 3px;
+  }
+  .blur-mask { filter: blur(6px); transition: filter 0.2s; }
+  .blur-mask:hover { filter: none; }
 
   #combat-area { flex: none; height: 280px; position: relative; background-color: #000; }
   canvas { display: block; width: 100%; height: 100%; }
@@ -131,19 +145,26 @@
     border: 2px solid var(--brass); font-size: 1.1rem; font-weight: bold;
   }
 
-  #question-section { flex: 1; padding: 18px 30px; pointer-events: auto; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-  .question-text-inline { display: block; font-size: 1.8rem; color: var(--wood-dark); font-weight: bold; line-height: 2; text-align: center; max-width: 900px; }
+  #combo-bar {
+    background: #3e2723; color: #fde047; padding: 5px 18px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.95rem; font-weight: bold; border-bottom: 2px solid var(--brass);
+  }
+  .combo-fire { color: #ff6b35; text-shadow: 0 0 8px rgba(255, 107, 53, 0.8); }
+
+  #question-section { flex: 1; padding: 14px 30px; pointer-events: auto; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .question-text-inline { display: block; font-size: 1.75rem; color: var(--wood-dark); font-weight: bold; line-height: 2; text-align: center; max-width: 900px; }
   .input-wrapper { display: inline-flex; align-items: center; margin: 0 6px; vertical-align: middle; }
   .inline-input {
     font-size: 1.65rem; padding: 2px 10px; border: none; border-bottom: 4px solid var(--wood-light);
-    background: rgba(255, 255, 255, 0.8); color: var(--blood-red); width: 190px; letter-spacing: 2px;
+    background: rgba(255, 255, 255, 0.85); color: var(--blood-red); width: 190px; letter-spacing: 2px;
     text-align: center; outline: none; font-weight: bold; font-family: inherit; border-radius: 6px 0 0 0;
   }
   .submit-btn { background: var(--health-green); border: none; border-radius: 0 6px 6px 0; color: white; font-size: 1.45rem; font-weight: bold; padding: 4px 16px; cursor: pointer; }
 
   .hint-btn {
-    margin-top: 12px; background: #b45309; color: #fff8e7; border: 2px solid var(--wood-dark);
-    padding: 5px 14px; border-radius: 8px; font-size: 0.95rem; font-weight: bold; cursor: pointer;
+    margin-top: 10px; background: #b45309; color: #fff8e7; border: 2px solid var(--wood-dark);
+    padding: 5px 14px; border-radius: 8px; font-size: 0.92rem; font-weight: bold; cursor: pointer;
     box-shadow: 0 3px 0 var(--wood-dark);
   }
   .hint-btn:hover { background: #d97706; }
@@ -160,6 +181,7 @@
 <div id="game-container">
 
   <div id="top-controls">
+    <button class="control-btn" onclick="openChiStudyOverlay()" title="查看26個詞語溫習表">📚 詞語表</button>
     <button class="control-btn" onclick="backToLobby()" title="返回中文模式大廳">📋 模式</button>
     <button id="mute-btn" class="control-btn" onclick="toggleMute()" title="音效開關">🔊</button>
     <button id="fullscreen-btn" class="control-btn" onclick="toggleFullscreen()" title="全螢幕">⛶</button>
@@ -167,26 +189,49 @@
 
   <div id="lobby-screen" class="overlay-screen">
     <h1 class="lobby-title">✍️ 中文不供詞填充 & RPG 戰鬥特訓 ✍️</h1>
-    <p class="lobby-sub">連接 Google Sheet「Chi」題庫，錯題本支援雲端帳戶同步，英雄星級與治療/冰凍特效全面生效！</p>
+    <p class="lobby-sub">內建 26 個指定詞語溫習卡、部隊血條與投射物特效、錯第 1 次智能逐字提示！</p>
 
     <div class="lobby-cards">
+      <div class="lobby-card" onclick="openChiStudyOverlay()">
+        <div>
+          <div class="card-title">📚 26 個指定詞語「生字溫習卡」</div>
+          <div class="card-desc">先溫習全部 26 個指定詞語與詞解，支援「遮罩背誦模式」自我測試後再出戰！</div>
+        </div>
+        <div class="card-btn" style="background: #5c3a21;">開啟 26 詞溫習表 ➔</div>
+      </div>
+
       <div class="lobby-card" onclick="startChineseBattle('normal')">
         <div>
-          <div class="card-icon">⚔️</div>
-          <div class="card-title">模式一：標準填充行軍特訓</div>
-          <div class="card-desc">自動載入雲端 Chi 分頁與核心詞彙，戰鬥中可消耗 1 金幣查看詞解提示！</div>
+          <div class="card-title">⚔️ 模式一：標準填充行軍特訓</div>
+          <div class="card-desc">自動載入雲端 Chi 分頁與 26 個指定詞語題庫，連對 2 題起金幣翻倍！</div>
         </div>
         <div class="card-btn" style="background: var(--health-green);">進入標準特訓 ➔</div>
       </div>
 
       <div class="lobby-card" onclick="startChineseBattle('mistakes')">
         <div>
-          <div class="card-icon">📕</div>
-          <div class="card-title">模式二：雲端錯題本專項重練 (<span id="mistake-count-badge">0</span> 題)</div>
+          <div class="card-title">📕 模式二：雲端錯題本專項重練 (<span id="mistake-count-badge">0</span> 題)</div>
           <div class="card-desc">錯題自動同步至雲端帳戶，換裝置登入依然能重練，答對一次即自動移除！</div>
         </div>
         <div class="card-btn" style="background: #8b0000;">開始重練錯題 ➔</div>
       </div>
+    </div>
+  </div>
+
+  <!-- 26 詞溫習表彈窗 -->
+  <div id="study-screen" class="overlay-screen hidden">
+    <div class="study-wrapper">
+      <div class="flex flex-wrap justify-between items-center mb-3 pb-2 border-b-2 border-[#3e2723] gap-2">
+        <div>
+          <h2 class="text-xl font-bold text-[#8b0000]">📚 中文不供詞填充：26 個指定詞語溫習表</h2>
+          <p class="text-xs text-[#5c3a21]">點擊「開啟遮罩」可隱藏詞語，滑鼠移過去即可偷看測試！</p>
+        </div>
+        <div class="flex gap-2">
+          <button id="chi-mask-btn" class="control-btn" style="background:#8b0000; height:34px; font-size:0.9rem;" onclick="toggleChiMask()">👁️ 開啟遮罩</button>
+          <button class="control-btn" style="background:#2e7d32; height:34px; font-size:0.9rem;" onclick="closeChiStudyOverlay()">✕ 關閉溫習表</button>
+        </div>
+      </div>
+      <div class="vocab-grid" id="chi-vocab-grid"></div>
     </div>
   </div>
 
@@ -214,12 +259,100 @@
 
   <div id="control-panel">
     <div id="summon-section"></div>
+    <div id="combo-bar">
+      <span id="combo-text">🔥 連對 Combo：0（連對 2 題起每次答對獲得 2 枚金幣！）</span>
+      <span id="castle-tier-text">🏰 城堡防禦：Lv.1</span>
+    </div>
     <div id="question-section"></div>
   </div>
 </div>
 
 <script>
-const GAS_URL = "https://script.google.com/macros/s/AKfycbzm0HV0hv8Xym8abMYO8syeyNgDPkvBiayiZzPBp0_q6DlYypcSLCWkOtP4iTZdqXXQ/exec";
+const GAS_URL = "https://script.google.com/macros/s/AKfycbxIIoVRgVWNAZMvO-PAe4QTkbldW2BE2WmPdZM0byCnjpayX7IhXWcRKlwY8fA68Zed/exec";
+
+function reportWrongToCloud(subject, question, answer) {
+  try {
+    const qs = new URLSearchParams({
+      action: "logWrong",
+      subject: subject,
+      question: String(question || "").slice(0, 120),
+      answer: String(answer || "").trim()
+    });
+    fetch(`${GAS_URL}?${qs.toString()}`).catch(() => {});
+  } catch (e) {}
+}
+
+function buildSmartFirstWrongHint(userGuess, correctAns) {
+  const guess = String(userGuess || "").trim();
+  const ans = String(correctAns || "").trim();
+  const ansChars = Array.from(ans);
+  const guessChars = Array.from(guess);
+
+  let matchedCount = 0;
+  const revealed = ansChars.map((ch, idx) => {
+    if (ch === ' ') return ' ';
+    const gCh = guessChars[idx] || '';
+    if (gCh && gCh === ch) {
+      matchedCount++;
+      return ch;
+    }
+    return '_';
+  });
+
+  if (matchedCount === 0 && ansChars.length > 0) {
+    revealed[0] = ansChars[0];
+    return `❌ 回答錯誤！提示首字：【 ${revealed.join(' ')} 】（共 ${ansChars.length} 字）`;
+  }
+  return `❌ 回答錯誤！你答對了部分字元：【 ${revealed.join(' ')} 】`;
+}
+
+// 26 個指定詞語溫習表資料
+const ALL_26_VOCABS = [
+  { word: "貪圖", def: "只顧眼前利益或享受（動詞）" },
+  { word: "俯首", def: "低頭服從，形容屈服（動詞）" },
+  { word: "依傍", def: "靠近、挨著（動詞）" },
+  { word: "調和", def: "配合得當、和諧勻稱（形容詞）" },
+  { word: "不知凡幾", def: "形容數量非常多，數不清（成語）" },
+  { word: "眷顧", def: "關心、照顧、庇佑（動詞）" },
+  { word: "讚美", def: "稱讚、表揚優點（動詞）" },
+  { word: "栽培", def: "比喻培養教育人才（動詞）" },
+  { word: "強健", def: "強壯健康（形容詞）" },
+  { word: "發展", def: "事物由小到大、由簡到繁地變化進步（動詞）" },
+  { word: "蒸蒸日上", def: "形容事業天天向上發展，十分興旺（成語）" },
+  { word: "姿態", def: "身體呈現的樣子、神態（名詞）" },
+  { word: "活潑", def: "生動自然、有生氣（形容詞）" },
+  { word: "風氣", def: "社會上或某個群體中流行的愛好、習慣（名詞）" },
+  { word: "技師", def: "掌握專門技術的人員（名詞）" },
+  { word: "歪曲", def: "故意改變事物的本來面目或真相，使不正確（動詞）" },
+  { word: "幸而", def: "幸虧、好在（連詞/副詞）" },
+  { word: "瀏覽", def: "大略地看、快速閱讀（動詞）" },
+  { word: "試驗", def: "為了察看某事的結果或某物的性能而從事某種活動（動詞/名詞）" },
+  { word: "潮濕", def: "含有比正常狀態下較多的水分（形容詞）" },
+  { word: "貴族", def: "古代奴隸社會或封建社會中享有特權的階級（名詞）" },
+  { word: "富豪", def: "擁有巨額財富的人（名詞）" },
+  { word: "愛好", def: "對某種事物具有濃厚的興趣並積極參加（名詞/動詞）" },
+  { word: "昂貴", def: "價錢很高（形容詞）" },
+  { word: "價廉物美", def: "東西價錢便宜，質量又好（成語）" },
+  { word: "品種", def: "經過人工選擇而形成具有一定經濟價值和共同遺傳特點的動植物群體（名詞）" }
+];
+
+let isChiMasked = false;
+function renderChiStudyList() {
+  const grid = document.getElementById('chi-vocab-grid');
+  grid.innerHTML = ALL_26_VOCABS.map((v, i) => `
+    <div class="vocab-card">
+      <div class="font-bold text-base text-[#8b0000] chi-maskable">${i + 1}. ${v.word}</div>
+      <div class="text-xs text-[#5c3a21] font-bold">${v.def}</div>
+    </div>
+  `).join('');
+}
+function toggleChiMask() {
+  isChiMasked = !isChiMasked;
+  document.getElementById('chi-mask-btn').innerText = isChiMasked ? '👁️ 關閉遮罩' : '👁️ 開啟遮罩';
+  document.querySelectorAll('.chi-maskable').forEach(el => el.classList.toggle('blur-mask', isChiMasked));
+}
+function openChiStudyOverlay() { document.getElementById('study-screen').classList.remove('hidden'); }
+function closeChiStudyOverlay() { document.getElementById('study-screen').classList.add('hidden'); }
 
 // ==================== Web Audio API 戰鬥合成音效 ====================
 let isMuted = false;
@@ -310,7 +443,6 @@ function updatePlayerCoins(newCoins) {
   } catch(e) {}
 }
 
-// ==================== 13 號功能：雲端同步錯題本 ====================
 function getMistakeList() {
   const p = getPlayerData();
   if (p.extra && Array.isArray(p.extra.chiMistakes)) {
@@ -368,7 +500,20 @@ const vocabTemplates = [
   { sentence: "隨著科技進步，城市的經濟也迅速（）起來。", ans: "發展", hint: "事物由小到大、由簡到繁地變化進步（2字動詞）" },
   { sentence: "新張期間，公司的業務（），生意十分興隆。", ans: "蒸蒸日上", hint: "形容事業天天向上發展，十分興旺（4字成語）" },
   { sentence: "模特兒在天橋上擺出各種優美的（）。", ans: "姿態", hint: "身體呈現的樣子、神態（2字名詞）" },
-  { sentence: "下課鐘聲響起，操場上頓時充滿了（）的身影。", ans: "活潑", hint: "生動自然、有生氣（2字形容詞）" }
+  { sentence: "下課鐘聲響起，操場上頓時充滿了（）的身影。", ans: "活潑", hint: "生動自然、有生氣（2字形容詞）" },
+  { sentence: "近年學校裏閱讀課外書的（）越來越盛行，同學們都很喜歡到圖書館看書。", ans: "風氣", hint: "社會上或某個群體中流行的愛好、習慣（2字名詞）" },
+  { sentence: "這台精密的機器突然發生故障，幸好有經驗豐富的（）前來維修。", ans: "技師", hint: "掌握專門技術的人員（2字名詞）" },
+  { sentence: "我們報道新聞時必須尊重事實，絕不能隨意（）真相。", ans: "歪曲", hint: "故意改變事物的本來面目或真相，使不正確（2字動詞）" },
+  { sentence: "今天出門時突然下起傾盆大雨，（）我隨身帶了雨傘，才沒有被淋濕。", ans: "幸而", hint: "幸虧、好在（2字連詞/副詞）" },
+  { sentence: "每天早上吃早餐時，爸爸都喜歡用平板電腦（）最新的時事新聞。", ans: "瀏覽", hint: "大略地看、快速閱讀（2字動詞）" },
+  { sentence: "科學家在實驗室裏反覆進行了多次（），終於成功研發出新疫苗。", ans: "試驗", hint: "為了察看某事的結果或某物的性能而從事某種活動（2字動詞/名詞）" },
+  { sentence: "春天的時候天氣十分（），家裏的牆壁和地板都冒出了小水珠。", ans: "潮濕", hint: "含有比正常狀態下較多的水分（2字形容詞）" },
+  { sentence: "在古代歐洲，只有皇室成員和（）才能居住在宏偉的城堡裏。", ans: "貴族", hint: "古代奴隸社會或封建社會中享有特權的階級（2字名詞）" },
+  { sentence: "這位慈善家雖然是城中的超級（），但平日生活卻十分簡樸低調。", ans: "富豪", hint: "擁有巨額財富的人（2字名詞）" },
+  { sentence: "每個人都有不同的（），有的喜歡彈鋼琴，有的則喜歡踢足球。", ans: "愛好", hint: "對某種事物具有濃厚的興趣並積極參加（2字名詞/動詞）" },
+  { sentence: "這條鑽石項鍊的價格十分（），一般市民根本負擔不起。", ans: "昂貴", hint: "價錢很高（2字形容詞）" },
+  { sentence: "這間小店的點心不僅味道好，而且價格實惠，真是（），難怪每天客似雲來。", ans: "價廉物美", hint: "東西價錢便宜，質量又好（4字成語）" },
+  { sentence: "花展上展出了來自世界各地的不同（）的蘭花，色彩繽紛，美不勝收。", ans: "品種", hint: "經過人工選擇而形成具有一定經濟價值和共同遺傳特點的動植物群體（2字名詞）" }
 ];
 
 let cloudChiLoaded = false;
@@ -398,10 +543,31 @@ let currentIdx = 0, battleMode = 'normal';
 let gameState = 'START', wave = 1, score = 0;
 let baseMaxHp = 500, baseHp = 500, enemyBaseMaxHp = 100, enemyBaseHp = 100;
 let isWaveClearing = false, wrongAttempts = 0, correctStreak = 0, currentQuestion = {};
-let animationId, lastTime = 0, entities = [], floatingTexts = [], enemySpawnTimer = 0, hintUsedForCurrent = false;
+let animationId, lastTime = 0, entities = [], projectiles = [], floatingTexts = [], enemySpawnTimer = 0, hintUsedForCurrent = false;
 
 function addFloatingText(x, y, text, color) {
   floatingTexts.push({ x, y, text, color, life: 1.0 });
+}
+
+function spawnProjectile(x, y, targetX, targetY, type) {
+  projectiles.push({ x, y, startX: x, startY: y, targetX, targetY, type, progress: 0 });
+}
+
+function updateComboHUD() {
+  const cEl = document.getElementById('combo-text');
+  if (cEl) {
+    if (correctStreak >= 2) {
+      cEl.innerHTML = `<span class="combo-fire">🔥 連對 ${correctStreak} Combo！（金幣獎勵 x2 生效中）</span>`;
+    } else {
+      cEl.innerText = `🔥 連對 Combo：${correctStreak}（連對 2 題起每次答對獲得 2 枚金幣！）`;
+    }
+  }
+  const castleLv = getHeroLevels().castle || 1;
+  const kEl = document.getElementById('castle-tier-text');
+  if (kEl) {
+    let badge = castleLv >= 5 ? '✨ 滿星聖光護盾' : (castleLv >= 3 ? '🚩 皇家戰旗' : `Lv.${castleLv}`);
+    kEl.innerText = `🏰 城堡防禦：${badge}`;
+  }
 }
 
 const loadedSprites = {};
@@ -425,9 +591,9 @@ for (const [key, url] of Object.entries(spriteData)) {
 const CLASSES = {
   'swordsman': { classKey: 'swordsman', name: '劍士', cost: 1, hp: 50, dmg: 10, range: 40, speed: 40, atkSpeed: 1500, color: '#e67e22', size: 1.0, defaultUnlocked: true },
   'defender': { classKey: 'defender', name: '盾戰士', cost: 1, hp: 120, dmg: 0, range: 35, speed: 25, atkSpeed: 2250, color: '#7f8c8d', size: 1.1, defaultUnlocked: true },
-  'archer': { classKey: 'archer', name: '弓手', cost: 1, hp: 30, dmg: 12, range: 160, speed: 45, atkSpeed: 1575, color: '#27ae60', size: 0.9, defaultUnlocked: false },
-  'cleric': { classKey: 'cleric', name: '牧師', cost: 1, hp: 40, dmg: 15, range: 120, speed: 35, atkSpeed: 2600, color: '#f1c40f', size: 0.9, defaultUnlocked: false, isHealer: true },
-  'mage': { classKey: 'mage', name: '法師', cost: 1, hp: 35, dmg: 20, range: 130, speed: 30, atkSpeed: 2500, color: '#9b59b6', size: 1.0, defaultUnlocked: false, isFrost: true }
+  'archer': { classKey: 'archer', name: '弓手', cost: 1, hp: 30, dmg: 12, range: 160, speed: 45, atkSpeed: 1575, color: '#27ae60', size: 0.9, defaultUnlocked: false, projType: 'arrow' },
+  'cleric': { classKey: 'cleric', name: '牧師', cost: 1, hp: 40, dmg: 15, range: 120, speed: 35, atkSpeed: 2600, color: '#f1c40f', size: 0.9, defaultUnlocked: false, isHealer: true, projType: 'healWave' },
+  'mage': { classKey: 'mage', name: '法師', cost: 1, hp: 35, dmg: 20, range: 130, speed: 30, atkSpeed: 2500, color: '#9b59b6', size: 1.0, defaultUnlocked: false, isFrost: true, projType: 'iceOrb' }
 };
 
 const ENEMY_TYPES = [
@@ -446,15 +612,27 @@ class Entity {
     this.width = 30 * (config.size || 1); this.height = 40 * (config.size || 1);
     this.range = config.range; this.baseSpeed = config.speed; this.atkSpeed = config.atkSpeed;
     this.state = 'walk'; this.attackTimer = 0; this.healTimer = 0; this.slowTimer = 0;
+    this.hitFlash = 0; this.knockbackX = 0;
     this.target = null; this.color = config.color;
   }
   draw(ctx) {
     if (this.state === 'dead') return;
-    ctx.save(); ctx.translate(this.x, this.y);
+    ctx.save(); ctx.translate(this.x + this.knockbackX, this.y);
     const img = loadedSprites[this.config.classKey];
     if (img && img.complete && img.naturalWidth) {
       let drawW = this.width * 1.5; let drawH = drawW * (img.naturalHeight / img.naturalWidth);
+      if (this.hitFlash > 0) ctx.filter = 'brightness(2.5)';
       ctx.drawImage(img, -drawW / 2, -drawH + 10, drawW, drawH);
+      ctx.filter = 'none';
+
+      // 部隊迷你漸變血條
+      const barW = 36, barH = 5, barY = -drawH - 2;
+      ctx.fillStyle = "rgba(0,0,0,0.75)";
+      ctx.fillRect(-barW / 2 - 1, barY - 1, barW + 2, barH + 2);
+      const hpRatio = Math.max(0, this.hp / this.maxHp);
+      ctx.fillStyle = this.team === 0 ? (hpRatio > 0.4 ? "#22c55e" : "#eab308") : "#ef4444";
+      ctx.fillRect(-barW / 2, barY, barW * hpRatio, barH);
+
       if (this.slowTimer > 0) {
         ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
         ctx.beginPath();
@@ -477,6 +655,8 @@ class Entity {
     if (this.state === 'dead') return;
     if (this.attackTimer > 0) this.attackTimer -= dt;
     if (this.slowTimer > 0) this.slowTimer = Math.max(0, this.slowTimer - dt);
+    if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt);
+    if (Math.abs(this.knockbackX) > 0.1) this.knockbackX *= 0.82; else this.knockbackX = 0;
 
     if (this.team === 0 && this.config.isHealer) {
       this.healTimer += dt;
@@ -487,6 +667,7 @@ class Entity {
           if (ally.team === 0 && ally.state !== 'dead' && ally.hp < ally.maxHp && Math.abs(ally.x - this.x) <= 130) {
             const healAmt = Math.round(14 * (1 + (this.starLv - 1) * 0.25));
             ally.hp = Math.min(ally.maxHp, ally.hp + healAmt);
+            spawnProjectile(this.x, this.y - 20, ally.x, ally.y - 20, 'healWave');
             addFloatingText(ally.x, ally.y - 35, `+${healAmt} HP`, "#4ade80");
             healedAny = true;
           }
@@ -521,6 +702,12 @@ class Entity {
   }
   performAttack() {
     this.attackTimer = this.slowTimer > 0 ? this.atkSpeed * 1.4 : this.atkSpeed;
+    const tx = this.target.isBase ? (this.team === 0 ? canvas.width - 60 : 60) : this.target.x;
+    const ty = this.target.isBase ? this.y - 20 : this.target.y - 20;
+    if (this.config.projType) {
+      spawnProjectile(this.x, this.y - 22, tx, ty, this.config.projType);
+    }
+
     if (this.target.isBase) {
       if (this.team === 0 && enemyBaseHp > 0) {
         enemyBaseHp -= this.dmg;
@@ -530,16 +717,18 @@ class Entity {
         if (baseHp <= 0) gameOver();
       }
     } else {
-      this.target.takeDamage(this.dmg);
+      this.target.takeDamage(this.dmg, this.team === 0 ? 1 : -1);
       if (this.team === 0 && this.config.isFrost && this.target.state !== 'dead') {
         this.target.slowTimer = 3000;
         addFloatingText(this.target.x, this.target.y - 38, "❄️ 減速", "#38bdf8");
       }
     }
   }
-  takeDamage(amount) {
+  takeDamage(amount, pushDir = 0) {
     if (this.state === 'dead' || amount <= 0) return;
     this.hp -= amount;
+    this.hitFlash = 140;
+    if (pushDir !== 0) this.knockbackX = pushDir * 6;
     if (this.hp <= 0) { this.hp = 0; this.state = 'dead'; }
   }
 }
@@ -583,6 +772,7 @@ function initSummonButtons() {
   `;
   summonSection.appendChild(rightHud);
   updateSummonButtonsUI();
+  updateComboHUD();
 }
 
 function updateSummonButtonsUI() {
@@ -658,16 +848,12 @@ async function startChineseBattle(mode = 'normal') {
     if (cloudChiQuestions.length > 0) {
       activeQuestions = [...cloudChiQuestions];
     } else {
-      activeQuestions = [];
-      for (let i = 1; i <= 40; i++) {
-        let template = vocabTemplates[(i - 1) % vocabTemplates.length];
-        activeQuestions.push({
-          id: i,
-          sentence: `(第${i}題) ` + template.sentence.replace(/（）/g, '（  ）'),
-          ans: template.ans,
-          hint: template.hint
-        });
-      }
+      activeQuestions = vocabTemplates.map((t, idx) => ({
+        id: idx + 1,
+        sentence: t.sentence.replace(/（）/g, '（  ）'),
+        ans: t.ans,
+        hint: t.hint
+      }));
     }
   }
 
@@ -686,7 +872,7 @@ async function startChineseBattle(mode = 'normal') {
 
   gameState = 'PLAYING';
   wave = 1; score = 0; correctStreak = 0;
-  entities = []; floatingTexts = [];
+  entities = []; projectiles = []; floatingTexts = [];
   
   initSummonButtons();
   loadQuestion();
@@ -774,12 +960,16 @@ function unlockVocabHint() {
   const btn = document.getElementById('chi-hint-btn');
   if (btn) btn.style.display = 'none';
   const txt = document.getElementById('chi-hint-text');
-  if (txt) txt.innerText = `💡 詞解提示：${currentQuestion.hint || ('共 ' + String(currentQuestion.ans || '').length + ' 個字')}`;
+  if (txt) {
+    txt.style.color = '#b45309';
+    txt.innerText = `💡 詞解提示：${currentQuestion.hint || ('共 ' + String(currentQuestion.ans || '').length + ' 個字')}`;
+  }
 }
 
 function submitAnswer() {
   if (gameState !== 'PLAYING') return;
   const input = document.getElementById('answer-input');
+  const txt = document.getElementById('chi-hint-text');
   if (!input) return;
   const val = input.value.trim();
   if (!val) return;
@@ -789,26 +979,37 @@ function submitAnswer() {
     playSfx('correct');
     score++;
     correctStreak++;
+    updateComboHUD();
     removeMistake(currentQuestion);
     let reward = correctStreak >= 2 ? 2 : 1;
     updatePlayerCoins(getPlayerCoins() + reward);
     updateSummonButtonsUI();
+    if (txt) { txt.style.color = '#2e7d32'; txt.innerText = `✅ 正確！「${ans}」 (+${reward} 🪙)`; }
     input.disabled = true;
-    setTimeout(loadQuestion, 320);
+    setTimeout(loadQuestion, 380);
   } else {
     playSfx('wrong');
     correctStreak = 0;
+    updateComboHUD();
     wrongAttempts++;
     recordMistake(currentQuestion);
+    reportWrongToCloud("中文科", currentQuestion.sentence, ans);
     spawnEnemyMonster();
-    if (wrongAttempts >= 3) {
-      const txt = document.getElementById('chi-hint-text');
+    if (txt) txt.style.color = '#8b0000';
+
+    if (wrongAttempts === 1) {
+      if (txt) txt.innerText = buildSmartFirstWrongHint(val, ans);
+      input.style.backgroundColor = '#FFEBEE';
+      setTimeout(() => { input.style.backgroundColor = 'rgba(255,255,255,0.85)'; input.focus(); }, 350);
+    } else if (wrongAttempts === 2) {
+      if (txt) txt.innerText = "❌ 回答錯誤，請再試一次！";
+      input.style.backgroundColor = '#FFEBEE';
+      setTimeout(() => { input.style.backgroundColor = 'rgba(255,255,255,0.85)'; input.focus(); }, 350);
+    } else {
       if (txt) txt.innerText = `❌ 已錯 3 次，正確答案是：「${ans}」（已加入雲端錯題本）`;
+      input.value = ans;
       input.disabled = true;
       setTimeout(loadQuestion, 1800);
-    } else {
-      input.style.backgroundColor = '#FFEBEE';
-      setTimeout(() => { input.style.backgroundColor = 'rgba(255,255,255,0.8)'; input.focus(); }, 350);
     }
   }
 }
@@ -842,7 +1043,7 @@ function triggerWaveClear() {
 function nextWave() {
   document.getElementById('victory-screen').classList.add('hidden');
   wave++;
-  entities = []; floatingTexts = [];
+  entities = []; projectiles = []; floatingTexts = [];
   initSummonButtons();
   const announcer = document.getElementById('wave-announcer');
   announcer.innerText = `WAVE ${wave}`; announcer.classList.add('show');
@@ -857,6 +1058,9 @@ function gameOver() {
 
 function loop(timestamp) {
   let dt = timestamp - lastTime; if (dt > 100) dt = 100; lastTime = timestamp;
+  projectiles.forEach(p => { p.progress += dt / 260; });
+  projectiles = projectiles.filter(p => p.progress < 1);
+
   floatingTexts.forEach(ft => { ft.y -= dt * 0.03; ft.life -= dt / 1000; });
   floatingTexts = floatingTexts.filter(ft => ft.life > 0);
 
@@ -879,10 +1083,27 @@ function draw() {
   if (bgImg && bgImg.complete && bgImg.naturalWidth) ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
 
   const groundY = canvas.height * 0.75;
+  const castleLv = getHeroLevels().castle || 1;
   const castleA = loadedSprites['castle_a'];
   if (castleA && castleA.complete && castleA.naturalWidth) {
     const w = 160, h = w * (castleA.naturalHeight / castleA.naturalWidth);
     ctx.drawImage(castleA, -w/2, groundY - h + 10, w, h);
+
+    if (castleLv >= 3) {
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(36, groundY - h - 18, 26, 16);
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(36, groundY - h - 18, 26, 16);
+      ctx.beginPath(); ctx.moveTo(36, groundY - h - 18); ctx.lineTo(36, groundY - h + 10); ctx.stroke();
+    }
+    if (castleLv >= 5) {
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.75)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(10, groundY - h * 0.4, 85, -Math.PI * 0.45, Math.PI * 0.25);
+      ctx.stroke();
+    }
   }
   const castleB = loadedSprites['castle_b'];
   if (castleB && castleB.complete && castleB.naturalWidth) {
@@ -890,13 +1111,45 @@ function draw() {
     ctx.drawImage(castleB, canvas.width - w/2, groundY - h + 10, w, h);
   }
 
-  ctx.font = "bold 16px sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "#FFF";
-  ctx.strokeText(Math.max(0, Math.ceil(baseHp)), 40, groundY + 30);
-  ctx.fillStyle = "#000"; ctx.fillText(Math.max(0, Math.ceil(baseHp)), 40, groundY + 30);
-  ctx.strokeText(Math.max(0, Math.ceil(enemyBaseHp)), canvas.width - 40, groundY + 30);
-  ctx.fillStyle = "#000"; ctx.fillText(Math.max(0, Math.ceil(enemyBaseHp)), canvas.width - 40, groundY + 30);
+  ctx.fillStyle = "rgba(0,0,0,0.7)";
+  ctx.fillRect(8, groundY + 14, 68, 8);
+  ctx.fillStyle = "#22c55e";
+  ctx.fillRect(9, groundY + 15, 66 * Math.max(0, baseHp / baseMaxHp), 6);
+
+  ctx.fillStyle = "rgba(0,0,0,0.7)";
+  ctx.fillRect(canvas.width - 76, groundY + 14, 68, 8);
+  ctx.fillStyle = "#ef4444";
+  ctx.fillRect(canvas.width - 75, groundY + 15, 66 * Math.max(0, enemyBaseHp / enemyBaseMaxHp), 6);
+
+  ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "#FFF";
+  ctx.strokeText(Math.max(0, Math.ceil(baseHp)), 42, groundY + 38);
+  ctx.fillStyle = "#000"; ctx.fillText(Math.max(0, Math.ceil(baseHp)), 42, groundY + 38);
+  ctx.strokeText(Math.max(0, Math.ceil(enemyBaseHp)), canvas.width - 42, groundY + 38);
+  ctx.fillStyle = "#000"; ctx.fillText(Math.max(0, Math.ceil(enemyBaseHp)), canvas.width - 42, groundY + 38);
 
   entities.filter(e => e.state !== 'dead').sort((a, b) => a.y - b.y).forEach(e => e.draw(ctx));
+
+  projectiles.forEach(p => {
+    const curX = p.startX + (p.targetX - p.startX) * p.progress;
+    const arcY = Math.sin(p.progress * Math.PI) * 24;
+    const curY = p.startY + (p.targetY - p.startY) * p.progress - arcY;
+    ctx.save();
+    if (p.type === 'arrow') {
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(curX - 10, curY); ctx.lineTo(curX + 10, curY); ctx.stroke();
+    } else if (p.type === 'iceOrb') {
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath(); ctx.arc(curX, curY, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#e0f2fe";
+      ctx.beginPath(); ctx.arc(curX, curY, 3, 0, Math.PI * 2); ctx.fill();
+    } else if (p.type === 'healWave') {
+      ctx.strokeStyle = "#4ade80";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(curX, curY, 9, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  });
 
   floatingTexts.forEach(ft => {
     ctx.save();
@@ -918,6 +1171,7 @@ function toggleFullscreen() {
   else document.exitFullscreen();
 }
 
+renderChiStudyList();
 updateMistakeBadge();
 </script>
 </body>

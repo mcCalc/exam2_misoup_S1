@@ -54,12 +54,12 @@
             justify-content: space-between;
             align-items: center;
             background: rgba(74, 37, 17, 0.95);
-            padding: 8px 18px;
+            padding: 8px 16px;
             border-radius: 12px;
             border: 2px solid #c59b27;
             z-index: 55;
             font-weight: bold;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             color: #fdf6e2;
             backdrop-filter: blur(4px);
             box-shadow: 0 6px 16px rgba(0,0,0,0.75);
@@ -91,7 +91,7 @@
         .auth-btn:hover { background: #5c3a21; }
 
         .coin-badge { background: #fff8e7; border: 2px solid #c59b27; padding: 2px 10px; border-radius: 20px; color: #b45309; display: flex; align-items: center; gap: 5px; }
-        .afk-btn { background: #2e7d32; color: white; border: none; padding: 5px 12px; border-radius: 6px; font-size: 0.85rem; cursor: pointer; box-shadow: 0 3px 0 #1b5e20; }
+        .afk-btn { background: #2e7d32; color: white; border: none; padding: 5px 10px; border-radius: 6px; font-size: 0.82rem; cursor: pointer; box-shadow: 0 3px 0 #1b5e20; }
 
         .modal-backdrop { position: absolute; inset: 0; background: rgba(18, 10, 6, 0.92); z-index: 120; display: flex; justify-content: center; align-items: center; padding: 20px; }
         .modal-container { width: 100%; max-width: 720px; background: #fdf6e2; color: #2c1810; border: 6px solid #c59b27; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.9); }
@@ -107,7 +107,6 @@
         
         .subject-card { background-color: var(--card-bg); color: var(--card-text); }
 
-        /* 跑馬燈動畫 */
         .marquee-box {
             background: linear-gradient(90deg, #3e2723, #5c3a21, #3e2723);
             border: 2px solid #d4af37;
@@ -128,6 +127,55 @@
         @keyframes marqueeScroll {
             0% { transform: translateX(0); }
             100% { transform: translateX(-100%); }
+        }
+
+        /* 幸運轉盤樣式 */
+        .wheel-container {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            margin: 10px auto;
+        }
+        .wheel-disc {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid #4a2511;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+            background: conic-gradient(
+                #f59e0b 0deg 60deg,
+                #16a34a 60deg 120deg,
+                #dc2626 120deg 180deg,
+                #2563eb 180deg 240deg,
+                #9333ea 240deg 300deg,
+                #d97706 300deg 360deg
+            );
+            transition: transform 3.5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+            position: relative;
+        }
+        .wheel-pointer {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 14px solid transparent;
+            border-right: 14px solid transparent;
+            border-top: 26px solid #8b0000;
+            z-index: 10;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.6));
+        }
+        .wheel-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform-origin: 0 0;
+            color: #fff;
+            font-weight: bold;
+            font-size: 0.85rem;
+            text-shadow: 1px 1px 2px #000;
+            white-space: nowrap;
         }
     </style>
 </head>
@@ -163,15 +211,42 @@
         <div class="coin-badge">
             <span>🪙 總金幣:</span> <span id="player-coins">0</span>
         </div>
-        <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 0.85rem;">掛機: <span id="afk-coins-display">0</span> / <span id="afk-max-display">45</span></span>
+        <div style="display: flex; align-items: center; gap: 6px;">
+            <span style="font-size: 0.82rem;">掛機: <span id="afk-coins-display">0</span>/<span id="afk-max-display">45</span></span>
             <button class="afk-btn" onclick="claimAfkCoins()">領取</button>
         </div>
-        <div style="display: flex; align-items: center; gap: 6px;">
-            <button onclick="openAchievements()" style="background: #b45309; color: #fff; border: 1px solid #fde047; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; cursor: pointer;">🏅 成就</button>
-            <button onclick="openShop()" style="background: #c59b27; color: #2c1810; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; cursor: pointer;">🛒 商店</button>
-            <button onclick="openSettings()" style="background: #5c3a21; color: #fdf6e2; border: 1px solid #c59b27; padding: 4px 8px; border-radius: 6px; font-size: 0.85rem; font-weight: bold; cursor: pointer;">⚙️</button>
-            <button onclick="handleLogout()" style="background: #8b0000; color: white; border: none; padding: 4px 8px; border-radius: 6px; font-size: 0.85rem; cursor: pointer;">登出</button>
+        <div style="display: flex; align-items: center; gap: 5px;">
+            <button onclick="openLuckyWheel()" style="background: #16a34a; color: #fff; border: 1px solid #fde047; padding: 4px 8px; border-radius: 6px; font-size: 0.82rem; font-weight: bold; cursor: pointer;">🎡 轉盤</button>
+            <button onclick="openAchievements()" style="background: #b45309; color: #fff; border: 1px solid #fde047; padding: 4px 8px; border-radius: 6px; font-size: 0.82rem; font-weight: bold; cursor: pointer;">🏅 成就</button>
+            <button onclick="openShop()" style="background: #c59b27; color: #2c1810; border: none; padding: 4px 8px; border-radius: 6px; font-size: 0.82rem; font-weight: bold; cursor: pointer;">🛒 商店</button>
+            <button onclick="openSettings()" style="background: #5c3a21; color: #fdf6e2; border: 1px solid #c59b27; padding: 4px 7px; border-radius: 6px; font-size: 0.82rem; font-weight: bold; cursor: pointer;">⚙️</button>
+            <button onclick="handleLogout()" style="background: #8b0000; color: white; border: none; padding: 4px 7px; border-radius: 6px; font-size: 0.82rem; cursor: pointer;">登出</button>
+        </div>
+    </div>
+
+    <!-- 每日幸運轉盤彈窗 -->
+    <div id="wheel-modal" class="modal-backdrop hidden">
+        <div class="modal-container" style="max-width: 460px;">
+            <div class="modal-header">
+                <span>🎡 每日幸運大轉盤</span>
+                <button onclick="closeLuckyWheel()" style="background: #8b0000; color: white; border: none; padding: 4px 12px; border-radius: 6px; cursor: pointer; font-weight: bold;">✕ 關閉</button>
+            </div>
+            <div class="p-6 bg-[#fff8e7] text-center text-[#2c1810]">
+                <p class="text-sm font-bold text-[#5c3a21] mb-3">每天免費轉動一次，最高可抽中 +8 枚金幣或掛機直接補滿！</p>
+                <div class="wheel-container">
+                    <div class="wheel-pointer"></div>
+                    <div id="lucky-wheel-disc" class="wheel-disc">
+                        <div class="wheel-label" style="transform: rotate(30deg) translate(32px, -8px);">+2 🪙</div>
+                        <div class="wheel-label" style="transform: rotate(90deg) translate(32px, -8px);">+5 🪙</div>
+                        <div class="wheel-label" style="transform: rotate(150deg) translate(32px, -8px);">+8 🪙</div>
+                        <div class="wheel-label" style="transform: rotate(210deg) translate(24px, -8px);">掛機補滿</div>
+                        <div class="wheel-label" style="transform: rotate(270deg) translate(32px, -8px);">+3 🪙</div>
+                        <div class="wheel-label" style="transform: rotate(330deg) translate(32px, -8px);">+4 🪙</div>
+                    </div>
+                </div>
+                <div id="wheel-result-text" class="font-bold text-base text-[#8b0000] min-h-[24px] mt-3 mb-3"></div>
+                <button id="spin-wheel-btn" onclick="spinLuckyWheel()" class="w-full py-3 bg-[#8b0000] hover:bg-[#a91d1d] text-white font-bold rounded-xl text-lg border-2 border-[#2c1810] shadow">🎯 立即免費抽獎</button>
+            </div>
         </div>
     </div>
 
@@ -278,6 +353,7 @@
                 <h3 class="text-lg font-bold text-[#e6d5b8] mb-3">🏠 主頁與功能</h3>
                 <ul class="space-y-2">
                     <li><button type="button" onclick="goHome()" class="w-full text-left block text-[#f4e4bc] hover:text-[#d4af37] hover:bg-[#5c3a21] p-2 rounded font-bold">返回主目錄</button></li>
+                    <li><button type="button" onclick="closeDrawer(); openLuckyWheel();" class="w-full text-left block text-[#f4e4bc] hover:text-[#d4af37] hover:bg-[#5c3a21] p-2 rounded font-bold">🎡 每日幸運轉盤</button></li>
                     <li><button type="button" onclick="closeDrawer(); openShop();" class="w-full text-left block text-[#f4e4bc] hover:text-[#d4af37] hover:bg-[#5c3a21] p-2 rounded font-bold">🛒 商店與英雄升星</button></li>
                     <li><button type="button" onclick="closeDrawer(); openAchievements();" class="w-full text-left block text-[#f4e4bc] hover:text-[#d4af37] hover:bg-[#5c3a21] p-2 rounded font-bold">🏅 成就徽章牆</button></li>
                     <li><button type="button" onclick="closeDrawer(); openSettings();" class="w-full text-left block text-[#f4e4bc] hover:text-[#d4af37] hover:bg-[#5c3a21] p-2 rounded font-bold">⚙️ 系統設定 (Settings)</button></li>
@@ -297,7 +373,6 @@
     <!-- 主頁面容器 -->
     <div id="home-container" class="h-full w-full overflow-y-auto p-6 md:p-10 pt-20">
         <div class="max-w-4xl mx-auto"> 
-            <!-- Idea 5：全服公告跑馬燈 -->
             <div class="marquee-box mb-5 flex items-center gap-2">
                 <span class="bg-[#8b0000] text-white text-xs font-bold px-2.5 py-1 rounded shrink-0">📢 全服公告</span>
                 <div class="overflow-hidden flex-1">
@@ -307,10 +382,13 @@
 
             <header class="text-center mb-6">
                 <h1 class="text-3xl md:text-5xl font-bold text-[#d4af37] mb-2 drop-shadow">🥣 misoup 溫習網</h1>
-                <div id="hero-rank-banner" class="inline-flex items-center gap-3 bg-[#3e2723] border-2 border-[#d4af37] px-4 py-1.5 rounded-full text-sm font-bold text-[#fde047] shadow">
-                    <span id="rank-title-display">🎖️ Lv.1 見習學徒</span>
-                    <span>|</span>
-                    <span id="rank-progress-display">累計答對: 0 題（距離下一階還差 10 題）</span>
+                <div class="flex flex-wrap justify-center items-center gap-3 mt-2">
+                    <div id="hero-rank-banner" class="inline-flex items-center gap-3 bg-[#3e2723] border-2 border-[#d4af37] px-4 py-1.5 rounded-full text-sm font-bold text-[#fde047] shadow">
+                        <span id="rank-title-display">🎖️ Lv.1 見習學徒</span>
+                        <span>|</span>
+                        <span id="rank-progress-display">累計答對: 0 題（距離下一階還差 10 題）</span>
+                    </div>
+                    <button onclick="openLuckyWheel()" class="bg-[#16a34a] hover:bg-[#15803d] text-white border-2 border-[#fde047] px-4 py-1.5 rounded-full text-sm font-bold shadow cursor-pointer">🎡 每日幸運轉盤</button>
                 </div>
             </header>
 
@@ -347,7 +425,7 @@
                     </div>
                 </div>
 
-                <!-- 全服玩家金幣排行榜（顯示稱號） -->
+                <!-- 全服玩家金幣排行榜 -->
                 <div class="subject-card rounded-xl p-5 border-4 border-[#c59b27] shadow-lg flex flex-col justify-between">
                     <div>
                         <div class="flex justify-between items-center border-b-2 border-[#c59b27] pb-2 mb-3">
@@ -371,7 +449,7 @@
                     <a href="chinese_fill.html" class="content-link subject-card flex items-center justify-between hover:opacity-95 rounded-xl px-6 py-5 border-l-8 border-[#8b0000] card-hover shadow-lg">
                         <div>
                             <span class="text-xl font-bold flex items-center mb-1"><span class="text-2xl mr-3">✍️</span> 中文: 不供詞填充特訓</span>
-                            <p class="text-sm opacity-80">支援雲端 Chi 題庫、雲端同步錯題本、英雄星級與治療/冰凍特效！</p>
+                            <p class="text-sm opacity-80">內建 26 個指定詞語溫習表、雲端 Chi 題庫與雲端錯題同步！</p>
                         </div>
                         <span class="text-[#8b0000] font-bold text-base whitespace-nowrap ml-4 bg-white px-3 py-2 rounded-lg border border-[#3e2723]">進入特訓 ➔</span>
                     </a>
@@ -410,7 +488,7 @@
     </div>
     
     <script>
-        const GAS_URL = "https://script.google.com/macros/s/AKfycbzm0HV0hv8Xym8abMYO8syeyNgDPkvBiayiZzPBp0_q6DlYypcSLCWkOtP4iTZdqXXQ/exec";
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbxIIoVRgVWNAZMvO-PAe4QTkbldW2BE2WmPdZM0byCnjpayX7IhXWcRKlwY8fA68Zed/exec";
 
         let currentUser = null;
         let isDirty = false;
@@ -420,7 +498,7 @@
             username: '', password: '', coins: 0, afkCoins: 0,
             unlocked: { mage: false, cleric: false, archer: false },
             afkLevel: 0,
-            daily: { lastCheckin: "", streak: 0, todayCorrect: 0, questClaimedDate: "", dateKey: "" },
+            daily: { lastCheckin: "", streak: 0, todayCorrect: 0, questClaimedDate: "", dateKey: "", lastWheelDate: "" },
             extra: {
                 totalCorrect: 0,
                 heroLevels: { swordsman: 1, defender: 1, archer: 1, cleric: 1, mage: 1, castle: 1 },
@@ -432,7 +510,6 @@
         const afkLimits = [45, 60, 75, 90, 105, 130, 150, 200];
         const afkPrices = [20, 40, 60, 80, 100, 139, 215];
 
-        // 稱號階梯表
         const RANK_TIERS = [
             { min: 0, lv: 1, title: "見習學徒" },
             { min: 10, lv: 2, title: "勤奮書生" },
@@ -454,7 +531,6 @@
             return { current, next };
         }
 
-        // 成就清單
         const ACHIEVEMENTS_DEF = [
             { id: "first_10", title: "初露鋒芒", desc: "累計答對 10 道題目", reward: 3, check: p => (p.extra.totalCorrect || 0) >= 10 },
             { id: "master_50", title: "溫習達人", desc: "累計答對 50 道題目", reward: 8, check: p => (p.extra.totalCorrect || 0) >= 50 },
@@ -471,7 +547,7 @@
 
         function ensureStructures() {
           if (!playerData.daily) {
-            playerData.daily = { lastCheckin: "", streak: 0, todayCorrect: 0, questClaimedDate: "", dateKey: getTodayStr() };
+            playerData.daily = { lastCheckin: "", streak: 0, todayCorrect: 0, questClaimedDate: "", dateKey: getTodayStr(), lastWheelDate: "" };
           }
           const today = getTodayStr();
           if (playerData.daily.dateKey !== today) {
@@ -502,7 +578,7 @@
               playerData.coins = Math.max(0, Number(parsed.coins) || 0);
               if (parsed.unlocked) playerData.unlocked = parsed.unlocked;
               if (parsed.afkLevel !== undefined) playerData.afkLevel = parsed.afkLevel;
-              if (parsed.daily) playerData.daily = parsed.daily;
+              if (parsed.daily) playerData.daily = Object.assign(playerData.daily || {}, parsed.daily);
               if (parsed.extra) playerData.extra = Object.assign(playerData.extra || {}, parsed.extra);
             } catch(e) {}
           }
@@ -544,7 +620,7 @@
                 playerData.coins = Math.max(0, Number(data.user.coins) || 0);
                 if (data.user.unlocked) playerData.unlocked = data.user.unlocked;
                 if (data.user.afkLevel !== undefined) playerData.afkLevel = data.user.afkLevel;
-                if (data.user.daily) playerData.daily = data.user.daily;
+                if (data.user.daily) playerData.daily = Object.assign(playerData.daily || {}, data.user.daily);
                 if (data.user.extra) playerData.extra = Object.assign(playerData.extra || {}, data.user.extra);
                 ensureStructures();
                 localStorage.setItem('misoup_user_' + currentUser, JSON.stringify(playerData));
@@ -564,7 +640,6 @@
 
         setInterval(silentCloudSync, 5000);
 
-        // 子頁面答對或消耗金幣時同步通知（並累計總答對題數與今日題數）
         window.syncCoinsFromChild = function(newCoins) {
           pullLatestFromStorage();
           const oldCoins = Number(playerData.coins) || 0;
@@ -593,6 +668,82 @@
               document.getElementById('global-marquee-text').innerText = data.announcement;
             }
           } catch(e) {}
+        }
+
+        // ==================== 每日幸運轉盤 ====================
+        let wheelSpinning = false;
+        let wheelRotation = 0;
+        const WHEEL_PRIZES = [
+          { label: "+2 枚金幣", type: "coins", val: 2 },
+          { label: "+5 枚金幣", type: "coins", val: 5 },
+          { label: "+8 枚金幣", type: "coins", val: 8 },
+          { label: "掛機金幣直接補滿！", type: "afkFull", val: 0 },
+          { label: "+3 枚金幣", type: "coins", val: 3 },
+          { label: "+4 枚金幣", type: "coins", val: 4 }
+        ];
+
+        function openLuckyWheel() {
+          pullLatestFromStorage();
+          const today = getTodayStr();
+          const btn = document.getElementById('spin-wheel-btn');
+          const resTxt = document.getElementById('wheel-result-text');
+          if (playerData.daily.lastWheelDate === today) {
+            btn.disabled = true;
+            btn.style.background = "#7f8c8d";
+            btn.innerText = "✓ 今日已抽過獎，明天再來！";
+            resTxt.innerText = "";
+          } else {
+            btn.disabled = false;
+            btn.style.background = "#8b0000";
+            btn.innerText = "🎯 立即免費抽獎";
+            resTxt.innerText = "";
+          }
+          document.getElementById('wheel-modal').classList.remove('hidden');
+        }
+
+        function closeLuckyWheel() {
+          if (wheelSpinning) return;
+          document.getElementById('wheel-modal').classList.add('hidden');
+          updateGlobalUI();
+        }
+
+        function spinLuckyWheel() {
+          pullLatestFromStorage();
+          const today = getTodayStr();
+          if (wheelSpinning || playerData.daily.lastWheelDate === today) return;
+
+          wheelSpinning = true;
+          const btn = document.getElementById('spin-wheel-btn');
+          const resTxt = document.getElementById('wheel-result-text');
+          btn.disabled = true;
+          btn.innerText = "🎡 轉盤旋轉中...";
+          resTxt.innerText = "";
+
+          const winIdx = Math.floor(Math.random() * WHEEL_PRIZES.length);
+          const sliceAngle = 360 / WHEEL_PRIZES.length;
+          const targetAngle = 360 - (winIdx * sliceAngle + sliceAngle / 2);
+          wheelRotation += 1440 + targetAngle - (wheelRotation % 360);
+
+          const disc = document.getElementById('lucky-wheel-disc');
+          disc.style.transform = `rotate(${wheelRotation}deg)`;
+
+          setTimeout(() => {
+            wheelSpinning = false;
+            const prize = WHEEL_PRIZES[winIdx];
+            playerData.daily.lastWheelDate = today;
+            if (prize.type === "coins") {
+              playerData.coins += prize.val;
+            } else if (prize.type === "afkFull") {
+              playerData.afkCoins = afkLimits[playerData.afkLevel] || 45;
+            }
+            saveUserData();
+            updateGlobalUI();
+            loadLeaderboard();
+
+            resTxt.innerText = `🎉 恭喜抽中：【${prize.label}】！`;
+            btn.style.background = "#7f8c8d";
+            btn.innerText = "✓ 今日已領取轉盤獎勵";
+          }, 3600);
         }
 
         // ==================== 成就系統 ====================
@@ -872,7 +1023,6 @@
           updateDailyUI();
         }
 
-        // ==================== 商店與英雄星級強化 ====================
         let currentShopTab = 1;
         function openShop() {
             pullLatestFromStorage();
@@ -893,9 +1043,9 @@
             area.innerHTML = '';
             if (currentShopTab === 1) {
                 const heroes = [
-                    { key: 'mage', name: '法師 (Mage)', price: 45, desc: '強大的遠距冰凍魔法攻擊手（減速敵軍 40%）' },
-                    { key: 'cleric', name: '牧師 (Cleric)', price: 50, desc: '神聖治療光環（定時為周圍我軍回血）' },
-                    { key: 'archer', name: '弓手 (Archer)', price: 150, desc: '超遠距離致命箭擊' }
+                    { key: 'mage', name: '法師 (Mage)', price: 45, desc: '發射冰霜魔法球（減速敵軍 40%）' },
+                    { key: 'cleric', name: '牧師 (Cleric)', price: 50, desc: '發射治療光波（定時為周圍我軍回血）' },
+                    { key: 'archer', name: '弓手 (Archer)', price: 150, desc: '超遠距離高速飛箭攻擊' }
                 ];
                 heroes.forEach(h => {
                     let isUnlocked = playerData.unlocked[h.key];
@@ -916,9 +1066,9 @@
                     { key: 'swordsman', name: '⚔️ 劍士星級', desc: '每星 +20% 生命值與攻擊力' },
                     { key: 'defender', name: '🛡️ 盾戰士星級', desc: '每星 +25% 生命值與坦度' },
                     { key: 'archer', name: '🏹 弓手星級', desc: '每星 +20% 生命值與箭矢傷害' },
-                    { key: 'cleric', name: '✨ 牧師星級', desc: '每星 +20% 治療量與攻撃力' },
+                    { key: 'cleric', name: '✨ 牧師星級', desc: '每星 +20% 治療量與攻擊力' },
                     { key: 'mage', name: '❄️ 法師星級', desc: '每星 +20% 冰霜魔法傷害' },
-                    { key: 'castle', name: '🏰 我方城堡防禦', desc: '每級永久增加 100 點城堡上限血量' }
+                    { key: 'castle', name: '🏰 我方城堡防禦', desc: '每級 +100 HP（3星插戰旗、5星聖光護盾）' }
                 ];
                 upgrades.forEach(u => {
                     const lv = playerData.extra.heroLevels[u.key] || 1;

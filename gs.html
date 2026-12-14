@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>misoup 常識科：Fill & MC 填充行軍塔防（Boss 護盾 & 英雄星級版）</title>
+<title>misoup 常識科：Fill & MC 填充行軍塔防（全特效進化版）</title>
 <style>
   :root {
     --wood-dark: #3e2723;
@@ -147,17 +147,27 @@
     to { transform: scale(1.06); }
   }
 
-  #question-section { flex: 1; padding: 15px 30px; pointer-events: auto; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-  .question-text-inline { display: block; font-size: 1.75rem; color: var(--wood-dark); font-weight: bold; line-height: 2; text-align: center; }
+  /* Combo 連擊條 */
+  #combo-bar {
+    background: #3e2723; color: #fde047; padding: 5px 18px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.95rem; font-weight: bold; border-bottom: 2px solid var(--brass);
+  }
+  .combo-fire { color: #ff6b35; text-shadow: 0 0 8px rgba(255, 107, 53, 0.8); }
+
+  #question-section { flex: 1; padding: 14px 30px; pointer-events: auto; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .question-text-inline { display: block; font-size: 1.7rem; color: var(--wood-dark); font-weight: bold; line-height: 2; text-align: center; }
   .input-wrapper { display: inline-flex; align-items: center; margin: 0 6px; vertical-align: middle; }
   .inline-input {
-    font-size: 1.65rem; padding: 2px 10px; border: none; border-bottom: 4px solid var(--wood-light);
-    background: rgba(255, 255, 255, 0.7); color: var(--blood-red); width: 200px; letter-spacing: 2px;
+    font-size: 1.6rem; padding: 2px 10px; border: none; border-bottom: 4px solid var(--wood-light);
+    background: rgba(255, 255, 255, 0.8); color: var(--blood-red); width: 200px; letter-spacing: 2px;
     text-align: center; outline: none; font-weight: bold; font-family: inherit;
   }
   .submit-btn { background: var(--health-green); border: none; border-radius: 6px; color: white; font-size: 1.45rem; font-weight: bold; padding: 4px 16px; cursor: pointer; margin-left: 8px; }
 
-  .mc-options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; max-width: 820px; margin-top: 15px; }
+  .feedback-banner { margin-top: 10px; font-size: 1.15rem; font-weight: bold; min-height: 28px; text-align: center; }
+
+  .mc-options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; max-width: 820px; margin-top: 12px; }
   .mc-option-btn {
     background: #fff8e7; border: 3px solid var(--wood-light); border-radius: 10px;
     padding: 12px 18px; font-size: 1.35rem; font-weight: bold; color: var(--wood-dark);
@@ -187,8 +197,8 @@
   </div>
 
   <div id="lobby-screen" class="overlay-screen">
-    <h1 class="lobby-title">⚔️ 常識填充行軍塔防（Boss 護盾 & 英雄升星版）⚔️</h1>
-    <p class="lobby-sub">第 3、6、9 波巨型 Boss 自帶「🛡️ 2層答題護盾」，需答對 2 題破盾！連對 3 題可放「⚡ 全場雷擊」！</p>
+    <h1 class="lobby-title">⚔️ 常識填充行軍塔防（全特效進化版）⚔️</h1>
+    <p class="lobby-sub">部隊頭頂血條、專屬武器彈道、城堡進化外觀、智能逐字提示與 Boss 護盾全面開啟！</p>
 
     <div class="lobby-cards">
       <div class="lobby-card" onclick="selectMode('all')">
@@ -204,7 +214,7 @@
         <div>
           <div class="card-icon">✍️</div>
           <div class="card-title">模式二：純 Fill 填充特訓</div>
-          <div class="card-desc">專攻不供詞填充題型，訓練精準字詞記憶！</div>
+          <div class="card-desc">專攻不供詞填充題型，首錯自動比對答對字元，訓練精準記憶！</div>
         </div>
         <div class="card-btn">專攻填充題 ➔</div>
       </div>
@@ -244,12 +254,53 @@
 
   <div id="control-panel">
     <div id="summon-section"></div>
+    <div id="combo-bar">
+      <span id="combo-text">🔥 連對 Combo：0（連對 2 題起每次答對獲得 2 枚金幣！）</span>
+      <span id="castle-tier-text">🏰 城堡等級：Lv.1</span>
+    </div>
     <div id="question-section"></div>
   </div>
 </div>
 
 <script>
-const GAS_URL = "https://script.google.com/macros/s/AKfycbzm0HV0hv8Xym8abMYO8syeyNgDPkvBiayiZzPBp0_q6DlYypcSLCWkOtP4iTZdqXXQ/exec";
+const GAS_URL = "https://script.google.com/macros/s/AKfycbxIIoVRgVWNAZMvO-PAe4QTkbldW2BE2WmPdZM0byCnjpayX7IhXWcRKlwY8fA68Zed/exec";
+
+function reportWrongToCloud(subject, question, answer) {
+  try {
+    const qs = new URLSearchParams({
+      action: "logWrong",
+      subject: subject,
+      question: String(question || "").slice(0, 120),
+      answer: String(answer || "").trim()
+    });
+    fetch(`${GAS_URL}?${qs.toString()}`).catch(() => {});
+  } catch (e) {}
+}
+
+// 智能比對逐字提示（錯第1次專用）
+function buildSmartFirstWrongHint(userGuess, correctAns) {
+  const guess = String(userGuess || "").trim();
+  const ans = String(correctAns || "").trim();
+  const ansChars = Array.from(ans);
+  const guessChars = Array.from(guess);
+
+  let matchedCount = 0;
+  const revealed = ansChars.map((ch, idx) => {
+    if (ch === ' ') return ' ';
+    const gCh = guessChars[idx] || '';
+    if (gCh && gCh.toLowerCase() === ch.toLowerCase()) {
+      matchedCount++;
+      return ch;
+    }
+    return '_';
+  });
+
+  if (matchedCount === 0 && ansChars.length > 0) {
+    revealed[0] = ansChars[0];
+    return `❌ 回答錯誤！提示首字：【 ${revealed.join(' ')} 】（共 ${ansChars.length} 字）`;
+  }
+  return `❌ 回答錯誤！你答對了部分字元：【 ${revealed.join(' ')} 】`;
+}
 
 // ==================== Web Audio API 戰鬥合成音效 ====================
 let isMuted = false;
@@ -415,9 +466,9 @@ for (const [key, url] of Object.entries(spriteData)) {
 const CLASSES = {
   'swordsman': { classKey: 'swordsman', name: '劍士', cost: 1, hp: 50, dmg: 10, range: 40, speed: 40, atkSpeed: 1500, color: '#e67e22', size: 1.0, defaultUnlocked: true },
   'defender': { classKey: 'defender', name: '盾戰士', cost: 1, hp: 120, dmg: 0, range: 35, speed: 25, atkSpeed: 2250, color: '#7f8c8d', size: 1.1, defaultUnlocked: true },
-  'archer': { classKey: 'archer', name: '弓手', cost: 1, hp: 30, dmg: 12, range: 160, speed: 45, atkSpeed: 1575, color: '#27ae60', size: 0.9, defaultUnlocked: false },
-  'cleric': { classKey: 'cleric', name: '牧師', cost: 1, hp: 40, dmg: 15, range: 120, speed: 35, atkSpeed: 2600, color: '#f1c40f', size: 0.9, defaultUnlocked: false, isHealer: true },
-  'mage': { classKey: 'mage', name: '法師', cost: 1, hp: 35, dmg: 20, range: 130, speed: 30, atkSpeed: 2500, color: '#9b59b6', size: 1.0, defaultUnlocked: false, isFrost: true }
+  'archer': { classKey: 'archer', name: '弓手', cost: 1, hp: 30, dmg: 12, range: 160, speed: 45, atkSpeed: 1575, color: '#27ae60', size: 0.9, defaultUnlocked: false, projType: 'arrow' },
+  'cleric': { classKey: 'cleric', name: '牧師', cost: 1, hp: 40, dmg: 15, range: 120, speed: 35, atkSpeed: 2600, color: '#f1c40f', size: 0.9, defaultUnlocked: false, isHealer: true, projType: 'healWave' },
+  'mage': { classKey: 'mage', name: '法師', cost: 1, hp: 35, dmg: 20, range: 130, speed: 30, atkSpeed: 2500, color: '#9b59b6', size: 1.0, defaultUnlocked: false, isFrost: true, projType: 'iceOrb' }
 };
 
 const ENEMY_TYPES = [
@@ -432,10 +483,31 @@ const BOSS_TYPE = {
 let gameState = 'START', wave = 1, score = 0;
 let baseMaxHp = 500, baseHp = 500, enemyBaseMaxHp = 100, enemyBaseHp = 100;
 let isWaveClearing = false, wrongAttempts = 0, correctStreak = 0, ultCharge = 0, lightningFlash = 0, screenShake = 0, currentQuestion = {};
-let animationId, lastTime = 0, entities = [], floatingTexts = [], enemySpawnTimer = 0;
+let animationId, lastTime = 0, entities = [], projectiles = [], floatingTexts = [], enemySpawnTimer = 0;
 
 function addFloatingText(x, y, text, color) {
   floatingTexts.push({ x, y, text, color, life: 1.0 });
+}
+
+function spawnProjectile(x, y, targetX, targetY, type) {
+  projectiles.push({ x, y, startX: x, startY: y, targetX, targetY, type, progress: 0 });
+}
+
+function updateComboHUD() {
+  const cEl = document.getElementById('combo-text');
+  if (cEl) {
+    if (correctStreak >= 2) {
+      cEl.innerHTML = `<span class="combo-fire">🔥 連對 ${correctStreak} Combo！（金幣獎勵 x2 生效中）</span>`;
+    } else {
+      cEl.innerText = `🔥 連對 Combo：${correctStreak}（連對 2 題起每次答對獲得 2 枚金幣！）`;
+    }
+  }
+  const castleLv = getHeroLevels().castle || 1;
+  const kEl = document.getElementById('castle-tier-text');
+  if (kEl) {
+    let badge = castleLv >= 5 ? '✨ 滿星聖光護盾' : (castleLv >= 3 ? '🚩 皇家戰旗' : `Lv.${castleLv}`);
+    kEl.innerText = `🏰 城堡防禦：${badge}`;
+  }
 }
 
 class Entity {
@@ -451,17 +523,30 @@ class Entity {
     this.width = 30 * (config.size || 1); this.height = 40 * (config.size || 1);
     this.range = config.range; this.baseSpeed = config.speed; this.atkSpeed = config.atkSpeed;
     this.state = 'walk'; this.attackTimer = 0; this.healTimer = 0; this.slowTimer = 0;
+    this.hitFlash = 0; this.knockbackX = 0;
     this.target = null; this.color = config.color;
   }
   draw(ctx) {
     if (this.state === 'dead') return;
-    ctx.save(); ctx.translate(this.x, this.y);
+    ctx.save();
+    ctx.translate(this.x + this.knockbackX, this.y);
     const img = loadedSprites[this.config.classKey];
     if (img && img.complete && img.naturalWidth) {
       let drawW = this.width * 1.5; let drawH = drawW * (img.naturalHeight / img.naturalWidth);
+      if (this.hitFlash > 0) ctx.filter = 'brightness(2.5)';
       ctx.drawImage(img, -drawW / 2, -drawH + 10, drawW, drawH);
+      ctx.filter = 'none';
 
-      // 冰凍減速視覺光環
+      // 部隊迷你漸變血條
+      const barW = this.isBoss ? 76 : 36;
+      const barH = this.isBoss ? 8 : 5;
+      const barY = -drawH - (this.isBoss ? 8 : 2);
+      ctx.fillStyle = "rgba(0,0,0,0.75)";
+      ctx.fillRect(-barW / 2 - 1, barY - 1, barW + 2, barH + 2);
+      const hpRatio = Math.max(0, this.hp / this.maxHp);
+      ctx.fillStyle = this.shieldHits > 0 ? "#38bdf8" : (this.team === 0 ? (hpRatio > 0.4 ? "#22c55e" : "#eab308") : "#ef4444");
+      ctx.fillRect(-barW / 2, barY, barW * hpRatio, barH);
+
       if (this.slowTimer > 0) {
         ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
         ctx.beginPath();
@@ -469,7 +554,6 @@ class Entity {
         ctx.fill();
       }
 
-      // 牧師治療光環圈
       if (this.config.isHealer) {
         ctx.strokeStyle = "rgba(74, 222, 128, 0.45)";
         ctx.lineWidth = 2;
@@ -478,16 +562,11 @@ class Entity {
         ctx.stroke();
       }
 
-      // Boss 血條與答題護盾標記
       if (this.isBoss) {
-        ctx.fillStyle = "#000";
-        ctx.fillRect(-38, -drawH - 6, 76, 8);
-        ctx.fillStyle = this.shieldHits > 0 ? "#38bdf8" : "#ef4444";
-        ctx.fillRect(-37, -drawH - 5, 74 * Math.max(0, this.hp / this.maxHp), 6);
         ctx.font = "bold 12px sans-serif";
         ctx.fillStyle = this.shieldHits > 0 ? "#7dd3fc" : "#fde047";
         ctx.textAlign = "center";
-        ctx.fillText(this.shieldHits > 0 ? `🛡️ 護盾(${this.shieldHits}題)` : "👑 BOSS", 0, -drawH - 10);
+        ctx.fillText(this.shieldHits > 0 ? `🛡️ 護盾(${this.shieldHits}題)` : "👑 BOSS", 0, barY - 5);
       }
     } else {
       ctx.fillStyle = this.color; ctx.fillRect(-this.width/2, -this.height, this.width, this.height);
@@ -498,8 +577,9 @@ class Entity {
     if (this.state === 'dead') return;
     if (this.attackTimer > 0) this.attackTimer -= dt;
     if (this.slowTimer > 0) this.slowTimer = Math.max(0, this.slowTimer - dt);
+    if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt);
+    if (Math.abs(this.knockbackX) > 0.1) this.knockbackX *= 0.82; else this.knockbackX = 0;
 
-    // 牧師真實治療光環：每 2.4 秒為周圍 130px 內受傷友軍回血
     if (this.team === 0 && this.config.isHealer) {
       this.healTimer += dt;
       if (this.healTimer >= 2400) {
@@ -509,6 +589,7 @@ class Entity {
           if (ally.team === 0 && ally.state !== 'dead' && ally.hp < ally.maxHp && Math.abs(ally.x - this.x) <= 130) {
             const healAmt = Math.round(14 * (1 + (this.starLv - 1) * 0.25));
             ally.hp = Math.min(ally.maxHp, ally.hp + healAmt);
+            spawnProjectile(this.x, this.y - 20, ally.x, ally.y - 20, 'healWave');
             addFloatingText(ally.x, ally.y - 35, `+${healAmt} HP`, "#4ade80");
             healedAny = true;
           }
@@ -543,6 +624,12 @@ class Entity {
   }
   performAttack() {
     this.attackTimer = this.slowTimer > 0 ? this.atkSpeed * 1.4 : this.atkSpeed;
+    const tx = this.target.isBase ? (this.team === 0 ? canvas.width - 60 : 60) : this.target.x;
+    const ty = this.target.isBase ? this.y - 20 : this.target.y - 20;
+    if (this.config.projType) {
+      spawnProjectile(this.x, this.y - 22, tx, ty, this.config.projType);
+    }
+
     if (this.target.isBase) {
       if (this.team === 0 && enemyBaseHp > 0) {
         enemyBaseHp -= this.dmg;
@@ -552,22 +639,22 @@ class Entity {
         if (baseHp <= 0) gameOver();
       }
     } else {
-      this.target.takeDamage(this.dmg);
-      // 法師冰凍減速魔法
+      this.target.takeDamage(this.dmg, this.team === 0 ? 1 : -1);
       if (this.team === 0 && this.config.isFrost && this.target.state !== 'dead') {
         this.target.slowTimer = 3000;
         addFloatingText(this.target.x, this.target.y - 38, "❄️ 減速", "#38bdf8");
       }
     }
   }
-  takeDamage(amount) {
+  takeDamage(amount, pushDir = 0) {
     if (this.state === 'dead' || amount <= 0) return;
-    // Boss 護盾未破時免疫一般攻擊
     if (this.isBoss && this.shieldHits > 0) {
       addFloatingText(this.x, this.y - 55, "🛡️ 護盾免疫", "#7dd3fc");
       return;
     }
     this.hp -= amount;
+    this.hitFlash = 140;
+    if (!this.isBoss && pushDir !== 0) this.knockbackX = pushDir * 6;
     if (this.hp <= 0) { this.hp = 0; this.state = 'dead'; }
   }
 }
@@ -618,6 +705,7 @@ function initSummonButtons() {
   `;
   summonSection.appendChild(rightHud);
   updateSummonButtonsUI();
+  updateComboHUD();
 }
 
 function updateSummonButtonsUI() {
@@ -650,7 +738,6 @@ function updateSummonButtonsUI() {
   }
 }
 
-// 緊急修復城堡（花費 2 金幣回復 100 HP）
 function repairMyCastle() {
   let coins = getPlayerCoins();
   if (coins < 2 || baseHp >= baseMaxHp || gameState !== 'PLAYING') return;
@@ -675,7 +762,7 @@ function castUltimateLightning() {
         e.shieldHits = 0;
         addFloatingText(e.x, e.y - 60, "⚡ 雷擊震碎護盾！", "#fde047");
       }
-      e.takeDamage(130);
+      e.takeDamage(130, 1);
     }
   });
   if (enemyBaseHp > 0) {
@@ -696,7 +783,6 @@ function summonAlly(classKey) {
   }
 }
 
-// Alt + 1~5 快捷鍵出兵
 window.addEventListener('keydown', (e) => {
   if (e.altKey && ['1','2','3','4','5'].includes(e.key)) {
     const keys = Object.keys(CLASSES);
@@ -727,7 +813,7 @@ function startGame() {
 
   gameState = 'PLAYING';
   wave = 1; score = 0; correctStreak = 0; ultCharge = 0;
-  entities = []; floatingTexts = []; questionPool = [];
+  entities = []; projectiles = []; floatingTexts = []; questionPool = [];
   
   initSummonButtons();
   loadQuestion();
@@ -772,6 +858,11 @@ function renderFillUI() {
   p.appendChild(inputWrapper);
   if (parts[1]) p.appendChild(document.createTextNode(parts[1]));
   qSection.appendChild(p);
+
+  const fb = document.createElement('div');
+  fb.id = 'answer-feedback'; fb.className = 'feedback-banner';
+  qSection.appendChild(fb);
+
   setTimeout(() => input.focus(), 60);
 }
 
@@ -799,7 +890,6 @@ function renderMcUI() {
   qSection.appendChild(grid);
 }
 
-// 15 號功能：答對時自動削弱場上 Boss 的答題護盾
 function damageBossShieldOnCorrect() {
   entities.forEach(e => {
     if (e.team === 1 && e.state !== 'dead' && e.isBoss && e.shieldHits > 0) {
@@ -807,7 +897,7 @@ function damageBossShieldOnCorrect() {
       screenShake = 8;
       if (e.shieldHits === 0) {
         addFloatingText(e.x, e.y - 65, "💥 護盾擊破！-80 HP", "#fde047");
-        e.takeDamage(80);
+        e.takeDamage(80, 1);
       } else {
         addFloatingText(e.x, e.y - 65, `🛡️ 護盾受損 (剩 ${e.shieldHits} 層)`, "#38bdf8");
       }
@@ -824,11 +914,13 @@ function handleCorrectReward(isFirstTry) {
   let reward = (isFirstTry && correctStreak >= 2) ? 2 : 1;
   updatePlayerCoins(getPlayerCoins() + reward);
   updateSummonButtonsUI();
+  updateComboHUD();
 }
 
 function submitFillAnswer() {
   if (gameState !== 'PLAYING') return;
   const input = document.getElementById('answer-input');
+  const fb = document.getElementById('answer-feedback');
   if (!input) return;
   const val = input.value.trim();
   if (!val) return;
@@ -836,20 +928,31 @@ function submitFillAnswer() {
   const ans = currentQuestion.a.trim();
   if (val.toLowerCase() === ans.toLowerCase()) {
     handleCorrectReward(wrongAttempts === 0);
+    if (fb) { fb.style.color = '#2e7d32'; fb.innerText = `✅ 正確！「${ans}」`; }
     input.disabled = true;
-    setTimeout(loadQuestion, 320);
+    setTimeout(loadQuestion, 380);
   } else {
     playSfx('wrong');
     correctStreak = 0;
+    updateComboHUD();
     wrongAttempts++;
+    reportWrongToCloud("常識科", currentQuestion.q, ans);
     spawnEnemyMonster();
-    if (wrongAttempts >= 3) {
+    if (fb) fb.style.color = '#8b0000';
+
+    if (wrongAttempts === 1) {
+      if (fb) fb.innerText = buildSmartFirstWrongHint(val, ans);
+      input.style.backgroundColor = '#FFEBEE';
+      setTimeout(() => { input.style.backgroundColor = 'rgba(255,255,255,0.8)'; input.focus(); }, 350);
+    } else if (wrongAttempts === 2) {
+      if (fb) fb.innerText = "❌ 回答錯誤，請再試一次！";
+      input.style.backgroundColor = '#FFEBEE';
+      setTimeout(() => { input.style.backgroundColor = 'rgba(255,255,255,0.8)'; input.focus(); }, 350);
+    } else {
+      if (fb) fb.innerText = `❌ 已錯 3 次，正確答案是：「${ans}」，即將進入下一題...`;
       input.value = ans;
       input.disabled = true;
-      setTimeout(loadQuestion, 1500);
-    } else {
-      input.style.backgroundColor = '#FFEBEE';
-      setTimeout(() => { input.style.backgroundColor = 'rgba(255,255,255,0.7)'; input.focus(); }, 350);
+      setTimeout(loadQuestion, 1800);
     }
   }
 }
@@ -865,7 +968,9 @@ function submitMcAnswer(selectedIdx, btnElement) {
   } else {
     playSfx('wrong');
     correctStreak = 0;
+    updateComboHUD();
     wrongAttempts++;
+    reportWrongToCloud("常識科(MC)", currentQuestion.q, currentQuestion.options[currentQuestion.ans]);
     btnElement.disabled = true;
     btnElement.classList.add('wrong-choice');
     spawnEnemyMonster();
@@ -921,7 +1026,7 @@ function triggerWaveClear() {
 function nextWave() {
   document.getElementById('victory-screen').classList.add('hidden');
   wave++;
-  entities = []; floatingTexts = [];
+  entities = []; projectiles = []; floatingTexts = [];
   initSummonButtons();
   const announcer = document.getElementById('wave-announcer');
   announcer.innerText = `WAVE ${wave}`; announcer.classList.add('show');
@@ -938,6 +1043,9 @@ function loop(timestamp) {
   let dt = timestamp - lastTime; if (dt > 100) dt = 100; lastTime = timestamp;
   if (lightningFlash > 0) lightningFlash = Math.max(0, lightningFlash - dt / 350);
   if (screenShake > 0) screenShake = Math.max(0, screenShake - dt / 25);
+
+  projectiles.forEach(p => { p.progress += dt / 260; });
+  projectiles = projectiles.filter(p => p.progress < 1);
 
   floatingTexts.forEach(ft => { ft.y -= dt * 0.03; ft.life -= dt / 1000; });
   floatingTexts = floatingTexts.filter(ft => ft.life > 0);
@@ -969,10 +1077,28 @@ function draw() {
   if (bgImg && bgImg.complete && bgImg.naturalWidth) ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
 
   const groundY = canvas.height * 0.75;
+  const castleLv = getHeroLevels().castle || 1;
   const castleA = loadedSprites['castle_a'];
   if (castleA && castleA.complete && castleA.naturalWidth) {
     const w = 160, h = w * (castleA.naturalHeight / castleA.naturalWidth);
     ctx.drawImage(castleA, -w/2, groundY - h + 10, w, h);
+
+    // 城堡外觀進化（3星皇家戰旗、5星聖光護盾）
+    if (castleLv >= 3) {
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(36, groundY - h - 18, 26, 16);
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(36, groundY - h - 18, 26, 16);
+      ctx.beginPath(); ctx.moveTo(36, groundY - h - 18); ctx.lineTo(36, groundY - h + 10); ctx.stroke();
+    }
+    if (castleLv >= 5) {
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.75)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(10, groundY - h * 0.4, 85, -Math.PI * 0.45, Math.PI * 0.25);
+      ctx.stroke();
+    }
   }
   const castleB = loadedSprites['castle_b'];
   if (castleB && castleB.complete && castleB.naturalWidth) {
@@ -980,15 +1106,48 @@ function draw() {
     ctx.drawImage(castleB, canvas.width - w/2, groundY - h + 10, w, h);
   }
 
-  ctx.font = "bold 16px sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "#FFF";
-  ctx.strokeText(Math.max(0, Math.ceil(baseHp)), 40, groundY + 30);
-  ctx.fillStyle = "#000"; ctx.fillText(Math.max(0, Math.ceil(baseHp)), 40, groundY + 30);
-  ctx.strokeText(Math.max(0, Math.ceil(enemyBaseHp)), canvas.width - 40, groundY + 30);
-  ctx.fillStyle = "#000"; ctx.fillText(Math.max(0, Math.ceil(enemyBaseHp)), canvas.width - 40, groundY + 30);
+  // 城堡血條與數字
+  ctx.fillStyle = "rgba(0,0,0,0.7)";
+  ctx.fillRect(8, groundY + 14, 68, 8);
+  ctx.fillStyle = "#22c55e";
+  ctx.fillRect(9, groundY + 15, 66 * Math.max(0, baseHp / baseMaxHp), 6);
+
+  ctx.fillStyle = "rgba(0,0,0,0.7)";
+  ctx.fillRect(canvas.width - 76, groundY + 14, 68, 8);
+  ctx.fillStyle = "#ef4444";
+  ctx.fillRect(canvas.width - 75, groundY + 15, 66 * Math.max(0, enemyBaseHp / enemyBaseMaxHp), 6);
+
+  ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "#FFF";
+  ctx.strokeText(Math.max(0, Math.ceil(baseHp)), 42, groundY + 38);
+  ctx.fillStyle = "#000"; ctx.fillText(Math.max(0, Math.ceil(baseHp)), 42, groundY + 38);
+  ctx.strokeText(Math.max(0, Math.ceil(enemyBaseHp)), canvas.width - 42, groundY + 38);
+  ctx.fillStyle = "#000"; ctx.fillText(Math.max(0, Math.ceil(enemyBaseHp)), canvas.width - 42, groundY + 38);
 
   entities.filter(e => e.state !== 'dead').sort((a, b) => a.y - b.y).forEach(e => e.draw(ctx));
 
-  // 飄浮文字特效（治療、減速、護盾）
+  // 武器投射物繪製
+  projectiles.forEach(p => {
+    const curX = p.startX + (p.targetX - p.startX) * p.progress;
+    const arcY = Math.sin(p.progress * Math.PI) * 24;
+    const curY = p.startY + (p.targetY - p.startY) * p.progress - arcY;
+    ctx.save();
+    if (p.type === 'arrow') {
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(curX - 10, curY); ctx.lineTo(curX + 10, curY); ctx.stroke();
+    } else if (p.type === 'iceOrb') {
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath(); ctx.arc(curX, curY, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#e0f2fe";
+      ctx.beginPath(); ctx.arc(curX, curY, 3, 0, Math.PI * 2); ctx.fill();
+    } else if (p.type === 'healWave') {
+      ctx.strokeStyle = "#4ade80";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(curX, curY, 9, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  });
+
   floatingTexts.forEach(ft => {
     ctx.save();
     ctx.globalAlpha = Math.max(0, ft.life);
