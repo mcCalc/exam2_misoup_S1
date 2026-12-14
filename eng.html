@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>misoup 英文科：P6 Dict. 3 溫習與 RPG 戰鬥系統</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --wood-dark: #3e2723;
+    --wood-light: #5c3a21;
+    --parchment: #f4e4bc;
+    --brass: #d4af37;
+    --blood-red: #8b0000;
+    --health-green: #2e7d32;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: #1a110a;
+    color: var(--wood-dark);
+    font-family: 'Microsoft JhengHei', 'PingFang HK', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+  }
+
+  #game-container {
+    position: relative;
+    width: 1000px;
+    height: 800px;
+    flex-shrink: 0;
+    transform-origin: center center;
+    background-color: var(--wood-dark);
+    border-radius: 10px;
+    border: 8px solid var(--brass);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 0 20px rgba(0,0,0,0.5);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #top-controls {
+    position: absolute; top: 10px; right: 10px; display: flex; gap: 8px; z-index: 500; pointer-events: auto;
+  }
+  .control-btn {
+    background: var(--wood-light); border: 2px solid var(--brass); color: var(--parchment);
+    border-radius: 8px; padding: 0 12px; height: 38px; font-size: 1rem; font-weight: bold; cursor: pointer;
+    display: flex; justify-content: center; align-items: center; gap: 5px;
+    box-shadow: 0 3px 0 var(--wood-dark); transition: 0.1s;
+  }
+  .control-btn:hover { background-color: #795548; }
+  .control-btn:active { transform: translateY(3px); box-shadow: none; }
+
+  .overlay-screen {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(26, 17, 10, 0.96);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    z-index: 200; backdrop-filter: blur(5px); pointer-events: auto; color: var(--parchment);
+    padding: 16px 24px; overflow-y: auto;
+  }
+  .hidden { display: none !important; }
+
+  .lobby-title { font-size: 2.1rem; color: var(--brass); text-shadow: 2px 2px 0 var(--wood-dark); margin-bottom: 4px; text-align: center; font-weight: bold; }
+  .lobby-sub { font-size: 0.95rem; margin-bottom: 14px; color: #e6d5b8; text-align: center; }
+
+  .lobby-cards { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 580px; margin: 0 auto; }
+  .lobby-card {
+    background: var(--parchment); color: var(--wood-dark); border: 3px solid var(--brass);
+    border-radius: 10px; padding: 12px 16px; text-align: center; cursor: pointer;
+    box-shadow: 0 4px 0 var(--wood-light), 0 6px 10px rgba(0,0,0,0.6);
+    transition: transform 0.15s; display: flex; flex-direction: column; justify-content: space-between;
+    width: 100%;
+  }
+  .lobby-card:hover { transform: translateY(-3px); background: #fff8e7; }
+  .lobby-card:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--wood-light); }
+  .card-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 3px; color: var(--blood-red); }
+  .card-desc { font-size: 0.85rem; line-height: 1.35; color: var(--wood-light); margin-bottom: 8px; }
+  .card-btn { background: var(--wood-light); color: var(--parchment); padding: 6px; border-radius: 6px; font-weight: bold; font-size: 0.95rem; border: 2px solid var(--wood-dark); }
+
+  .order-selector {
+    display: flex; gap: 10px; margin-bottom: 14px; background: rgba(92, 58, 33, 0.45);
+    padding: 8px 14px; border-radius: 10px; border: 2px solid var(--brass);
+  }
+  .order-opt {
+    padding: 6px 14px; border-radius: 6px; font-weight: bold; font-size: 0.92rem; cursor: pointer;
+    border: 2px solid transparent; color: #e6d5b8; transition: 0.15s;
+  }
+  .order-opt.active { background: var(--brass); color: #2c1810; border-color: #fff8e7; }
+
+  #study-screen { justify-content: flex-start; padding-top: 56px; background: #1a110a; }
+  .study-wrapper {
+    width: 100%; max-width: 900px; background: var(--parchment); color: var(--wood-dark);
+    border: 4px solid var(--brass); border-radius: 12px; padding: 18px 22px;
+    overflow-y: auto; max-height: 710px;
+  }
+  .study-section {
+    background: #fff8e7; border: 2px solid var(--wood-light); border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 14px;
+  }
+  .study-sec-title {
+    font-size: 1.15rem; font-weight: bold; color: var(--blood-red);
+    border-bottom: 2px dashed var(--wood-light); padding-bottom: 6px; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .vocab-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .vocab-card {
+    background: var(--parchment); border: 2px solid var(--brass); border-radius: 8px;
+    padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .sentence-item {
+    background: var(--parchment); border-left: 5px solid var(--wood-light); border-radius: 6px;
+    padding: 8px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .speak-btn {
+    background: var(--wood-light); color: var(--parchment); border: 2px solid var(--wood-dark);
+    border-radius: 6px; padding: 4px 10px; font-size: 0.85rem; font-weight: bold; cursor: pointer; white-space: nowrap;
+  }
+  .speak-btn:hover { background: #795548; }
+  .blur-mask { filter: blur(6px); transition: filter 0.2s; }
+  .blur-mask:hover { filter: none; }
+
+  #combat-area { flex: none; height: 280px; position: relative; background-color: #000; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  .wave-announcement {
+    position: absolute; top: 20%; left: 0; width: 100%; text-align: center; font-size: 3.8rem; font-weight: bold; color: var(--brass);
+    text-shadow: 4px 4px 0 #000; opacity: 0; z-index: 160; transform: scale(0.5); transition: all 0.3s;
+  }
+  .wave-announcement.show { opacity: 1; transform: scale(1); }
+
+  #control-panel { flex: 1; display: flex; flex-direction: column; background-color: var(--parchment); border-top: 6px solid var(--wood-light); box-shadow: inset 0 0 30px rgba(139, 69, 19, 0.2); z-index: 10; }
+  #summon-section { flex: none; padding: 10px 20px; display: flex; justify-content: center; align-items: center; border-bottom: 4px dashed var(--wood-light); background: rgba(92, 58, 33, 0.1); position: relative; min-height: 102px; }
+
+  .summon-btn {
+    background: var(--wood-light); border: 3px solid var(--wood-dark); border-radius: 6px;
+    color: var(--parchment); display: flex; flex-direction: column; align-items: center; justify-content: center;
+    width: 66px; height: 82px; cursor: pointer; position: relative;
+    transition: all 0.15s; box-shadow: 0 4px 0 var(--wood-dark); pointer-events: auto; overflow: hidden;
+  }
+  .summon-btn.disabled { filter: grayscale(85%); opacity: 0.65; cursor: not-allowed; }
+  .summon-btn:not(.disabled):hover { background: #795548; transform: translateY(-2px); }
+  .summon-btn:not(.disabled):active { transform: translateY(4px); box-shadow: none; }
+
+  .summon-icon { width: 100%; height: 100%; background-size: contain; background-position: center bottom; background-repeat: no-repeat; position: absolute; top: 0; left: 0; }
+  .summon-name { position: absolute; bottom: 0; left: 0; width: 100%; font-size: 0.78rem; font-weight: bold; background: rgba(62, 39, 35, 0.85); color: var(--parchment); text-align: center; padding: 2px 0; z-index: 2; }
+  .summon-cost { position: absolute; top: 2px; right: 2px; color: #FFF; background: var(--blood-red); padding: 1px 5px; border-radius: 4px; font-size: 0.72rem; font-weight: bold; z-index: 2; }
+  .lock-badge { position: absolute; inset: 0; background: rgba(0,0,0,0.7); color: #ffcc00; display: flex; justify-content: center; align-items: center; font-size: 0.8rem; font-weight: bold; z-index: 5; text-align: center; }
+
+  .coin-container {
+    position: absolute; right: 20px; top: 50%; transform: translateY(-50%); display: flex; align-items: center;
+    background: rgba(255,255,255,0.85); padding: 6px 16px; border-radius: 12px; border: 3px solid var(--brass);
+    box-shadow: 0 4px 0 var(--wood-light); font-size: 1.3rem; font-weight: bold; color: #b45309;
+  }
+  .wave-badge {
+    position: absolute; left: 20px; top: 50%; transform: translateY(-50%);
+    background: var(--wood-dark); color: var(--brass); padding: 6px 14px; border-radius: 10px;
+    border: 2px solid var(--brass); font-size: 1.15rem; font-weight: bold;
+  }
+
+  #question-section { flex: 1; padding: 18px 28px; pointer-events: auto; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .question-meta {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 0.95rem; font-weight: bold; color: var(--wood-light);
+  }
+  .question-text-inline { display: block; font-size: 1.65rem; color: var(--wood-dark); font-weight: bold; line-height: 1.95; text-align: center; max-width: 900px; }
+  .input-wrapper { display: inline-flex; align-items: center; margin: 0 6px; vertical-align: middle; }
+  .inline-input {
+    font-size: 1.55rem; padding: 2px 10px; border: none; border-bottom: 4px solid var(--wood-light);
+    background: rgba(255, 255, 255, 0.85); color: var(--blood-red); width: 210px; letter-spacing: 1px;
+    text-align: center; outline: none; font-weight: bold; font-family: inherit; border-radius: 6px 0 0 0;
+  }
+  .submit-btn { background: var(--health-green); border: none; border-radius: 0 6px 6px 0; color: white; font-size: 1.4rem; font-weight: bold; padding: 4px 16px; cursor: pointer; }
+  .submit-btn:active { transform: translateY(2px); }
+
+  .feedback-banner { margin-top: 10px; font-size: 1.05rem; font-weight: bold; min-height: 26px; text-align: center; }
+
+  .start-btn {
+    background-color: var(--wood-light); color: var(--parchment); border: 3px solid var(--brass); padding: 12px 34px;
+    font-size: 1.3rem; font-weight: bold; border-radius: 8px; cursor: pointer; box-shadow: 0 5px 0 var(--wood-dark);
+    font-family: inherit;
+  }
+  .start-btn:hover { background-color: #795548; }
+  .start-btn:active { transform: translateY(5px); box-shadow: none; }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+
+  <div id="top-controls">
+    <button class="control-btn" onclick="openStudyOverlay()" title="查看默書溫習表">📚 溫習表</button>
+    <button class="control-btn" onclick="backToEngLobby()" title="返回英文模式大廳">📋 模式選單</button>
+    <button id="fullscreen-btn" class="control-btn" onclick="toggleFullscreen()" title="全螢幕">⛶</button>
+  </div>
+
+  <div id="lobby-screen" class="overlay-screen">
+    <h1 class="lobby-title">📖 英文科：P6 Dict. 3 溫習 & RPG 特訓</h1>
+    <p class="lobby-sub">Elect 6A Chapters 5-6 ｜ 答對賺取金幣（答對 1 🪙，連續答對 2 🪙），召喚勇士防守城堡！</p>
+
+    <div class="order-selector">
+      <button id="order-seq" class="order-opt active" onclick="setOrderMode('sequential')">🔢 按順序出題 (1 ➔ 最後)</button>
+      <button id="order-rnd" class="order-opt" onclick="setOrderMode('random')">🔀 隨機抽題 (全部出完一輪才重複)</button>
+    </div>
+
+    <div class="lobby-cards">
+      <div class="lobby-card" onclick="openStudyOverlay()">
+        <div>
+          <div class="card-title">📚 默書內容總覽 (純溫習表)</div>
+          <div class="card-desc">查看 Part A、Part B、Part C 及 Part D (1-5: horror, comedy, animation, drama, action)，支援英語朗讀及遮罩背誦。</div>
+        </div>
+        <div class="card-btn" style="background: #5c3a21;">開啟溫習總覽表 ➔</div>
+      </div>
+
+      <div class="lobby-card" onclick="startEnglishBattle('vocab_ab')">
+        <div>
+          <div class="card-title">✍️ 詞彙默寫 RPG 戰鬥 (僅限 Part A 6 個生字)</div>
+          <div class="card-desc">不含 Part D！根據中文意思與發音默寫 Part A 生字，全部默完一輪才重複。</div>
+        </div>
+        <div class="card-btn" style="background: var(--health-green);">開始 Part A 詞彙戰鬥 ➔</div>
+      </div>
+
+      <div class="lobby-card" onclick="startEnglishBattle('fill_ab')">
+        <div>
+          <div class="card-title">🎯 Part A & Part B 隨機挖空填充 RPG 戰鬥</div>
+          <div class="card-desc">從 Part A 生字及 Part B 課文句子中隨機抽取關鍵字詞作不供詞填充，全部練完一輪才重複！</div>
+        </div>
+        <div class="card-btn" style="background: #b45309;">開始 Part A & B 填充戰鬥 ➔</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="study-screen" class="overlay-screen hidden">
+    <div class="study-wrapper">
+      <div class="flex flex-wrap justify-between items-center mb-3 pb-2 border-b-2 border-[#3e2723] gap-2">
+        <div>
+          <h2 class="text-xl font-bold text-[#8b0000]">📖 P6 Dict. 3 默書溫習表 (12th January, 2027)</h2>
+          <p class="text-xs text-[#5c3a21]">點擊「🔊」可聆聽英式發音；開啟遮罩可自我測試背誦。</p>
+        </div>
+        <div class="flex gap-2">
+          <button id="mask-toggle-btn" class="speak-btn" style="background:#8b0000;" onclick="toggleMask()">👁️ 開啟遮罩</button>
+          <button class="speak-btn" style="background:#2e7d32;" onclick="closeStudyOverlay()">✕ 關閉溫習表</button>
+        </div>
+      </div>
+
+      <div class="study-section">
+        <div class="study-sec-title">
+          <span>Part A: Vocabulary items (6 out of 6) (30% @5%)</span>
+          <button class="speak-btn" onclick="speakList(partA.map(i => i.en))">🔊 連續朗讀</button>
+        </div>
+        <div class="vocab-grid" id="part-a-list"></div>
+      </div>
+
+      <div class="study-section">
+        <div class="study-sec-title">
+          <span>Part B: Sentences (70%)</span>
+          <button class="speak-btn" onclick="speakList(partB.map(i => i.en))">🔊 連續朗讀</button>
+        </div>
+        <div id="part-b-list"></div>
+      </div>
+
+      <div class="study-section">
+        <div class="study-sec-title"><span>Part C: Unseen (Bonus: 10%)</span></div>
+        <div class="text-center font-bold py-2 bg-[#f4e4bc] rounded border border-dashed border-[#5c3a21]">
+          ____________________ (about 8-15 words) ____________________
+        </div>
+      </div>
+
+      <div class="study-section mb-0">
+        <div class="study-sec-title">
+          <span>Part D: Self-learning theme-based spelling — Film genres (1–5) (Bonus: 20%)</span>
+          <button class="speak-btn" onclick="speakList(partD.map(i => i.en))">🔊 連續朗讀</button>
+        </div>
+        <div class="vocab-grid" id="part-d-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="game-over-screen" class="overlay-screen hidden">
+    <h1 style="font-size: 4rem; color: #ef5350; margin-bottom: 16px;">防線崩潰</h1>
+    <p id="end-stats" style="font-size: 1.8rem; margin-bottom: 30px; text-align: center;">你守住了 0 波，本次答對 0 題！</p>
+    <div style="display: flex; gap: 16px;">
+      <button class="start-btn" onclick="startEnglishBattle(currentMode)">🔄 重新挑戰</button>
+      <button class="start-btn" style="background: var(--wood-dark);" onclick="backToEngLobby()">📋 返回模式選單</button>
+    </div>
+  </div>
+
+  <div id="victory-screen" class="overlay-screen hidden">
+    <h1 style="color: #66bb6a; font-size: 4.8rem; text-shadow: 3px 3px 0 #000; margin-bottom: 14px;">VICTORY</h1>
+    <p style="font-size: 1.9rem; margin-bottom: 28px;">成功擊退敵軍，完成英文默書特訓！</p>
+    <button class="start-btn" onclick="nextWave()">進軍下一波 ➔</button>
+  </div>
+
+  <div id="combat-area">
+    <canvas id="gameCanvas" width="984" height="280"></canvas>
+    <div class="ui-layer">
+      <div id="wave-announcer" class="wave-announcement">READY</div>
+    </div>
+  </div>
+
+  <div id="control-panel">
+    <div id="summon-section"></div>
+    <div id="question-section"></div>
+  </div>
+</div>
+
+<script>
+function getActiveUsername() {
+  let active = localStorage.getItem('misoup_active_user');
+  if (active && localStorage.getItem('misoup_user_' + active)) return active;
+  let fallback = 'Guest';
+  if (!localStorage.getItem('misoup_user_' + fallback)) {
+    localStorage.setItem('misoup_user_' + fallback, JSON.stringify({
+      username: fallback, coins: 0, afkCoins: 0,
+      unlocked: { mage: false, cleric: false, archer: false }, afkLevel: 0
+    }));
+  }
+  return fallback;
+}
+
+function getPlayerData() {
+  const uname = getActiveUsername();
+  const raw = localStorage.getItem('misoup_user_' + uname);
+  if (raw) { try { return JSON.parse(raw); } catch(e) {} }
+  return { username: uname, coins: 0, unlocked: { mage: false, cleric: false, archer: false } };
+}
+
+function savePlayerData(obj) {
+  const uname = getActiveUsername();
+  obj.coins = Math.max(0, Number(obj.coins) || 0);
+  localStorage.setItem('misoup_user_' + uname, JSON.stringify(obj));
+  try {
+    if (window.parent && window.parent !== window && typeof window.parent.syncCoinsFromChild === 'function') {
+      window.parent.syncCoinsFromChild(obj.coins);
+    }
+  } catch (e) {}
+}
+
+function getPlayerCoins() {
+  return Number(getPlayerData().coins) || 0;
+}
+
+function updatePlayerCoins(newCoins) {
+  let p = getPlayerData();
+  p.coins = Math.max(0, Number(newCoins) || 0);
+  savePlayerData(p);
+}
+
+const partA = [
+  { num: 1, en: "wealthy", zh: "富有的", clue: "The king was very ______ and owned lots of gold." },
+  { num: 2, en: "cruel", zh: "殘酷的", clue: "It is ______ to hurt innocent animals." },
+  { num: 3, en: "wicked", zh: "邪惡的", clue: "The ______ witch cast a spell on the princess." },
+  { num: 4, en: "turned into", zh: "變成", clue: "Everything the king touched ______ gold." },
+  { num: 5, en: "set off", zh: "出發", clue: "They ______ early in the morning for their journey." },
+  { num: 6, en: "get away", zh: "逃脫 / 離開", clue: "The thief tried to ______ from the police." }
+];
+
+const partB = [
+  { en: "I was amazed by the film’s animation.", zh: "我對這部電影的動畫感到驚歎。", targets: ["amazed", "film’s", "animation"] },
+  { en: "The story reminds us about the importance of love, loyalty and friendship.", zh: "這個故事提醒我們愛、忠誠和友誼的重要性。", targets: ["reminds", "importance", "loyalty", "friendship"] },
+  { en: "Once upon a time, there was a king who loved gold.", zh: "從前，有一位非常喜歡黃金的國王。", targets: ["Once upon a time", "king", "gold"] },
+  { en: "Every night, the king slept on a bed as soft as feathers.", zh: "每天晚上，國王都睡在像羽毛一樣柔軟的床上。", targets: ["slept", "soft", "feathers"] },
+  { en: "He counted his gold coins in his palace every day.", zh: "他每天都在宮殿裏數他的金幣。", targets: ["counted", "gold coins", "palace"] },
+  { en: "In the end, the king realized his daughter was his greatest treasure.", zh: "最後，國王意識到女兒才是他最珍貴的寶藏。", targets: ["In the end", "realized", "daughter", "greatest", "treasure"] }
+];
+
+const partD = [
+  { num: 1, en: "horror", zh: "恐怖片" },
+  { num: 2, en: "comedy", zh: "喜劇片" },
+  { num: 3, en: "animation", zh: "動畫片" },
+  { num: 4, en: "drama", zh: "劇情片" },
+  { num: 5, en: "action", zh: "動作片" }
+];
+
+function speakText(text, rate = 0.92) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-GB';
+  utter.rate = rate;
+  window.speechSynthesis.speak(utter);
+}
+
+function speakList(items) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  items.forEach(t => {
+    const utter = new SpeechSynthesisUtterance(t);
+    utter.lang = 'en-GB';
+    utter.rate = 0.9;
+    window.speechSynthesis.speak(utter);
+  });
+}
+
+let isMasked = false;
+function renderStudyLists() {
+  document.getElementById('part-a-list').innerHTML = partA.map(item => `
+    <div class="vocab-card">
+      <div>
+        <div class="font-bold text-base text-[#2c1810] maskable">${item.num}. ${item.en}</div>
+        <div class="text-xs text-[#5c3a21] font-bold">${item.zh}</div>
+      </div>
+      <button class="speak-btn" onclick="speakText('${item.en.replace(/'/g, "\\'")}')">🔊</button>
+    </div>
+  `).join('');
+
+  document.getElementById('part-b-list').innerHTML = partB.map((item, idx) => `
+    <div class="sentence-item">
+      <div>
+        <div class="font-bold text-sm text-[#2c1810] maskable">${idx + 1}. ${item.en}</div>
+        <div class="text-xs text-[#5c3a21]">${item.zh}</div>
+      </div>
+      <button class="speak-btn" onclick="speakText(\`${item.en}\`)">🔊 朗讀</button>
+    </div>
+  `).join('');
+
+  document.getElementById('part-d-list').innerHTML = partD.map(item => `
+    <div class="vocab-card">
+      <div>
+        <div class="font-bold text-base text-[#2c1810] maskable">${item.num}. ${item.en}</div>
+        <div class="text-xs text-[#5c3a21] font-bold">${item.zh}</div>
+      </div>
+      <button class="speak-btn" onclick="speakText('${item.en}')">🔊</button>
+    </div>
+  `).join('');
+}
+
+function toggleMask() {
+  isMasked = !isMasked;
+  document.getElementById('mask-toggle-btn').innerText = isMasked ? '👁️ 關閉遮罩' : '👁️ 開啟遮罩';
+  document.querySelectorAll('.maskable').forEach(el => el.classList.toggle('blur-mask', isMasked));
+}
+
+function openStudyOverlay() { document.getElementById('study-screen').classList.remove('hidden'); }
+function closeStudyOverlay() { document.getElementById('study-screen').classList.add('hidden'); }
+
+let orderMode = 'sequential', currentMode = 'vocab_ab';
+let questionDeck = [], deckCursor = 0, roundCount = 1;
+
+function setOrderMode(mode) {
+  orderMode = mode;
+  document.getElementById('order-seq').classList.toggle('active', mode === 'sequential');
+  document.getElementById('order-rnd').classList.toggle('active', mode === 'random');
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function buildRoundDeck(mode) {
+  let items = [];
+  if (mode === 'vocab_ab') {
+    items = partA.map((item, idx) => ({
+      tag: `Part A 生字 #${item.num}`,
+      prefix: `中文意思：【${item.zh}】 ➔ 英文串法：`,
+      suffix: '',
+      ans: item.en,
+      speak: item.en,
+      baseIdx: idx
+    }));
+  } else if (mode === 'fill_ab') {
+    const aItems = partA.map((item, idx) => ({
+      tag: `Part A 例句填充 #${item.num}`,
+      prefix: item.clue.split('______')[0],
+      suffix: `${item.clue.split('______')[1] || ''} （提示：${item.zh}）`,
+      ans: item.en,
+      speak: item.en,
+      baseIdx: idx
+    }));
+    const bItems = partB.map((item, idx) => {
+      const chosenTarget = item.targets[Math.floor(Math.random() * item.targets.length)];
+      const splitIdx = item.en.toLowerCase().indexOf(chosenTarget.toLowerCase());
+      let prefix = '', suffix = '';
+      if (splitIdx !== -1) {
+        prefix = item.en.slice(0, splitIdx);
+        suffix = item.en.slice(splitIdx + chosenTarget.length);
+      } else {
+        prefix = item.en + ' ';
+      }
+      return {
+        tag: `Part B 課文句子填充 #${idx + 1}`,
+        prefix: prefix,
+        suffix: `${suffix} （${item.zh}）`,
+        ans: chosenTarget,
+        speak: item.en,
+        baseIdx: 100 + idx
+      };
+    });
+    items = [...aItems, ...bItems];
+  }
+  if (orderMode === 'random') shuffleArray(items);
+  return items;
+}
+
+function loadNextQuestion() {
+  wrongAttempts = 0;
+  if (deckCursor >= questionDeck.length) {
+    roundCount++;
+    questionDeck = buildRoundDeck(currentMode);
+    deckCursor = 0;
+  }
+  currentQuestion = questionDeck[deckCursor];
+  const progressStr = `第 ${roundCount} 輪 ｜ 進度 ${deckCursor + 1} / ${questionDeck.length}`;
+  deckCursor++;
+  renderFillUI(progressStr);
+  speakText(currentQuestion.speak, 0.9);
+}
+
+function renderFillUI(progressStr) {
+  const qSection = document.getElementById('question-section');
+  qSection.innerHTML = '';
+
+  const meta = document.createElement('div');
+  meta.className = 'question-meta';
+  meta.innerHTML = `
+    <span style="background:#3e2723; color:#d4af37; padding:3px 10px; border-radius:6px;">${currentQuestion.tag}</span>
+    <span>${progressStr}</span>
+    <button class="speak-btn" onclick="speakText(\`${currentQuestion.speak.replace(/`/g, "\\`")}\`, 0.9)">🔊 再聽一次</button>
+    <button class="speak-btn" style="background:#b45309;" onclick="showLetterHint()">💡 首字母提示</button>
+  `;
+  qSection.appendChild(meta);
+
+  const p = document.createElement('div');
+  p.className = 'question-text-inline';
+  if (currentQuestion.prefix) p.appendChild(document.createTextNode(currentQuestion.prefix));
+
+  const inputWrapper = document.createElement('span');
+  inputWrapper.className = 'input-wrapper';
+
+  const input = document.createElement('input');
+  input.type = 'text'; input.id = 'answer-input'; input.className = 'inline-input';
+  input.autocomplete = 'off'; input.spellcheck = false;
+  input.onkeypress = (e) => { if (e.key === 'Enter') submitAnswer(); };
+
+  const btn = document.createElement('button');
+  btn.id = 'submit-btn'; btn.className = 'submit-btn'; btn.innerText = '➔';
+  btn.onclick = submitAnswer;
+
+  inputWrapper.appendChild(input); inputWrapper.appendChild(btn);
+  p.appendChild(inputWrapper);
+  if (currentQuestion.suffix) p.appendChild(document.createTextNode(currentQuestion.suffix));
+  qSection.appendChild(p);
+
+  const fb = document.createElement('div');
+  fb.id = 'answer-feedback'; fb.className = 'feedback-banner';
+  qSection.appendChild(fb);
+
+  setTimeout(() => input.focus(), 60);
+}
+
+function showLetterHint() {
+  const fb = document.getElementById('answer-feedback');
+  if (!fb) return;
+  const ans = currentQuestion.ans;
+  const masked = ans.split(' ').map(w => w[0] + '_'.repeat(Math.max(0, w.length - 1))).join(' ');
+  fb.style.color = '#b45309';
+  fb.innerText = `💡 提示：${masked}（共 ${ans.length} 個字元）`;
+}
+
+function normalizeEng(str) {
+  return str.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+function submitAnswer() {
+  if (gameState !== 'PLAYING') return;
+  const input = document.getElementById('answer-input');
+  const fb = document.getElementById('answer-feedback');
+  if (!input) return;
+  const val = input.value.trim();
+  if (!val) return;
+
+  if (normalizeEng(val) === normalizeEng(currentQuestion.ans)) {
+    score++;
+    correctStreak++;
+    let reward = correctStreak >= 2 ? 2 : 1;
+    updatePlayerCoins(getPlayerCoins() + reward);
+    updateSummonButtonsUI();
+
+    input.disabled = true;
+    fb.style.color = '#2e7d32';
+    fb.innerText = `✅ 正確！「${currentQuestion.ans}」 (+${reward} 🪙)`;
+    setTimeout(loadNextQuestion, 650);
+  } else {
+    correctStreak = 0;
+    wrongAttempts++;
+    spawnEnemyMonster();
+    fb.style.color = '#8b0000';
+    if (wrongAttempts >= 3) {
+      fb.innerText = `❌ 已錯 3 次，正確答案是：「${currentQuestion.ans}」，即將進入下一題...`;
+      input.disabled = true;
+      setTimeout(loadNextQuestion, 1800);
+    } else {
+      fb.innerText = `❌ 串法有誤（第 ${wrongAttempts}/3 次嘗試），請再試一次！`;
+      input.style.backgroundColor = '#FFEBEE';
+      setTimeout(() => { input.style.backgroundColor = 'rgba(255,255,255,0.85)'; input.focus(); }, 350);
+    }
+  }
+}
+
+function scaleGameContainer() {
+  const container = document.getElementById('game-container');
+  if (!container) return;
+  const scale = Math.min(window.innerWidth / 1000, window.innerHeight / 800);
+  container.style.transform = `scale(${scale})`;
+}
+window.addEventListener('resize', scaleGameContainer);
+scaleGameContainer();
+
+let gameState = 'START';
+let wave = 1, score = 0;
+const baseMaxHp = 500;
+let baseHp = baseMaxHp;
+let enemyBaseMaxHp = 100, enemyBaseHp = enemyBaseMaxHp;
+let isWaveClearing = false;
+let wrongAttempts = 0, correctStreak = 0, currentQuestion = {};
+let animationId, lastTime = 0, entities = [];
+let enemySpawnTimer = 0, currentBgKey = 'bg1';
+
+const loadedSprites = {};
+const spriteData = {
+  'bg1': 'https://pmath-lab.github.io/2dbattle/bg1.jpg',
+  'bg2': 'https://pmath-lab.github.io/2dbattle/bg2.jpg',
+  'bg3': 'https://pmath-lab.github.io/2dbattle/bg3.jpg',
+  'castle_a': 'https://pmath-lab.github.io/2dbattle/castle_a.png',
+  'castle_b': 'https://pmath-lab.github.io/2dbattle/castle_b.png',
+  'swordsman': 'https://pmath-lab.github.io/2dbattle/so1.png',
+  'archer': 'https://pmath-lab.github.io/2dbattle/so2.png',
+  'cleric': 'https://pmath-lab.github.io/2dbattle/so3.png',
+  'defender': 'https://pmath-lab.github.io/2dbattle/so4.png',
+  'mage': 'https://pmath-lab.github.io/2dbattle/so5.png',
+  'mo1': 'https://pmath-lab.github.io/2dbattle/mo1.png',
+  'mo2': 'https://pmath-lab.github.io/2dbattle/mo2.png'
+};
+for (const [key, url] of Object.entries(spriteData)) {
+  loadedSprites[key] = new Image();
+  loadedSprites[key].src = url;
+}
+
+const CLASSES = {
+  'swordsman': { classKey: 'swordsman', name: '劍士', cost: 1, hp: 50, dmg: 10, range: 40, speed: 40, atkSpeed: 1500, color: '#e67e22', size: 1.0, defaultUnlocked: true },
+  'defender': { classKey: 'defender', name: '盾戰士', cost: 1, hp: 120, dmg: 0, range: 35, speed: 25, atkSpeed: 2250, color: '#7f8c8d', size: 1.1, defaultUnlocked: true },
+  'archer': { classKey: 'archer', name: '弓手', cost: 1, hp: 30, dmg: 12, range: 160, speed: 45, atkSpeed: 1575, color: '#27ae60', size: 0.9, defaultUnlocked: false },
+  'cleric': { classKey: 'cleric', name: '牧師', cost: 1, hp: 40, dmg: 15, range: 120, speed: 35, atkSpeed: 3000, color: '#f1c40f', size: 0.9, defaultUnlocked: false },
+  'mage': { classKey: 'mage', name: '法師', cost: 1, hp: 35, dmg: 20, range: 130, speed: 30, atkSpeed: 2700, color: '#9b59b6', size: 1.0, defaultUnlocked: false }
+};
+
+const ENEMY_TYPES = [
+  { name: '初級小怪', classKey: 'mo1', hp: 35, dmg: 6, range: 40, speed: 20, atkSpeed: 1650, color: '#2ecc71', size: 0.85 },
+  { name: '高級小怪', classKey: 'mo2', hp: 90, dmg: 14, range: 45, speed: 15, atkSpeed: 1950, color: '#e67e22', size: 1.15 }
+];
+
+class Entity {
+  constructor(x, y, team, config) {
+    this.x = x; this.y = y; this.team = team; this.config = config;
+    this.maxHp = config.hp * (team === 1 ? (1 + (wave-1)*0.2) : 1);
+    this.hp = this.maxHp; this.dmg = config.dmg * (team === 1 ? (1 + (wave-1)*0.1) : 1);
+    this.width = 30 * (config.size || 1); this.height = 40 * (config.size || 1);
+    this.range = config.range; this.speed = config.speed; this.atkSpeed = config.atkSpeed;
+    this.state = 'walk'; this.attackTimer = 0; this.target = null; this.color = config.color;
+  }
+  draw(ctx) {
+    if (this.state === 'dead') return;
+    ctx.save(); ctx.translate(this.x, this.y);
+    const img = loadedSprites[this.config.classKey];
+    if (img && img.complete && img.naturalWidth) {
+      let drawW = this.width * 1.5; let drawH = drawW * (img.naturalHeight / img.naturalWidth);
+      ctx.drawImage(img, -drawW / 2, -drawH + 10, drawW, drawH);
+    } else {
+      ctx.fillStyle = this.color; ctx.fillRect(-this.width/2, -this.height, this.width, this.height);
+    }
+    ctx.restore();
+  }
+  update(dt) {
+    if (this.state === 'dead') return;
+    if (this.attackTimer > 0) this.attackTimer -= dt;
+    let enemies = entities.filter(e => e.team !== this.team && e.state !== 'dead');
+    let closestDist = Infinity, newTarget = null;
+    enemies.forEach(enemy => {
+      let d = Math.abs(enemy.x - this.x);
+      if (d < closestDist) { closestDist = d; newTarget = enemy; }
+    });
+    if (newTarget) this.target = newTarget;
+    else {
+      let targetBaseHp = this.team === 0 ? enemyBaseHp : baseHp;
+      this.target = targetBaseHp > 0 ? { isBase: true, x: this.team === 0 ? canvas.width - 80 : 80, y: this.y } : null;
+    }
+    if (this.target) {
+      let targetX = this.target.isBase ? (this.team === 0 ? canvas.width - 80 : 80) : this.target.x;
+      let dx = targetX - this.x;
+      if (Math.abs(dx) <= this.range) {
+        this.state = 'attack';
+        if (this.attackTimer <= 0) this.performAttack();
+      } else {
+        this.state = 'walk';
+        this.x = Math.max(80, Math.min(canvas.width - 80, this.x + (dx > 0 ? 1 : -1) * this.speed * (dt / 1000)));
+      }
+    }
+  }
+  performAttack() {
+    this.attackTimer = this.atkSpeed;
+    if (this.target.isBase) {
+      if (this.team === 0 && enemyBaseHp > 0) {
+        enemyBaseHp -= this.dmg;
+        if (enemyBaseHp <= 0) { enemyBaseHp = 0; triggerWaveClear(); }
+      } else if (this.team === 1) {
+        baseHp -= this.dmg;
+        if (baseHp <= 0) gameOver();
+      }
+    } else {
+      this.target.takeDamage(this.dmg);
+    }
+  }
+  takeDamage(amount) {
+    if (this.state === 'dead' || amount <= 0) return;
+    this.hp -= amount;
+    if (this.hp <= 0) { this.hp = 0; this.state = 'dead'; }
+  }
+}
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const combatArea = document.getElementById('combat-area');
+const summonSection = document.getElementById('summon-section');
+
+function initSummonButtons() {
+  summonSection.innerHTML = `<div class="wave-badge">第 ${wave} 波</div>`;
+  const btnContainer = document.createElement('div');
+  btnContainer.style.display = 'flex'; btnContainer.style.gap = '14px'; btnContainer.style.justifyContent = 'center';
+
+  let pData = getPlayerData();
+  let unlockedMap = pData.unlocked || { mage: false, cleric: false, archer: false };
+
+  for (const key of Object.keys(CLASSES)) {
+    const cls = CLASSES[key];
+    let isUnlocked = cls.defaultUnlocked || unlockedMap[key];
+    const btn = document.createElement('div');
+    btn.className = `summon-btn ${!isUnlocked ? 'disabled' : ''}`;
+    btn.id = `summon-${key}`;
+    btn.onclick = () => {
+      if (isUnlocked) summonAlly(key);
+      else alert('此角色尚未解鎖！請前往主頁大廳的「商店 (Shop)」購買。');
+    };
+    btn.innerHTML = `
+      <div class="summon-icon" style="background-image:url('${spriteData[cls.classKey]}');"></div>
+      <div class="summon-name">${cls.name}</div>
+      <div class="summon-cost">1 🪙</div>
+      ${!isUnlocked ? '<div class="lock-badge">🔒 鎖定</div>' : ''}
+    `;
+    btnContainer.appendChild(btn);
+  }
+  summonSection.appendChild(btnContainer);
+
+  const coinDisplay = document.createElement('div');
+  coinDisplay.className = 'coin-container';
+  coinDisplay.innerHTML = `🪙 金幣: <span id="coin-text" style="margin-left: 6px;">${getPlayerCoins()}</span>`;
+  summonSection.appendChild(coinDisplay);
+  updateSummonButtonsUI();
+}
+
+function updateSummonButtonsUI() {
+  let coins = getPlayerCoins();
+  let pData = getPlayerData();
+  let unlockedMap = pData.unlocked || { mage: false, cleric: false, archer: false };
+  for (const key of Object.keys(CLASSES)) {
+    const cls = CLASSES[key];
+    let isUnlocked = cls.defaultUnlocked || unlockedMap[key];
+    const btn = document.getElementById(`summon-${key}`);
+    if (btn) btn.classList.toggle('disabled', !isUnlocked || coins < 1);
+  }
+  const coinText = document.getElementById('coin-text');
+  if (coinText) coinText.innerText = coins;
+}
+
+function summonAlly(classKey) {
+  let coins = getPlayerCoins();
+  if (coins >= 1 && gameState === 'PLAYING') {
+    updatePlayerCoins(coins - 1);
+    updateSummonButtonsUI();
+    let spawnY = (canvas.height * 0.75) + 15 + (Math.random() * 50 - 25);
+    entities.push(new Entity(90, spawnY, 0, CLASSES[classKey]));
+  }
+}
+
+function spawnEnemyMonster() {
+  let allyCount = entities.filter(e => e.team === 0 && e.state !== 'dead').length;
+  let enemyCount = entities.filter(e => e.team === 1 && e.state !== 'dead').length;
+  if (enemyCount <= allyCount + 1) {
+    let typeIndex = (wave >= 3 && Math.random() > 0.5) ? 1 : 0;
+    let spawnY = (canvas.height * 0.75) + 15 + (Math.random() * 50 - 25);
+    entities.push(new Entity(canvas.width - 90, spawnY, 1, ENEMY_TYPES[typeIndex]));
+  }
+}
+
+function startEnglishBattle(mode) {
+  currentMode = mode;
+  document.getElementById('lobby-screen').classList.add('hidden');
+  document.getElementById('game-over-screen').classList.add('hidden');
+  document.getElementById('victory-screen').classList.add('hidden');
+
+  roundCount = 1;
+  questionDeck = buildRoundDeck(currentMode);
+  deckCursor = 0;
+
+  canvas.width = combatArea.clientWidth;
+  canvas.height = combatArea.clientHeight;
+  gameState = 'PLAYING';
+  wave = 1; score = 0; correctStreak = 0;
+  entities = [];
+
+  initSummonButtons();
+  loadNextQuestion();
+  startWave();
+  lastTime = performance.now();
+  if (!animationId) loop(lastTime);
+}
+
+function backToEngLobby() {
+  gameState = 'START';
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  document.getElementById('game-over-screen').classList.add('hidden');
+  document.getElementById('victory-screen').classList.add('hidden');
+  document.getElementById('lobby-screen').classList.remove('hidden');
+}
+
+function startWave() {
+  currentBgKey = `bg${((wave - 1) % 3) + 1}`;
+  isWaveClearing = false;
+  enemyBaseMaxHp = 100 + (wave - 1) * 50;
+  enemyBaseHp = enemyBaseMaxHp;
+  baseHp = baseMaxHp;
+  spawnEnemyMonster();
+}
+
+function triggerWaveClear() {
+  if (isWaveClearing) return;
+  isWaveClearing = true; enemyBaseHp = 0;
+  entities.forEach(e => { if (e.team === 1) e.state = 'dead'; });
+  setTimeout(() => { if (gameState === 'PLAYING') document.getElementById('victory-screen').classList.remove('hidden'); }, 1200);
+}
+
+function nextWave() {
+  document.getElementById('victory-screen').classList.add('hidden');
+  wave++;
+  entities = [];
+  initSummonButtons();
+  const announcer = document.getElementById('wave-announcer');
+  announcer.innerText = `WAVE ${wave}`; announcer.classList.add('show');
+  setTimeout(() => { announcer.classList.remove('show'); startWave(); }, 1200);
+}
+
+function gameOver() {
+  gameState = 'GAMEOVER';
+  document.getElementById('end-stats').innerText = `你守住了 ${wave - 1} 波，本次答對 ${score} 題！`;
+  document.getElementById('game-over-screen').classList.remove('hidden');
+}
+
+function loop(timestamp) {
+  let dt = timestamp - lastTime; if (dt > 100) dt = 100; lastTime = timestamp;
+  if (gameState === 'PLAYING') {
+    enemySpawnTimer += dt;
+    if (enemySpawnTimer >= 12000 && !isWaveClearing) {
+      enemySpawnTimer = 0;
+      spawnEnemyMonster();
+    }
+    entities.forEach(e => e.update(dt));
+  }
+  draw();
+  animationId = requestAnimationFrame(loop);
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const bgImg = loadedSprites[currentBgKey];
+  if (bgImg && bgImg.complete && bgImg.naturalWidth) ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+
+  const groundY = canvas.height * 0.75;
+  const castleA = loadedSprites['castle_a'];
+  if (castleA && castleA.complete && castleA.naturalWidth) {
+    const w = 160, h = w * (castleA.naturalHeight / castleA.naturalWidth);
+    ctx.drawImage(castleA, -w/2, groundY - h + 10, w, h);
+  }
+  const castleB = loadedSprites['castle_b'];
+  if (castleB && castleB.complete && castleB.naturalWidth) {
+    const w = 160, h = w * (castleB.naturalHeight / castleB.naturalWidth);
+    ctx.drawImage(castleB, canvas.width - w/2, groundY - h + 10, w, h);
+  }
+
+  ctx.font = "bold 16px sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "#FFF";
+  ctx.strokeText(Math.max(0, Math.ceil(baseHp)), 40, groundY + 30);
+  ctx.fillStyle = "#000"; ctx.fillText(Math.max(0, Math.ceil(baseHp)), 40, groundY + 30);
+  ctx.strokeText(Math.max(0, Math.ceil(enemyBaseHp)), canvas.width - 40, groundY + 30);
+  ctx.fillStyle = "#000"; ctx.fillText(Math.max(0, Math.ceil(enemyBaseHp)), canvas.width - 40, groundY + 30);
+
+  entities.filter(e => e.state !== 'dead').sort((a, b) => a.y - b.y).forEach(e => e.draw(ctx));
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen();
+}
+
+renderStudyLists();
+</script>
+</body>
+</html>

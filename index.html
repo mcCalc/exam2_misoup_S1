@@ -6,128 +6,115 @@
     <title>misoup 溫習網 - RPG 大廳與升級商店</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        :root {
+            --bg-main: #1a110a;
+            --card-bg: #f4e4bc;
+            --card-text: #3e2723;
+            --accent: #d4af37;
+        }
+        body.theme-night {
+            --bg-main: #0f172a;
+            --card-bg: #1e293b;
+            --card-text: #f8fafc;
+            --accent: #38bdf8;
+        }
+        body.theme-royal {
+            --bg-main: #111827;
+            --card-bg: #eef2ff;
+            --card-text: #1e1b4b;
+            --accent: #eab308;
+        }
         body {
             font-family: 'Microsoft JhengHei', 'PingFang HK', sans-serif;
-            background-color: #1a110a;
+            background-color: var(--bg-main);
             color: #f4e4bc;
             height: 100vh;
             width: 100vw;
             overflow: hidden;
             margin: 0; padding: 0;
             user-select: none;
+            transition: background-color 0.25s ease;
         }
-        .card-hover {
-            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-        }
-        .card-hover:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 25px -5px rgba(212, 175, 55, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.8);
-        }
+        .card-hover { transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out; }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 10px 25px -5px rgba(212, 175, 55, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.8); }
+        
         #sidebar {
             transform: translateX(-100%);
             transition: transform 0.3s ease-in-out;
             z-index: 50;
         }
-        #sidebar.open {
-            transform: translateX(0);
+        #sidebar.open { transform: translateX(0); }
+
+        .status-bar {
+            position: fixed;
+            top: 16px;
+            left: 300px;
+            right: 170px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(74, 37, 17, 0.95);
+            padding: 8px 18px;
+            border-radius: 12px;
+            border: 2px solid #c59b27;
+            z-index: 55;
+            font-weight: bold;
+            font-size: 1rem;
+            color: #fdf6e2;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.75);
+            opacity: 0;
+            transform: translateY(-140%);
+            pointer-events: none;
+            transition: transform 0.3s ease-in-out, opacity 0.25s ease-in-out;
         }
+        .status-bar.open {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
         #overlay {
             opacity: 0;
             pointer-events: none;
             transition: opacity 0.3s ease-in-out;
             z-index: 40;
         }
-        #overlay.open {
-            opacity: 1;
-            pointer-events: auto;
-        }
-        #menu-btn, #owner-btn {
-            z-index: 60;
-        }
-        
-        .auth-screen {
-            position: absolute; inset: 0; background: rgba(18, 10, 6, 0.98);
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            z-index: 100; color: #fdf6e2; padding: 20px; text-align: center;
-        }
+        #overlay.open { opacity: 1; pointer-events: auto; }
+        #menu-btn, #owner-btn { z-index: 60; }
+
+        .auth-screen { position: absolute; inset: 0; background: rgba(18, 10, 6, 0.98); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 100; color: #fdf6e2; padding: 20px; text-align: center; }
         .hidden { display: none !important; }
-        .auth-box {
-            background: #fdf6e2; color: #2c1810; border: 4px solid #c59b27;
-            border-radius: 14px; padding: 24px; width: 100%; max-width: 420px;
-            box-shadow: 0 8px 0 #4a2511, 0 10px 20px rgba(0,0,0,0.8);
-            display: flex; flex-direction: column; gap: 14px; text-align: left;
-        }
-        .auth-input {
-            width: 100%; padding: 10px 14px; border: 2px solid #4a2511; border-radius: 8px;
-            font-size: 1.1rem; outline: none; background: #fff; font-weight: bold;
-        }
-        .auth-btn {
-            background: #4a2511; color: #fdf6e2; border: 2px solid #2c1810;
-            padding: 10px; border-radius: 8px; font-size: 1.2rem; font-weight: bold; cursor: pointer;
-            text-align: center; box-shadow: 0 4px 0 #2c1810; transition: 0.1s;
-        }
+        .auth-box { background: #fdf6e2; color: #2c1810; border: 4px solid #c59b27; border-radius: 14px; padding: 24px; width: 100%; max-width: 420px; box-shadow: 0 8px 0 #4a2511, 0 10px 20px rgba(0,0,0,0.8); display: flex; flex-direction: column; gap: 14px; text-align: left; }
+        .auth-input { width: 100%; padding: 10px 14px; border: 2px solid #4a2511; border-radius: 8px; font-size: 1.1rem; outline: none; background: #fff; font-weight: bold; }
+        .auth-btn { background: #4a2511; color: #fdf6e2; border: 2px solid #2c1810; padding: 10px; border-radius: 8px; font-size: 1.2rem; font-weight: bold; cursor: pointer; text-align: center; box-shadow: 0 4px 0 #2c1810; transition: 0.1s; }
         .auth-btn:hover { background: #5c3a21; }
         .auth-btn:active { transform: translateY(3px); box-shadow: none; }
 
-        .status-bar {
-            position: fixed; top: 16px; left: 80px; right: 170px; display: flex; justify-content: space-between; align-items: center;
-            background: rgba(74, 37, 17, 0.85); padding: 8px 20px; border-radius: 12px;
-            border: 2px solid #c59b27; z-index: 55; font-weight: bold; font-size: 1.05rem; color: #fdf6e2;
-            backdrop-filter: blur(4px); box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-        }
-        .coin-badge {
-            background: #fff8e7; border: 2px solid #c59b27; padding: 2px 10px; border-radius: 20px;
-            color: #b45309; display: flex; align-items: center; gap: 5px;
-        }
-        .afk-btn {
-            background: #2e7d32; color: white; border: none; padding: 5px 12px; border-radius: 6px;
-            font-size: 0.9rem; cursor: pointer; box-shadow: 0 3px 0 #1b5e20; transition: 0.1s;
-        }
-        .afk-btn:active { transform: translateY(2px); box-shadow: none; }
+        .coin-badge { background: #fff8e7; border: 2px solid #c59b27; padding: 2px 10px; border-radius: 20px; color: #b45309; display: flex; align-items: center; gap: 5px; }
+        .afk-btn { background: #2e7d32; color: white; border: none; padding: 5px 12px; border-radius: 6px; font-size: 0.9rem; cursor: pointer; box-shadow: 0 3px 0 #1b5e20; }
 
-        /* Shop 專屬樣式 */
-        .shop-modal {
-            position: absolute; inset: 0; background: rgba(18, 10, 6, 0.92);
-            z-index: 120; display: flex; justify-content: center; align-items: center; padding: 20px;
-        }
-        .shop-container {
-            width: 100%; max-width: 650px; background: #fdf6e2; color: #2c1810;
-            border: 6px solid #c59b27; border-radius: 16px; display: flex; flex-direction: column;
-            overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.9);
-        }
-        .shop-header {
-            background: #4a2511; color: #fdf6e2; padding: 14px 20px; font-size: 1.3rem; font-weight: bold;
-            display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #c59b27;
-        }
+        .modal-backdrop { position: absolute; inset: 0; background: rgba(18, 10, 6, 0.92); z-index: 120; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .modal-container { width: 100%; max-width: 650px; background: #fdf6e2; color: #2c1810; border: 6px solid #c59b27; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.9); }
+        .modal-header { background: #4a2511; color: #fdf6e2; padding: 14px 20px; font-size: 1.3rem; font-weight: bold; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #c59b27; }
         .shop-body { display: flex; height: 420px; }
-        .shop-sidebar {
-            width: 180px; background: #3e2723; border-right: 3px solid #c59b27; display: flex; flex-direction: column; gap: 8px; padding: 15px 10px;
-        }
-        .shop-tab-btn {
-            background: #5c3a21; color: #fdf6e2; border: 2px solid #c59b27; padding: 12px; border-radius: 8px;
-            font-weight: bold; text-align: center; cursor: pointer; transition: 0.1s;
-        }
-        .shop-tab-btn.active { background: #c59b27; color: #2c1810; box-shadow: inset 0 3px 5px rgba(0,0,0,0.3); }
+        .shop-sidebar { width: 180px; background: #3e2723; border-right: 3px solid #c59b27; display: flex; flex-direction: column; gap: 8px; padding: 15px 10px; }
+        .shop-tab-btn { background: #5c3a21; color: #fdf6e2; border: 2px solid #c59b27; padding: 12px; border-radius: 8px; font-weight: bold; text-align: center; cursor: pointer; }
+        .shop-tab-btn.active { background: #c59b27; color: #2c1810; }
         .shop-content { flex: 1; padding: 20px; overflow-y: auto; background: #fff8e7; display: flex; flex-direction: column; gap: 12px; }
-        .shop-item-card {
-            background: #fdf6e2; border: 3px solid #c59b27; border-radius: 10px; padding: 12px 16px;
-            display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 0 #4a2511;
-        }
-        .shop-buy-btn {
-            background: #2e7d32; color: white; border: 2px solid #1b5e20; padding: 6px 14px;
-            border-radius: 6px; font-weight: bold; cursor: pointer; box-shadow: 0 3px 0 #1b5e20;
-        }
-        .shop-buy-btn:active { transform: translateY(2px); box-shadow: none; }
-        .shop-buy-btn.bought { background: #7f8c8d; border-color: #626567; cursor: not-allowed; box-shadow: none; }
+        .shop-item-card { background: #fdf6e2; border: 3px solid #c59b27; border-radius: 10px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 0 #4a2511; }
+        .shop-buy-btn { background: #2e7d32; color: white; border: 2px solid #1b5e20; padding: 6px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .shop-buy-btn.bought { background: #7f8c8d; border-color: #626567; cursor: not-allowed; }
+        
+        .subject-card { background-color: var(--card-bg); color: var(--card-text); }
     </style>
 </head>
 <body class="h-screen w-full overflow-hidden m-0 p-0 text-amber-100">
 
-    <!-- 1. 登入 / 註冊畫面 -->
+    <!-- 登入 / 註冊畫面 -->
     <div id="auth-screen" class="auth-screen">
         <h1 class="text-3xl md:text-4xl font-bold text-[#c59b27] mb-2 drop-shadow">🥣 misoup 溫習網</h1>
-        <p class="text-sm text-[#e6d5b8] mb-6">請先登入或註冊帳戶（首次遊玩自動贈送 3 枚金幣，支援掛機與商店系統！）</p>
-
+        <p class="text-sm text-[#e6d5b8] mb-6">雲端帳戶同步版（每 5 秒自動於後台靜默同步存檔）</p>
         <div class="auth-box">
             <div>
                 <label class="block font-bold text-sm text-[#2c1810] mb-1">👤 用戶名稱 (Username)</label>
@@ -135,18 +122,18 @@
             </div>
             <div>
                 <label class="block font-bold text-sm text-[#2c1810] mb-1">🔑 密碼 (Password)</label>
-                <input type="password" id="auth-password" class="auth-input" placeholder="輸入密碼..." autocomplete="off">
+                <input type="password" id="auth-password" class="auth-input" placeholder="輸入密碼..." autocomplete="off" onkeypress="if(event.key==='Enter') handleLogin()">
             </div>
             <div style="display: flex; gap: 10px; margin-top: 6px;">
-                <button class="auth-btn" style="flex: 1;" onclick="handleLogin()">登入</button>
-                <button class="auth-btn" style="flex: 1; background: #2e7d32;" onclick="handleRegister()">註冊新帳戶</button>
+                <button id="btn-login" class="auth-btn" style="flex: 1;" onclick="handleLogin()">登入</button>
+                <button id="btn-register" class="auth-btn" style="flex: 1; background: #2e7d32;" onclick="handleRegister()">註冊新帳戶</button>
             </div>
             <div id="auth-msg" style="font-size: 0.85rem; color: #8b0000; text-align: center; font-weight: bold; min-height: 20px;"></div>
         </div>
     </div>
 
-    <!-- 2. 全域狀態列 -->
-    <div id="global-status-bar" class="status-bar hidden">
+    <!-- 橫向頂部狀態列 -->
+    <div id="global-status-bar" class="status-bar">
         <div>玩家: <span id="player-name-display" style="color: #ffcc00;">Guest</span></div>
         <div class="coin-badge">
             <span>🪙 總金幣:</span> <span id="player-coins">0</span>
@@ -155,14 +142,17 @@
             <span style="font-size: 0.85rem;">掛機: <span id="afk-coins-display">0</span> / <span id="afk-max-display">45</span></span>
             <button class="afk-btn" onclick="claimAfkCoins()">領取獎勵</button>
         </div>
-        <button onclick="openShop()" style="background: #c59b27; color: #2c1810; border: none; padding: 4px 12px; border-radius: 6px; font-size: 0.9rem; font-weight: bold; cursor: pointer;">🛒 商店 (Shop)</button>
-        <button onclick="handleLogout()" style="background: #8b0000; color: white; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; cursor: pointer;">登出</button>
+        <div style="display: flex; align-items: center; gap: 6px;">
+            <button onclick="openShop()" style="background: #c59b27; color: #2c1810; border: none; padding: 4px 12px; border-radius: 6px; font-size: 0.9rem; font-weight: bold; cursor: pointer;">🛒 商店</button>
+            <button onclick="openSettings()" style="background: #5c3a21; color: #fdf6e2; border: 1px solid #c59b27; padding: 4px 10px; border-radius: 6px; font-size: 0.9rem; font-weight: bold; cursor: pointer;">⚙️ 設定</button>
+            <button onclick="handleLogout()" style="background: #8b0000; color: white; border: none; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; cursor: pointer;">登出</button>
+        </div>
     </div>
 
-    <!-- 3. Shop 彈出視窗 -->
-    <div id="shop-modal" class="shop-modal hidden">
-        <div class="shop-container">
-            <div class="shop-header">
+    <!-- Shop 彈出視窗 -->
+    <div id="shop-modal" class="modal-backdrop hidden">
+        <div class="modal-container">
+            <div class="modal-header">
                 <span>🛒 遊戲商店 (Shop)</span>
                 <button onclick="closeShop()" style="background: #8b0000; color: white; border: none; padding: 4px 12px; border-radius: 6px; cursor: pointer; font-weight: bold;">✕ 關閉</button>
             </div>
@@ -171,21 +161,68 @@
                     <button id="shop-tab-1" class="shop-tab-btn active" onclick="switchShopTab(1)">1 = 角色商店</button>
                     <button id="shop-tab-2" class="shop-tab-btn" onclick="switchShopTab(2)">2 = 升級商店</button>
                 </div>
-                <div id="shop-content-area" class="shop-content">
-                    <!-- 動態載入商店內容 -->
+                <div id="shop-content-area" class="shop-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings 設定彈出視窗 -->
+    <div id="settings-modal" class="modal-backdrop hidden">
+        <div class="modal-container" style="max-width: 540px;">
+            <div class="modal-header">
+                <span>⚙️ 系統與溫習設定 (Settings)</span>
+                <button onclick="closeSettings()" style="background: #8b0000; color: white; border: none; padding: 4px 12px; border-radius: 6px; cursor: pointer; font-weight: bold;">✕ 關閉</button>
+            </div>
+            <div class="p-5 bg-[#fff8e7] space-y-4 max-h-[460px] overflow-y-auto text-[#2c1810]">
+                <div class="bg-[#fdf6e2] p-3.5 rounded-xl border-2 border-[#c59b27] flex justify-between items-center">
+                    <div>
+                        <div class="font-bold text-base">🎨 1. 大廳介面主題</div>
+                        <div class="text-xs text-[#5c3a21]">切換日間羊皮紙或夜間護眼配色</div>
+                    </div>
+                    <select id="setting-theme" onchange="applySettings()" class="border-2 border-[#4a2511] rounded-lg px-3 py-1.5 font-bold bg-white">
+                        <option value="default">經典羊皮紙</option>
+                        <option value="night">暗夜護眼模式</option>
+                        <option value="royal">皇家藍金主題</option>
+                    </select>
+                </div>
+                <div class="bg-[#fdf6e2] p-3.5 rounded-xl border-2 border-[#c59b27] flex justify-between items-center">
+                    <div>
+                        <div class="font-bold text-base">💡 2. 默書語音自動朗讀</div>
+                        <div class="text-xs text-[#5c3a21]">切換英文新題目時自動播放英式發音</div>
+                    </div>
+                    <input type="checkbox" id="setting-autospeak" onchange="applySettings()" class="w-6 h-6 accent-[#2e7d32] cursor-pointer">
+                </div>
+                <div class="bg-[#fdf6e2] p-3.5 rounded-xl border-2 border-[#c59b27] flex justify-between items-center">
+                    <div>
+                        <div class="font-bold text-base">⌨️ 3. 戰鬥數字鍵快速召喚 (1~5)</div>
+                        <div class="text-xs text-[#5c3a21]">非輸入狀態下按 1-5 鍵直接召喚勇士</div>
+                    </div>
+                    <input type="checkbox" id="setting-hotkeys" onchange="applySettings()" class="w-6 h-6 accent-[#2e7d32] cursor-pointer">
+                </div>
+                <div class="bg-[#fdf6e2] p-3.5 rounded-xl border-2 border-[#c59b27]">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-bold text-base">🔊 4. 全域遊戲音量</span>
+                        <span id="setting-vol-text" class="font-bold text-sm text-[#8b0000]">70%</span>
+                    </div>
+                    <input type="range" id="setting-volume" min="0" max="100" value="70" oninput="applySettings()" class="w-full accent-[#8b0000] cursor-pointer">
+                </div>
+                <div class="bg-[#fdf6e2] p-3.5 rounded-xl border-2 border-[#c59b27] flex justify-between items-center">
+                    <div>
+                        <div class="font-bold text-base">☁️ 5. 雲端存檔管理</div>
+                        <div class="text-xs text-[#5c3a21]">系統每 5 秒自動背景同步，亦可手動立即同步</div>
+                    </div>
+                    <button onclick="manualForceSync(this)" class="bg-[#2e7d32] text-white px-3 py-1.5 rounded-lg font-bold text-sm shadow">立即同步</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- 浮動選單按鈕 (左上角) -->
-    <button id="menu-btn" aria-label="開啟或關閉目錄" class="fixed top-4 left-4 bg-[#5c3a21] hover:bg-[#795548] border-2 border-[#d4af37] text-[#f4e4bc] rounded-full p-3 shadow-lg flex items-center justify-center transition-colors">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
+    <!-- 左上角三橫按鈕 -->
+    <button id="menu-btn" aria-label="開啟或關閉目錄與狀態列" class="fixed top-4 left-4 bg-[#5c3a21] hover:bg-[#795548] border-2 border-[#d4af37] text-[#f4e4bc] rounded-full p-3 shadow-lg flex items-center justify-center transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
     </button>
 
-    <!-- Owner_mode 按鈕 (右上角) -->
+    <!-- Owner_mode 按鈕 -->
     <a id="owner-btn" href="owner.html" target="_blank" class="fixed top-4 right-4 bg-[#8b0000] hover:bg-[#a91d1d] border-2 border-[#d4af37] text-[#f4e4bc] font-bold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 transition-colors text-sm md:text-base" style="text-decoration: none;">
         <span>⚙️</span> Owner_mode
     </a>
@@ -193,63 +230,119 @@
     <!-- 遮罩層 -->
     <div id="overlay" class="fixed inset-0 bg-black bg-opacity-70 z-40"></div>
 
-    <!-- 側邊欄目錄 -->
+    <!-- 直向側邊欄目錄 -->
     <div id="sidebar" class="fixed top-0 left-0 w-72 h-full bg-[#3e2723] text-[#f4e4bc] border-r-4 border-[#d4af37] shadow-2xl overflow-y-auto z-50">
-        <div class="p-6 pt-16">
-            <button type="button" onclick="goHome()" class="w-full text-left block mb-6 border-b-2 border-[#d4af37] pb-2 hover:opacity-80 transition-opacity">
+        <div class="p-6 pt-20">
+            <button type="button" onclick="goHome()" class="w-full text-left block mb-6 border-b-2 border-[#d4af37] pb-2 hover:opacity-80">
                 <h2 class="text-xl font-bold text-[#d4af37]">🥣 misoup 溫習網</h2>
             </button>
             <div class="mb-6">
-                <h3 class="text-lg font-bold text-[#e6d5b8] mb-3 flex items-center"><span class="mr-2">🏠</span> 主頁</h3>
+                <h3 class="text-lg font-bold text-[#e6d5b8] mb-3">🏠 主頁與功能</h3>
                 <ul class="space-y-2">
-                    <li><button type="button" onclick="goHome()" class="w-full text-left block text-[#f4e4bc] hover:text-[#d4af37] hover:bg-[#5c3a21] p-2 rounded transition-colors font-bold">返回主目錄</button></li>
+                    <li><button type="button" onclick="goHome()" class="w-full text-left block text-[#f4e4bc] hover:text-[#d4af37] hover:bg-[#5c3a21] p-2 rounded font-bold">返回主目錄</button></li>
+                    <li><button type="button" onclick="closeDrawer(); openShop();" class="w-full text-left block text-[#f4e4bc] hover:text-[#d4af37] hover:bg-[#5c3a21] p-2 rounded font-bold">🛒 開啟商店 (Shop)</button></li>
+                    <li><button type="button" onclick="closeDrawer(); openSettings();" class="w-full text-left block text-[#f4e4bc] hover:text-[#d4af37] hover:bg-[#5c3a21] p-2 rounded font-bold">⚙️ 系統設定 (Settings)</button></li>
                 </ul>
             </div>
             <div class="mb-6">
-                <h3 class="text-lg font-bold text-[#d4af37] mb-3 flex items-center"><span class="mr-2">📚</span> 科目與 RPG 戰鬥</h3>
+                <h3 class="text-lg font-bold text-[#d4af37] mb-3">📚 科目與 RPG 戰鬥</h3>
                 <ul class="space-y-1 pl-2 border-l-2 border-[#d4af37] ml-2">
-                    <li><a href="chinese_fill.html" class="content-link block text-[#f4e4bc] hover:text-white hover:bg-[#5c3a21] p-2 rounded transition-colors">✍️ 中文: 不供詞填充 & RPG 召喚</a></li>
-                    <li><a href="gs.html" class="content-link block text-[#f4e4bc] hover:text-white hover:bg-[#5c3a21] p-2 rounded transition-colors">⚔️ 常識: 填充行軍塔防 (召喚解鎖勇士)</a></li>
+                    <li><a href="chinese_fill.html" class="content-link block text-[#f4e4bc] hover:text-white hover:bg-[#5c3a21] p-2 rounded">✍️ 中文: 不供詞填充 & RPG 召喚</a></li>
+                    <li><a href="gs.html" class="content-link block text-[#f4e4bc] hover:text-white hover:bg-[#5c3a21] p-2 rounded">⚔️ 常識: 填充行軍塔防</a></li>
+                    <li><a href="eng.html" class="content-link block text-[#f4e4bc] hover:text-white hover:bg-[#5c3a21] p-2 rounded">📖 英文: P6 Dict. 3 溫習 & RPG 特訓</a></li>
                 </ul>
             </div>
         </div>
     </div>
 
     <!-- 主頁面容器 -->
-    <div id="home-container" class="h-full w-full overflow-y-auto p-6 md:p-12 pt-20 bg-[#1a110a]">
-        <div class="max-w-3xl mx-auto"> 
-            <header class="text-center mb-10">
-                <h1 class="text-3xl md:text-5xl font-bold text-[#d4af37] mb-3 drop-shadow">🥣 misoup 溫習網</h1>
-                <p class="text-base text-[#e6d5b8]">答對題目賺取金幣，前往商店解鎖強大 RPG 角色與升級掛機上限！</p>
+    <div id="home-container" class="h-full w-full overflow-y-auto p-6 md:p-12 pt-20">
+        <div class="max-w-4xl mx-auto"> 
+            <header class="text-center mb-8">
+                <h1 class="text-3xl md:text-5xl font-bold text-[#d4af37] mb-2 drop-shadow">🥣 misoup 溫習網</h1>
+                <p class="text-sm md:text-base text-[#e6d5b8]">點擊左上角「☰」展開側邊欄與金幣狀態列，每日簽到與溫習賺取金幣！</p>
             </header>
 
+            <!-- Idea 1 & Idea 2：每日簽到任務板 + 全服金幣排行榜 -->
+            <section class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
+                <!-- Idea 1：每日簽到與連勝任務板 -->
+                <div class="subject-card rounded-xl p-5 border-4 border-[#c59b27] shadow-lg flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center border-b-2 border-[#c59b27] pb-2 mb-3">
+                            <h2 class="text-lg font-bold text-[#8b0000]">📅 每日簽到與溫習任務</h2>
+                            <span id="streak-badge" class="text-xs font-bold bg-[#3e2723] text-[#d4af37] px-2.5 py-1 rounded-full">連勝: 0 天</span>
+                        </div>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between items-center bg-white/70 p-2.5 rounded-lg border border-[#c59b27]">
+                                <div>
+                                    <div class="font-bold">每日登入簽到獎勵</div>
+                                    <div class="text-xs opacity-80" id="checkin-reward-desc">今日簽到可獲 +2 🪙（連勝越高獎勵越多）</div>
+                                </div>
+                                <button id="btn-daily-checkin" onclick="claimDailyCheckin()" class="bg-[#2e7d32] text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow">立即簽到</button>
+                            </div>
+                            <div class="bg-white/70 p-2.5 rounded-lg border border-[#c59b27]">
+                                <div class="flex justify-between items-center mb-1">
+                                    <span class="font-bold">今日答對 10 題特訓任務</span>
+                                    <span id="daily-quest-progress" class="font-bold text-xs text-[#8b0000]">0 / 10 題</span>
+                                </div>
+                                <div class="w-full bg-gray-300 h-2.5 rounded-full overflow-hidden mb-2">
+                                    <div id="daily-quest-bar" class="bg-[#2e7d32] h-full transition-all" style="width: 0%;"></div>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-xs opacity-80">完成額外獎勵：+5 🪙</span>
+                                    <button id="btn-claim-quest" onclick="claimDailyQuest()" class="bg-[#7f8c8d] text-white font-bold px-3 py-1 rounded text-xs cursor-not-allowed" disabled>未達成</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Idea 2：全服玩家金幣排行榜 -->
+                <div class="subject-card rounded-xl p-5 border-4 border-[#c59b27] shadow-lg flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center border-b-2 border-[#c59b27] pb-2 mb-3">
+                            <h2 class="text-lg font-bold text-[#8b0000]">🏆 全服玩家金幣排行榜</h2>
+                            <button onclick="loadLeaderboard()" class="text-xs bg-[#4a2511] text-[#fdf6e2] px-2.5 py-1 rounded font-bold">🔄 刷新</button>
+                        </div>
+                        <div id="leaderboard-list" class="space-y-2 text-sm">
+                            <div class="text-center opacity-70 py-6">⏳ 正在載入雲端排行榜...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 學科與 RPG 戰鬥挑戰 -->
             <section class="mb-10">
                 <div class="flex items-center mb-4">
                     <span class="text-2xl mr-2">⚔️</span>
                     <h2 class="text-2xl font-bold text-[#d4af37] border-b-4 border-[#5c3a21] pb-1 inline-block">學科與 RPG 戰鬥挑戰</h2>
                 </div>
                 <div class="flex flex-col space-y-4">
-                    <a href="chinese_fill.html" class="content-link flex items-center justify-between bg-[#f4e4bc] text-[#3e2723] hover:bg-[#fff8e7] rounded-xl px-6 py-5 border-l-8 border-[#8b0000] card-hover shadow-lg">
+                    <a href="chinese_fill.html" class="content-link subject-card flex items-center justify-between hover:opacity-95 rounded-xl px-6 py-5 border-l-8 border-[#8b0000] card-hover shadow-lg">
                         <div>
                             <span class="text-xl font-bold flex items-center mb-1"><span class="text-2xl mr-3">✍️</span> 中文: 不供詞填充特訓</span>
-                            <p class="text-sm text-[#5c3a21]">40題不供詞填充特訓，消耗共用金幣召喚已解鎖的 RPG 勇士！</p>
+                            <p class="text-sm opacity-80">支援雲端 Chi 題庫、錯題本專項重練與詞解提示，消耗金幣召喚 RPG 勇士！</p>
                         </div>
                         <span class="text-[#8b0000] font-bold text-base whitespace-nowrap ml-4 bg-white px-3 py-2 rounded-lg border border-[#3e2723]">進入特訓 ➔</span>
                     </a>
 
-                    <a href="gs.html" class="content-link flex items-center justify-between bg-[#f4e4bc] text-[#3e2723] hover:bg-[#fff8e7] rounded-xl px-6 py-5 border-l-8 border-[#2e7d32] card-hover shadow-lg">
+                    <a href="gs.html" class="content-link subject-card flex items-center justify-between hover:opacity-95 rounded-xl px-6 py-5 border-l-8 border-[#2e7d32] card-hover shadow-lg">
                         <div>
                             <span class="text-xl font-bold flex items-center mb-1"><span class="text-2xl mr-3">🛡️</span> 常識: 填充行軍塔防挑戰</span>
-                            <p class="text-sm text-[#5c3a21]">350題大題庫，預設劍士與盾戰士，其他職業需在商店解鎖！</p>
+                            <p class="text-sm opacity-80">連接 Google Sheet 雲端 Fill & MC 題庫，新增巨型 Boss 關卡與連對雷擊必殺技！</p>
                         </div>
                         <span class="text-[#2e7d32] font-bold text-base whitespace-nowrap ml-4 bg-white px-3 py-2 rounded-lg border border-[#3e2723]">進入大廳 ➔</span>
                     </a>
+
+                    <a href="eng.html" class="content-link subject-card flex items-center justify-between hover:opacity-95 rounded-xl px-6 py-5 border-l-8 border-[#b45309] card-hover shadow-lg">
+                        <div>
+                            <span class="text-xl font-bold flex items-center mb-1"><span class="text-2xl mr-3">📖</span> 英文: P6 Dict. 3 溫習 & RPG 特訓</span>
+                            <p class="text-sm opacity-80">支援順序/隨機不重複出題、Part A & B 填充戰鬥及語音默書總覽表！</p>
+                        </div>
+                        <span class="text-[#b45309] font-bold text-base whitespace-nowrap ml-4 bg-white px-3 py-2 rounded-lg border border-[#3e2723]">開始溫習 ➔</span>
+                    </a>
                 </div>
             </section>
-
-            <footer class="mt-12 text-center text-[#a1887f] text-sm">
-                <p>準備好迎接考試與 RPG 戰鬥挑戰了嗎？加油！</p>
-            </footer>
         </div>
     </div>
 
@@ -259,7 +352,7 @@
             <div id="loading-spinner" class="absolute inset-0 flex items-center justify-center bg-[#1a110a] z-0">
                 <div class="text-center">
                     <div class="w-12 h-12 border-4 border-[#d4af37] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-                    <p class="text-[#f4e4bc] font-bold">正在載入 RPG 戰鬥系統...</p>
+                    <p class="text-[#f4e4bc] font-bold">正在載入學習模組...</p>
                 </div>
             </div>
             <iframe id="game-frame" class="w-full h-full relative z-10 border-0" src="about:blank" allowfullscreen></iframe>
@@ -267,70 +360,288 @@
     </div>
     
     <script>
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbzm0HV0hv8Xym8abMYO8syeyNgDPkvBiayiZzPBp0_q6DlYypcSLCWkOtP4iTZdqXXQ/exec";
+
         let currentUser = null;
+        let isDirty = false;
+        let isSyncing = false;
+
         let playerData = {
             username: '', password: '', coins: 0, afkCoins: 0,
             unlocked: { mage: false, cleric: false, archer: false },
-            afkLevel: 0 // 0對應45, 1對應60, ..., 7對應200
+            afkLevel: 0,
+            daily: { lastCheckin: "", streak: 0, todayCorrect: 0, questClaimedDate: "", dateKey: "" }
         };
 
         const afkLimits = [45, 60, 75, 90, 105, 130, 150, 200];
         const afkPrices = [20, 40, 60, 80, 100, 139, 215];
 
-        window.addEventListener('beforeunload', () => { saveUserData(); });
+        function getTodayStr() {
+          const d = new Date();
+          return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        }
+
+        function ensureDailyStruct() {
+          if (!playerData.daily) {
+            playerData.daily = { lastCheckin: "", streak: 0, todayCorrect: 0, questClaimedDate: "", dateKey: getTodayStr() };
+          }
+          const today = getTodayStr();
+          if (playerData.daily.dateKey !== today) {
+            playerData.daily.dateKey = today;
+            playerData.daily.todayCorrect = 0;
+          }
+        }
+
+        function pullLatestFromStorage() {
+          if (!currentUser) return;
+          const raw = localStorage.getItem('misoup_user_' + currentUser);
+          if (raw) {
+            try {
+              const parsed = JSON.parse(raw);
+              playerData.coins = Math.max(0, Number(parsed.coins) || 0);
+              if (parsed.unlocked) playerData.unlocked = parsed.unlocked;
+              if (parsed.afkLevel !== undefined) playerData.afkLevel = parsed.afkLevel;
+              if (parsed.daily) playerData.daily = parsed.daily;
+            } catch(e) {}
+          }
+          ensureDailyStruct();
+        }
 
         function saveUserData() {
           if (!currentUser) return;
-          playerData.coins = Math.max(0, playerData.coins);
+          ensureDailyStruct();
+          playerData.coins = Math.max(0, Number(playerData.coins) || 0);
           localStorage.setItem('misoup_user_' + currentUser, JSON.stringify(playerData));
           localStorage.setItem('misoup_active_user', currentUser);
+          isDirty = true;
+          silentCloudSync();
         }
 
-        function handleRegister() {
+        async function silentCloudSync() {
+          if (!currentUser || isSyncing) return;
+          isSyncing = true;
+          try {
+            if (isDirty) {
+              isDirty = false;
+              const qs = new URLSearchParams({
+                action: "saveUser",
+                username: currentUser,
+                password: playerData.password || "",
+                coins: String(playerData.coins),
+                afkCoins: String(playerData.afkCoins),
+                unlocked: JSON.stringify(playerData.unlocked || {}),
+                afkLevel: String(playerData.afkLevel || 0),
+                daily: JSON.stringify(playerData.daily || {})
+              });
+              await fetch(`${GAS_URL}?${qs.toString()}`);
+            } else {
+              const res = await fetch(`${GAS_URL}?action=getUser&username=${encodeURIComponent(currentUser)}`);
+              const data = await res.json();
+              if (data && data.success && data.user && !isDirty) {
+                playerData.coins = Math.max(0, Number(data.user.coins) || 0);
+                if (data.user.unlocked) playerData.unlocked = data.user.unlocked;
+                if (data.user.afkLevel !== undefined) playerData.afkLevel = data.user.afkLevel;
+                if (data.user.daily) playerData.daily = data.user.daily;
+                ensureDailyStruct();
+                localStorage.setItem('misoup_user_' + currentUser, JSON.stringify(playerData));
+                updateGlobalUI();
+                const frame = document.getElementById('game-frame');
+                if (frame && frame.contentWindow && typeof frame.contentWindow.updateSummonButtonsUI === 'function') {
+                  frame.contentWindow.updateSummonButtonsUI();
+                }
+              }
+            }
+          } catch (e) {
+            isDirty = true;
+          } finally {
+            isSyncing = false;
+          }
+        }
+
+        setInterval(silentCloudSync, 5000);
+
+        // 子頁面答對或消耗金幣時同步通知（並累計今日答對題數）
+        window.syncCoinsFromChild = function(newCoins) {
+          const oldCoins = Number(playerData.coins) || 0;
+          const nextCoins = Math.max(0, Number(newCoins) || 0);
+          ensureDailyStruct();
+          if (nextCoins > oldCoins) {
+            playerData.daily.todayCorrect = (playerData.daily.todayCorrect || 0) + 1;
+          }
+          playerData.coins = nextCoins;
+          updateGlobalUI();
+          saveUserData();
+        };
+
+        window.addEventListener('storage', (e) => {
+          if (currentUser && e.key === 'misoup_user_' + currentUser && e.newValue) {
+            try {
+              const updated = JSON.parse(e.newValue);
+              playerData.coins = Math.max(0, Number(updated.coins) || 0);
+              if (updated.unlocked) playerData.unlocked = updated.unlocked;
+              updateGlobalUI();
+            } catch(err) {}
+          }
+        });
+
+        // ==================== Idea 1：每日簽到與任務板 ====================
+        function updateDailyUI() {
+          ensureDailyStruct();
+          const today = getTodayStr();
+          const streak = playerData.daily.streak || 0;
+          const nextReward = Math.min(7, 2 + streak);
+          document.getElementById('streak-badge').innerText = `連勝: ${streak} 天`;
+
+          const btnCheckin = document.getElementById('btn-daily-checkin');
+          const descCheckin = document.getElementById('checkin-reward-desc');
+          if (playerData.daily.lastCheckin === today) {
+            btnCheckin.innerText = "✓ 今日已簽到";
+            btnCheckin.style.background = "#7f8c8d";
+            btnCheckin.disabled = true;
+            descCheckin.innerText = "明天繼續簽到可延續連勝紀錄！";
+          } else {
+            btnCheckin.innerText = `簽到 +${nextReward} 🪙`;
+            btnCheckin.style.background = "#2e7d32";
+            btnCheckin.disabled = false;
+            descCheckin.innerText = `今日簽到可獲 +${nextReward} 🪙（連勝越高獎勵越多）`;
+          }
+
+          const count = Math.min(10, playerData.daily.todayCorrect || 0);
+          document.getElementById('daily-quest-progress').innerText = `${count} / 10 題`;
+          document.getElementById('daily-quest-bar').style.width = `${(count / 10) * 100}%`;
+
+          const btnQuest = document.getElementById('btn-claim-quest');
+          if (playerData.daily.questClaimedDate === today) {
+            btnQuest.innerText = "✓ 已領取";
+            btnQuest.style.background = "#7f8c8d";
+            btnQuest.classList.add('cursor-not-allowed');
+            btnQuest.disabled = true;
+          } else if (count >= 10) {
+            btnQuest.innerText = "領取 +5 🪙";
+            btnQuest.style.background = "#b45309";
+            btnQuest.classList.remove('cursor-not-allowed');
+            btnQuest.disabled = false;
+          } else {
+            btnQuest.innerText = "未達成";
+            btnQuest.style.background = "#7f8c8d";
+            btnQuest.classList.add('cursor-not-allowed');
+            btnQuest.disabled = true;
+          }
+        }
+
+        function claimDailyCheckin() {
+          pullLatestFromStorage();
+          const today = getTodayStr();
+          if (playerData.daily.lastCheckin === today) return;
+          const streak = playerData.daily.streak || 0;
+          const reward = Math.min(7, 2 + streak);
+          playerData.daily.lastCheckin = today;
+          playerData.daily.streak = streak + 1;
+          playerData.coins += reward;
+          saveUserData();
+          updateGlobalUI();
+          loadLeaderboard();
+          alert(`📅 每日簽到成功！獲得 ${reward} 枚金幣（連續簽到 ${playerData.daily.streak} 天）！`);
+        }
+
+        function claimDailyQuest() {
+          pullLatestFromStorage();
+          const today = getTodayStr();
+          if (playerData.daily.questClaimedDate === today || (playerData.daily.todayCorrect || 0) < 10) return;
+          playerData.daily.questClaimedDate = today;
+          playerData.coins += 5;
+          saveUserData();
+          updateGlobalUI();
+          loadLeaderboard();
+          alert("🎉 恭喜完成今日答題任務，獲得 5 枚額外金幣！");
+        }
+
+        // ==================== Idea 2：全服金幣排行榜 ====================
+        async function loadLeaderboard() {
+          const box = document.getElementById('leaderboard-list');
+          if (!box) return;
+          try {
+            const res = await fetch(`${GAS_URL}?action=getAllUsers`);
+            const data = await res.json();
+            if (data && data.success && Array.isArray(data.users)) {
+              const sorted = data.users.sort((a, b) => (Number(b.coins) || 0) - (Number(a.coins) || 0)).slice(0, 5);
+              if (sorted.length === 0) {
+                box.innerHTML = '<div class="text-center opacity-70 py-4">暫無玩家紀錄</div>';
+                return;
+              }
+              const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
+              box.innerHTML = sorted.map((u, idx) => `
+                <div class="flex justify-between items-center bg-white/75 px-3 py-2 rounded-lg border ${u.username === currentUser ? 'border-[#8b0000] ring-2 ring-[#c59b27]' : 'border-[#c59b27]'}">
+                  <span class="font-bold">${medals[idx]} ${u.username} ${u.username === currentUser ? '(你)' : ''}</span>
+                  <span class="font-bold text-[#b45309]">🪙 ${u.coins}</span>
+                </div>
+              `).join('');
+            }
+          } catch (e) {
+            box.innerHTML = '<div class="text-center opacity-70 py-4">離線模式暫無法載入排行榜</div>';
+          }
+        }
+
+        async function handleRegister() {
           const u = document.getElementById('auth-username').value.trim();
           const p = document.getElementById('auth-password').value.trim();
           const msg = document.getElementById('auth-msg');
+          if (!u || !p) { msg.style.color = "#8b0000"; msg.innerText = "請完整輸入用戶名稱與密碼！"; return; }
+          msg.style.color = "#5c3a21"; msg.innerText = "⏳ 正在建立雲端帳戶...";
 
-          if (!u || !p) { msg.innerText = "請完整輸入用戶名稱與密碼！"; return; }
-          if (localStorage.getItem('misoup_user_' + u)) { msg.innerText = "此用戶已存在，請直接登入！"; return; }
-
-          playerData = {
-              username: u, password: p, coins: 3, afkCoins: 0,
-              unlocked: { mage: false, cleric: false, archer: false },
-              afkLevel: 0
-          };
-          localStorage.setItem('misoup_user_' + u, JSON.stringify(playerData));
-          
-          currentUser = u;
-          msg.style.color = "#2e7d32";
-          msg.innerText = "註冊成功！系統已贈送 3 枚新手金幣！";
-          setTimeout(enterAppLobby, 800);
+          try {
+            const qs = new URLSearchParams({ action: "register", username: u, password: p });
+            const res = await fetch(`${GAS_URL}?${qs.toString()}`);
+            const data = await res.json();
+            if (data.success && data.user) {
+              playerData = data.user;
+              ensureDailyStruct();
+              localStorage.setItem('misoup_user_' + u, JSON.stringify(playerData));
+              currentUser = u;
+              msg.style.color = "#2e7d32"; msg.innerText = data.msg || "註冊成功！";
+              setTimeout(enterAppLobby, 500);
+            } else {
+              msg.style.color = "#8b0000"; msg.innerText = data.msg || "註冊失敗！";
+            }
+          } catch (err) {
+            msg.style.color = "#8b0000"; msg.innerText = "連線失敗，請檢查網路！";
+          }
         }
 
-        function handleLogin() {
+        async function handleLogin() {
           const u = document.getElementById('auth-username').value.trim();
           const p = document.getElementById('auth-password').value.trim();
           const msg = document.getElementById('auth-msg');
+          if (!u || !p) { msg.style.color = "#8b0000"; msg.innerText = "請完整輸入用戶名稱與密碼！"; return; }
+          msg.style.color = "#5c3a21"; msg.innerText = "⏳ 正在讀取雲端存檔...";
 
-          if (!u || !p) { msg.innerText = "請完整輸入用戶名稱與密碼！"; return; }
-          const saved = localStorage.getItem('misoup_user_' + u);
-          if (!saved) { msg.innerText = "找不到此帳戶，請先註冊！"; return; }
-
-          const data = JSON.parse(saved);
-          if (data.password !== p) { msg.innerText = "密碼錯誤！"; return; }
-
-          playerData = data;
-          if (!playerData.unlocked) playerData.unlocked = { mage: false, cleric: false, archer: false };
-          if (playerData.afkLevel === undefined) playerData.afkLevel = 0;
-          currentUser = u;
-          enterAppLobby();
+          try {
+            const qs = new URLSearchParams({ action: "login", username: u, password: p });
+            const res = await fetch(`${GAS_URL}?${qs.toString()}`);
+            const data = await res.json();
+            if (data.success && data.user) {
+              playerData = data.user;
+              if (!playerData.unlocked) playerData.unlocked = { mage: false, cleric: false, archer: false };
+              if (playerData.afkLevel === undefined) playerData.afkLevel = 0;
+              ensureDailyStruct();
+              localStorage.setItem('misoup_user_' + u, JSON.stringify(playerData));
+              currentUser = u;
+              msg.innerText = "";
+              enterAppLobby();
+            } else {
+              msg.style.color = "#8b0000"; msg.innerText = data.msg || "登入失敗！";
+            }
+          } catch (err) {
+            msg.style.color = "#8b0000"; msg.innerText = "連線 Google Sheet 失敗！";
+          }
         }
 
         function handleLogout() {
+          pullLatestFromStorage();
           saveUserData();
+          closeDrawer();
           currentUser = null;
           localStorage.removeItem('misoup_active_user');
-          document.getElementById('global-status-bar').classList.add('hidden');
           document.getElementById('home-container').classList.add('hidden');
           document.getElementById('game-view-container').classList.add('hidden');
           document.getElementById('auth-screen').classList.remove('hidden');
@@ -338,24 +649,44 @@
 
         function enterAppLobby() {
           document.getElementById('auth-screen').classList.add('hidden');
-          document.getElementById('global-status-bar').classList.remove('hidden');
+          document.getElementById('home-container').classList.remove('hidden');
           document.getElementById('player-name-display').innerText = currentUser;
           localStorage.setItem('misoup_active_user', currentUser);
           updateGlobalUI();
+          loadLeaderboard();
         }
 
-        // 掛機自動累積
+        window.addEventListener('DOMContentLoaded', () => {
+          loadSettings();
+          const savedActive = localStorage.getItem('misoup_active_user');
+          if (savedActive) {
+            const localRaw = localStorage.getItem('misoup_user_' + savedActive);
+            if (localRaw) {
+              try {
+                playerData = JSON.parse(localRaw);
+                currentUser = savedActive;
+                enterAppLobby();
+                silentCloudSync();
+              } catch (e) {}
+            }
+          }
+        });
+
         setInterval(() => {
           if (currentUser) {
+            pullLatestFromStorage();
             let maxLimit = afkLimits[playerData.afkLevel] || 45;
             if (playerData.afkCoins < maxLimit) {
               playerData.afkCoins++;
+              localStorage.setItem('misoup_user_' + currentUser, JSON.stringify(playerData));
+              isDirty = true;
               updateGlobalUI();
             }
           }
         }, 10000);
 
         function claimAfkCoins() {
+          pullLatestFromStorage();
           if (playerData.afkCoins > 0) {
             playerData.coins += playerData.afkCoins;
             playerData.afkCoins = 0;
@@ -372,40 +703,32 @@
           document.getElementById('afk-coins-display').innerText = playerData.afkCoins;
           let maxLimit = afkLimits[playerData.afkLevel] || 45;
           document.getElementById('afk-max-display').innerText = maxLimit;
+          updateDailyUI();
         }
 
-        // ==================== Shop 系統邏輯 ====================
         let currentShopTab = 1;
-
         function openShop() {
+            pullLatestFromStorage();
+            updateGlobalUI();
             document.getElementById('shop-modal').classList.remove('hidden');
             switchShopTab(1);
         }
-
-        function closeShop() {
-            document.getElementById('shop-modal').classList.add('hidden');
-            updateGlobalUI();
-        }
-
+        function closeShop() { document.getElementById('shop-modal').classList.add('hidden'); updateGlobalUI(); }
         function switchShopTab(tabNum) {
             currentShopTab = tabNum;
             document.getElementById('shop-tab-1').classList.toggle('active', tabNum === 1);
             document.getElementById('shop-tab-2').classList.toggle('active', tabNum === 2);
             renderShopContent();
         }
-
         function renderShopContent() {
             const area = document.getElementById('shop-content-area');
             area.innerHTML = '';
-
             if (currentShopTab === 1) {
-                // 1 = 角色商店 (法師 45, 牧師 50, 弓手 150)
                 const heroes = [
                     { key: 'mage', name: '法師 (Mage)', price: 45, desc: '強大的遠距魔法攻擊手' },
                     { key: 'cleric', name: '牧師 (Cleric)', price: 50, desc: '神聖治療與支援後盾' },
                     { key: 'archer', name: '弓手 (Archer)', price: 150, desc: '超遠距離致命箭擊' }
                 ];
-
                 heroes.forEach(h => {
                     let isUnlocked = playerData.unlocked[h.key];
                     let card = document.createElement('div');
@@ -417,12 +740,10 @@
                         </div>
                         <button class="shop-buy-btn ${isUnlocked ? 'bought' : ''}" onclick="buyHero('${h.key}', ${h.price})">
                             ${isUnlocked ? '已解鎖' : '購買解鎖'}
-                        </button>
-                    `;
+                        </button>`;
                     area.appendChild(card);
                 });
             } else {
-                // 2 = 升級商店 (掛機上限升級)
                 let currentLevel = playerData.afkLevel;
                 if (currentLevel < afkPrices.length) {
                     let nextLimit = afkLimits[currentLevel + 1];
@@ -434,16 +755,15 @@
                             <div style="font-weight: bold; font-size: 1.1rem; color: #8b0000;">升級掛機上限 ➔ ${nextLimit} 金幣</div>
                             <div style="font-size: 0.85rem; color: #5c3a21;">當前上限: ${afkLimits[currentLevel]} | 升級費用: ${price} 🪙</div>
                         </div>
-                        <button class="shop-buy-btn" onclick="upgradeAfk(${price})">升級上限</button>
-                    `;
+                        <button class="shop-buy-btn" onclick="upgradeAfk(${price})">升級上限</button>`;
                     area.appendChild(card);
                 } else {
                     area.innerHTML = `<div style="text-align: center; font-weight: bold; color: #2e7d32; margin-top: 40px;">🎉 你的掛機上限已達最高級 (200 金幣)！</div>`;
                 }
             }
         }
-
         function buyHero(key, price) {
+            pullLatestFromStorage();
             if (playerData.unlocked[key]) { alert("此角色已經解鎖過了！"); return; }
             if (playerData.coins < price) { alert("金幣不足，無法購買！"); return; }
             playerData.coins -= price;
@@ -453,8 +773,8 @@
             renderShopContent();
             alert("成功解鎖新英雄！");
         }
-
         function upgradeAfk(price) {
+            pullLatestFromStorage();
             if (playerData.coins < price) { alert("金幣不足，無法升級！"); return; }
             playerData.coins -= price;
             playerData.afkLevel++;
@@ -464,38 +784,89 @@
             alert(`升級成功！當前掛機上限提升至 ${afkLimits[playerData.afkLevel]} 枚金幣！`);
         }
 
-        // ==================== 頁面導航與 iframe 控制 ====================
+        function openSettings() { document.getElementById('settings-modal').classList.remove('hidden'); }
+        function closeSettings() { document.getElementById('settings-modal').classList.add('hidden'); }
+        function loadSettings() {
+            const raw = localStorage.getItem('misoup_settings');
+            const cfg = raw ? JSON.parse(raw) : { theme: 'default', autoSpeak: true, hotkeys: true, volume: 70 };
+            document.getElementById('setting-theme').value = cfg.theme || 'default';
+            document.getElementById('setting-autospeak').checked = cfg.autoSpeak !== false;
+            document.getElementById('setting-hotkeys').checked = cfg.hotkeys !== false;
+            document.getElementById('setting-volume').value = cfg.volume ?? 70;
+            applySettings(false);
+        }
+        function applySettings(save = true) {
+            const theme = document.getElementById('setting-theme').value;
+            const autoSpeak = document.getElementById('setting-autospeak').checked;
+            const hotkeys = document.getElementById('setting-hotkeys').checked;
+            const volume = Number(document.getElementById('setting-volume').value);
+            document.getElementById('setting-vol-text').innerText = volume + '%';
+
+            document.body.classList.remove('theme-night', 'theme-royal');
+            if (theme === 'night') document.body.classList.add('theme-night');
+            if (theme === 'royal') document.body.classList.add('theme-royal');
+
+            if (save) {
+                localStorage.setItem('misoup_settings', JSON.stringify({ theme, autoSpeak, hotkeys, volume }));
+            }
+        }
+        async function manualForceSync(btn) {
+            btn.disabled = true;
+            btn.innerText = "同步中...";
+            isDirty = true;
+            await silentCloudSync();
+            btn.innerText = "✓ 已同步";
+            setTimeout(() => { btn.disabled = false; btn.innerText = "立即同步"; }, 1200);
+        }
+
         const menuBtn = document.getElementById('menu-btn');
         const sidebar = document.getElementById('sidebar');
+        const statusBar = document.getElementById('global-status-bar');
         const overlay = document.getElementById('overlay');
         const homeContainer = document.getElementById('home-container');
         const gameViewContainer = document.getElementById('game-view-container');
         const gameFrame = document.getElementById('game-frame');
         const loadingSpinner = document.getElementById('loading-spinner');
 
+        function openDrawer() {
+            pullLatestFromStorage();
+            updateGlobalUI();
+            sidebar.classList.add('open');
+            if (currentUser) statusBar.classList.add('open');
+            overlay.classList.add('open');
+            menuBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>`;
+        }
+
+        function closeDrawer() {
+            sidebar.classList.remove('open');
+            statusBar.classList.remove('open');
+            overlay.classList.remove('open');
+            menuBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>`;
+        }
+
         function toggleMenu() {
-            sidebar.classList.toggle('open');
-            overlay.classList.toggle('open');
-            if (sidebar.classList.contains('open')) {
-                menuBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>`;
-            } else {
-                menuBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>`;
-            }
+            if (sidebar.classList.contains('open')) closeDrawer();
+            else openDrawer();
         }
 
         menuBtn.addEventListener('click', toggleMenu);
-        overlay.addEventListener('click', () => { if (sidebar.classList.contains('open')) toggleMenu(); });
+        overlay.addEventListener('click', closeDrawer);
 
         function goHome() {
+            pullLatestFromStorage();
+            updateGlobalUI();
+            saveUserData();
+            loadLeaderboard();
             gameViewContainer.classList.add('hidden');
             homeContainer.classList.remove('hidden');
             gameFrame.src = 'about:blank';
-            if (sidebar.classList.contains('open')) toggleMenu();
+            closeDrawer();
         }
 
         document.querySelectorAll('.content-link').forEach(link => {
             link.addEventListener('click', (e) => {
                 e.preventDefault();
+                pullLatestFromStorage();
                 saveUserData();
                 const url = link.getAttribute('href');
                 homeContainer.classList.add('hidden');
@@ -503,11 +874,9 @@
                 loadingSpinner.style.display = 'flex';
                 gameFrame.src = url;
                 gameFrame.onload = () => { loadingSpinner.style.display = 'none'; };
-                if (sidebar.classList.contains('open')) toggleMenu();
+                closeDrawer();
             });
         });
-
-        document.addEventListener('contextmenu', e => e.preventDefault());
     </script>
 </body>
 </html>
