@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-HK">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>misoup 常識科：Fill & MC 填充行軍塔防（全特效進化版）</title>
+<title>misoup 常識科：填充與選擇題行軍塔防（全特效進化版）</title>
+<script src="https://cdn.tailwindcss.com"></script>
 <style>
   :root {
     --wood-dark: #3e2723;
@@ -14,12 +15,12 @@
     --health-green: #2e7d32;
   }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
     background-color: #1a110a;
     color: var(--wood-dark);
-    font-family: 'Microsoft JhengHei', 'PMingLiU', serif;
+    font-family: 'Microsoft JhengHei', 'PingFang HK', sans-serif;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -48,8 +49,8 @@
   }
   .control-btn {
     background: var(--wood-light); border: 2px solid var(--brass); color: var(--parchment);
-    border-radius: 8px; padding: 0 12px; height: 40px; font-size: 1.05rem; font-weight: bold; cursor: pointer;
-    display: flex; justify-content: center; align-items: center; gap: 4px;
+    border-radius: 8px; padding: 0 12px; height: 38px; font-size: 1rem; font-weight: bold; cursor: pointer;
+    display: flex; justify-content: center; align-items: center; gap: 5px;
     box-shadow: 0 3px 0 var(--wood-dark); transition: 0.1s;
   }
   .control-btn:hover { background-color: #795548; }
@@ -60,38 +61,84 @@
     background: rgba(26, 17, 10, 0.96);
     display: flex; flex-direction: column; justify-content: center; align-items: center;
     z-index: 200; backdrop-filter: blur(5px); pointer-events: auto; color: var(--parchment);
-    padding: 8px 20px; overflow: hidden;
+    padding: 16px 24px; overflow-y: auto;
   }
   .hidden { display: none !important; }
 
-  .lobby-title { font-size: 2.1rem; color: var(--brass); text-shadow: 2px 2px 0 var(--wood-dark); margin-bottom: 4px; text-align: center; }
-  .lobby-sub { font-size: 0.9rem; margin-bottom: 12px; color: #e6d5b8; text-align: center; }
+  .lobby-title { font-size: 2.2rem; color: var(--brass); text-shadow: 2px 2px 0 var(--wood-dark); margin-bottom: 4px; text-align: center; font-weight: bold; }
+  .lobby-sub { font-size: 0.98rem; margin-bottom: 18px; color: #e6d5b8; text-align: center; }
 
-  .lobby-cards { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; max-width: 520px; margin: 0 auto; }
+  .lobby-cards { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 580px; margin: 0 auto; }
   .lobby-card {
     background: var(--parchment); color: var(--wood-dark); border: 3px solid var(--brass);
-    border-radius: 10px; padding: 12px 16px; text-align: center; cursor: pointer;
+    border-radius: 10px; padding: 14px 18px; text-align: center; cursor: pointer;
     box-shadow: 0 4px 0 var(--wood-light), 0 6px 10px rgba(0,0,0,0.6);
     transition: transform 0.15s; display: flex; flex-direction: column; justify-content: space-between;
     width: 100%;
   }
   .lobby-card:hover { transform: translateY(-3px); background: #fff8e7; }
-  .card-icon { font-size: 1.8rem; margin-bottom: 2px; }
-  .card-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 2px; color: var(--blood-red); }
-  .card-desc { font-size: 0.85rem; line-height: 1.3; color: var(--wood-light); margin-bottom: 6px; }
-  .card-btn { background: var(--wood-light); color: var(--parchment); padding: 6px; border-radius: 5px; font-weight: bold; font-size: 0.95rem; border: 2px solid var(--wood-dark); }
+  .card-title { font-size: 1.25rem; font-weight: bold; margin-bottom: 4px; color: var(--blood-red); }
+  .card-desc { font-size: 0.88rem; line-height: 1.4; color: var(--wood-light); margin-bottom: 10px; }
+  .card-btn { background: var(--wood-light); color: var(--parchment); padding: 7px; border-radius: 6px; font-weight: bold; font-size: 0.98rem; border: 2px solid var(--wood-dark); }
+
+  /* 溫習覆蓋層樣式 */
+  #study-screen { justify-content: flex-start; padding-top: 56px; background: #1a110a; }
+  .study-wrapper {
+    width: 100%; max-width: 900px; background: var(--parchment); color: var(--wood-dark);
+    border: 4px solid var(--brass); border-radius: 12px; padding: 18px 22px;
+    overflow-y: auto; max-height: 715px;
+  }
+  .chapter-tabs {
+    display: flex; gap: 10px; margin-bottom: 14px; background: rgba(92, 58, 33, 0.15);
+    padding: 8px; border-radius: 10px; border: 2px solid var(--wood-light);
+  }
+  .chapter-tab {
+    flex: 1; padding: 10px 14px; border-radius: 8px; font-size: 1.08rem; font-weight: bold;
+    cursor: pointer; border: 2px solid var(--wood-dark); background: var(--wood-light); color: var(--parchment);
+    transition: 0.15s; text-align: center;
+  }
+  .chapter-tab.active {
+    background: var(--brass); color: #2c1810; border-color: #8b0000; box-shadow: 0 3px 0 var(--wood-dark);
+  }
+  .study-section {
+    background: #fff8e7; border: 2px solid var(--wood-light); border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 14px;
+  }
+  .study-sec-title {
+    font-size: 1.15rem; font-weight: bold; color: var(--blood-red);
+    border-bottom: 2px dashed var(--wood-light); padding-bottom: 6px; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .note-item {
+    background: var(--parchment); border-left: 5px solid var(--wood-light); border-radius: 6px;
+    padding: 9px 13px; margin-bottom: 8px; line-height: 1.65; font-size: 0.96rem;
+  }
+  .note-item.extra-highlight {
+    background: #fef9c3; border-left-color: #b45309;
+  }
+  .tag-extra {
+    display: inline-block; background: #b45309; color: #fff; font-size: 0.78rem;
+    padding: 1px 7px; border-radius: 5px; font-weight: bold; margin-right: 4px; vertical-align: middle;
+  }
+  .speak-btn {
+    background: var(--wood-light); color: var(--parchment); border: 2px solid var(--wood-dark);
+    border-radius: 6px; padding: 5px 12px; font-size: 0.88rem; font-weight: bold; cursor: pointer; white-space: nowrap;
+  }
+  .speak-btn:hover { background: #795548; }
+  .blur-mask { filter: blur(5px); transition: filter 0.2s; cursor: pointer; }
+  .blur-mask:hover { filter: none; }
 
   #combat-area { flex: none; height: 280px; position: relative; background-color: #000; }
   canvas { display: block; width: 100%; height: 100%; }
   .ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
 
   .wave-announcement {
-    position: absolute; top: 20%; left: 0; width: 100%; text-align: center; font-size: 3.1rem; font-weight: bold; color: var(--brass);
+    position: absolute; top: 20%; left: 0; width: 100%; text-align: center; font-size: 3.8rem; font-weight: bold; color: var(--brass);
     text-shadow: 4px 4px 0 #000; opacity: 0; z-index: 160; transform: scale(0.5); transition: all 0.3s;
   }
   .wave-announcement.show { opacity: 1; transform: scale(1); }
 
-  #control-panel { flex: 1; display: flex; flex-direction: column; background-color: var(--parchment); border-top: 6px solid var(--wood-light); z-index: 10; }
+  #control-panel { flex: 1; display: flex; flex-direction: column; background-color: var(--parchment); border-top: 6px solid var(--wood-light); box-shadow: inset 0 0 30px rgba(139, 69, 19, 0.2); z-index: 10; }
   #summon-section { flex: none; padding: 10px 20px; display: flex; justify-content: center; align-items: center; border-bottom: 4px dashed var(--wood-light); background: rgba(92, 58, 33, 0.1); position: relative; min-height: 104px; }
 
   .summon-btn {
@@ -124,30 +171,12 @@
   }
   .repair-btn:disabled { background: #6b7280; border-color: #4b5563; cursor: not-allowed; opacity: 0.7; }
 
-  .left-hud {
-    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
-    display: flex; flex-direction: column; gap: 6px; pointer-events: auto;
-  }
   .wave-badge {
-    background: var(--wood-dark); color: var(--brass); padding: 4px 12px; border-radius: 8px;
-    border: 2px solid var(--brass); font-size: 0.92rem; font-weight: bold; text-align: center;
-  }
-  .ult-btn {
-    background: #555; color: #ddd; border: 2px solid #333; padding: 5px 10px; border-radius: 8px;
-    font-size: 0.82rem; font-weight: bold; cursor: not-allowed; transition: 0.2s;
-  }
-  .ult-btn.ready {
-    background: linear-gradient(135deg, #f59e0b, #dc2626);
-    color: #fff; border-color: #fef08a; cursor: pointer;
-    box-shadow: 0 0 14px rgba(245, 158, 11, 0.9);
-    animation: pulseUlt 1s infinite alternate;
-  }
-  @keyframes pulseUlt {
-    from { transform: scale(1); }
-    to { transform: scale(1.06); }
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+    background: var(--wood-dark); color: var(--brass); padding: 6px 14px; border-radius: 10px;
+    border: 2px solid var(--brass); font-size: 1.1rem; font-weight: bold;
   }
 
-  /* Combo 連擊條 */
   #combo-bar {
     background: #3e2723; color: #fde047; padding: 5px 18px;
     display: flex; justify-content: space-between; align-items: center;
@@ -155,33 +184,34 @@
   }
   .combo-fire { color: #ff6b35; text-shadow: 0 0 8px rgba(255, 107, 53, 0.8); }
 
-  #question-section { flex: 1; padding: 14px 30px; pointer-events: auto; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-  .question-text-inline { display: block; font-size: 1.7rem; color: var(--wood-dark); font-weight: bold; line-height: 2; text-align: center; }
+  #question-section { flex: 1; padding: 14px 28px; pointer-events: auto; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .question-meta {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.95rem; font-weight: bold; color: var(--wood-light);
+  }
+  .question-text-inline { display: block; font-size: 1.65rem; color: var(--wood-dark); font-weight: bold; line-height: 1.95; text-align: center; max-width: 900px; }
   .input-wrapper { display: inline-flex; align-items: center; margin: 0 6px; vertical-align: middle; }
   .inline-input {
-    font-size: 1.6rem; padding: 2px 10px; border: none; border-bottom: 4px solid var(--wood-light);
-    background: rgba(255, 255, 255, 0.8); color: var(--blood-red); width: 200px; letter-spacing: 2px;
-    text-align: center; outline: none; font-weight: bold; font-family: inherit;
+    font-size: 1.55rem; padding: 2px 10px; border: none; border-bottom: 4px solid var(--wood-light);
+    background: rgba(255, 255, 255, 0.85); color: var(--blood-red); width: 210px; letter-spacing: 1px;
+    text-align: center; outline: none; font-weight: bold; font-family: inherit; border-radius: 6px 0 0 0;
   }
-  .submit-btn { background: var(--health-green); border: none; border-radius: 6px; color: white; font-size: 1.45rem; font-weight: bold; padding: 4px 16px; cursor: pointer; margin-left: 8px; }
+  .submit-btn { background: var(--health-green); border: none; border-radius: 0 6px 6px 0; color: white; font-size: 1.4rem; font-weight: bold; padding: 4px 16px; cursor: pointer; }
 
-  .feedback-banner { margin-top: 10px; font-size: 1.15rem; font-weight: bold; min-height: 28px; text-align: center; }
-
-  .mc-options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; max-width: 820px; margin-top: 12px; }
-  .mc-option-btn {
-    background: #fff8e7; border: 3px solid var(--wood-light); border-radius: 10px;
-    padding: 12px 18px; font-size: 1.35rem; font-weight: bold; color: var(--wood-dark);
-    cursor: pointer; text-align: left; display: flex; align-items: center; gap: 12px;
-    box-shadow: 0 4px 0 var(--wood-light); transition: all 0.1s; font-family: inherit;
+  .mc-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; width: 100%; max-width: 780px; margin-top: 10px;
   }
-  .mc-option-btn:hover:not(:disabled) { background: #ffecb3; transform: translateY(-2px); }
-  .mc-letter { background: var(--wood-light); color: var(--parchment); width: 34px; height: 34px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.15rem; flex-shrink: 0; }
-  .mc-option-btn.correct-choice { background: #c8e6c9 !important; border-color: var(--health-green) !important; color: #1b5e20 !important; }
-  .mc-option-btn.wrong-choice { background: #ffcdd2 !important; border-color: var(--blood-red) !important; color: #b71c1c !important; }
+  .mc-opt-btn {
+    background: #fff8e7; border: 3px solid var(--wood-light); border-radius: 10px; padding: 12px 16px;
+    font-size: 1.25rem; font-weight: bold; color: var(--wood-dark); cursor: pointer; text-align: left;
+    box-shadow: 0 3px 0 var(--wood-dark); transition: 0.12s;
+  }
+  .mc-opt-btn:hover { background: var(--brass); color: #2c1810; transform: translateY(-2px); }
+
+  .feedback-banner { margin-top: 10px; font-size: 1.1rem; font-weight: bold; min-height: 26px; text-align: center; }
 
   .start-btn {
-    background-color: var(--wood-light); color: var(--parchment); border: 3px solid var(--brass); padding: 12px 40px;
-    font-size: 1.45rem; font-weight: bold; border-radius: 8px; cursor: pointer; box-shadow: 0 5px 0 var(--wood-dark);
+    background-color: var(--wood-light); color: var(--parchment); border: 3px solid var(--brass); padding: 12px 34px;
+    font-size: 1.3rem; font-weight: bold; border-radius: 8px; cursor: pointer; box-shadow: 0 5px 0 var(--wood-dark);
     font-family: inherit;
   }
 </style>
@@ -190,39 +220,39 @@
 
 <div id="game-container">
 
+  <!-- 右上角按鈕列（在模式按鈕左邊加入「溫習」） -->
   <div id="top-controls">
-    <button class="control-btn" onclick="backToLobby()" title="返回模式大廳">📋 模式</button>
+    <button class="control-btn" onclick="openStudyOverlay()" title="查看常識科溫習筆記">📚 溫習</button>
+    <button class="control-btn" onclick="backToGsLobby()" title="返回常識模式大廳">📋 模式</button>
     <button id="mute-btn" class="control-btn" onclick="toggleMute()" title="音效開關">🔊</button>
     <button id="fullscreen-btn" class="control-btn" onclick="toggleFullscreen()" title="全螢幕">⛶</button>
   </div>
 
+  <!-- 模式大廳 -->
   <div id="lobby-screen" class="overlay-screen">
     <h1 class="lobby-title">⚔️ 常識填充行軍塔防（全特效進化版）⚔️</h1>
     <p class="lobby-sub">部隊頭頂血條、專屬武器彈道、城堡進化外觀、智能逐字提示與 Boss 護盾全面開啟！</p>
 
     <div class="lobby-cards">
-      <div class="lobby-card" onclick="selectMode('all')">
+      <div class="lobby-card" onclick="startGsBattle('mixed')">
         <div>
-          <div class="card-icon">🌟</div>
-          <div class="card-title">模式一：全題庫綜合挑戰</div>
-          <div class="card-desc">混合 Fill 填充題與 MC 選擇題，迎戰帶答題護盾的巨型 Boss！</div>
+          <div class="card-title">🌟 模式一：全題庫綜合挑戰</div>
+          <div class="card-desc">混合 Fill 填充與 MC 選擇題，迎戰帶答題護盾的巨型 Boss！</div>
         </div>
         <div class="card-btn">進入綜合挑戰 ➔</div>
       </div>
 
-      <div class="lobby-card" onclick="selectMode('fill')">
+      <div class="lobby-card" onclick="startGsBattle('fill')">
         <div>
-          <div class="card-icon">✍️</div>
-          <div class="card-title">模式二：純 Fill 填充特訓</div>
+          <div class="card-title">✍️ 模式二：純 Fill 填充特訓</div>
           <div class="card-desc">專攻不供詞填充題型，首錯自動比對答對字元，訓練精準記憶！</div>
         </div>
         <div class="card-btn">專攻填充題 ➔</div>
       </div>
 
-      <div class="lobby-card" onclick="selectMode('mc')">
+      <div class="lobby-card" onclick="startGsBattle('mc')">
         <div>
-          <div class="card-icon">🔘</div>
-          <div class="card-title">模式三：純 MC 選擇題特訓</div>
+          <div class="card-title">🔘 模式三：純 MC 選擇題特訓</div>
           <div class="card-desc">快速判斷四選一常識概念，連對 3 題狂放雷擊！</div>
         </div>
         <div class="card-btn">專攻選擇題 ➔</div>
@@ -230,21 +260,49 @@
     </div>
   </div>
 
+  <!-- 常識科溫習筆記畫面 -->
+  <div id="study-screen" class="overlay-screen hidden">
+    <div class="study-wrapper">
+      <div class="flex flex-wrap justify-between items-center mb-3 pb-2 border-b-2 border-[#3e2723] gap-2">
+        <div>
+          <h2 class="text-xl font-bold text-[#8b0000]">📚 常識科溫習筆記（課本重點 ＋ 額外知識）</h2>
+          <p class="text-xs text-[#5c3a21]">點擊上方按鈕切換課題；開啟「背誦遮罩」可隱藏重點字詞自我測驗。</p>
+        </div>
+        <div class="flex gap-2">
+          <button id="mask-toggle-btn" class="speak-btn" style="background:#8b0000;" onclick="toggleMask()">👁️ 開啟遮罩</button>
+          <button class="speak-btn" style="background:#2e7d32;" onclick="closeStudyOverlay()">✕ 關閉溫習</button>
+        </div>
+      </div>
+
+      <!-- 選擇課題 Row -->
+      <div class="chapter-tabs">
+        <button id="tab-ch1" class="chapter-tab active" onclick="selectStudyChapter('ch1')">📖 第3冊第1課（第 5–9 頁）</button>
+        <button id="tab-ch2" class="chapter-tab" onclick="selectStudyChapter('ch2')">📖 第3冊第2課（第 10–13 頁）</button>
+      </div>
+
+      <!-- 動態渲染課題內容 -->
+      <div id="study-content-area"></div>
+    </div>
+  </div>
+
+  <!-- 遊戲結束畫面 -->
   <div id="game-over-screen" class="overlay-screen hidden">
     <h1 style="font-size: 4rem; color: #ef5350; margin-bottom: 16px;">防線崩潰</h1>
     <p id="end-stats" style="font-size: 1.8rem; margin-bottom: 30px; text-align: center;">你守住了 0 波，本次答對 0 題！</p>
     <div style="display: flex; gap: 16px;">
-      <button class="start-btn" onclick="startGame()">🔄 重新挑戰</button>
-      <button class="start-btn" style="background: var(--wood-dark);" onclick="backToLobby()">📋 返回模式選單</button>
+      <button class="start-btn" onclick="startGsBattle(currentMode)">🔄 重新挑戰</button>
+      <button class="start-btn" style="background: var(--wood-dark);" onclick="backToGsLobby()">📋 返回模式選單</button>
     </div>
   </div>
 
+  <!-- 過關畫面 -->
   <div id="victory-screen" class="overlay-screen hidden">
     <h1 style="color: #66bb6a; font-size: 4.8rem; text-shadow: 3px 3px 0 #000; margin-bottom: 14px;">VICTORY</h1>
-    <p style="font-size: 1.9rem; margin-bottom: 28px;">成功攻陷敵軍堡壘，守住知識防線！</p>
+    <p style="font-size: 1.9rem; margin-bottom: 28px;">成功擊退敵軍，完成常識科特訓！</p>
     <button class="start-btn" onclick="nextWave()">進軍下一波 ➔</button>
   </div>
 
+  <!-- 上半部戰鬥畫布 -->
   <div id="combat-area">
     <canvas id="gameCanvas" width="984" height="280"></canvas>
     <div class="ui-layer">
@@ -252,11 +310,12 @@
     </div>
   </div>
 
+  <!-- 下半部控制與答題面板 -->
   <div id="control-panel">
     <div id="summon-section"></div>
     <div id="combo-bar">
       <span id="combo-text">🔥 連對 Combo：0（連對 2 題起每次答對獲得 2 枚金幣！）</span>
-      <span id="castle-tier-text">🏰 城堡等級：Lv.1</span>
+      <span id="castle-tier-text">🏰 城堡防禦：Lv.1</span>
     </div>
     <div id="question-section"></div>
   </div>
@@ -277,18 +336,171 @@ function reportWrongToCloud(subject, question, answer) {
   } catch (e) {}
 }
 
-// 智能比對逐字提示（錯第1次專用）
+// ==================== 常識科溫習資料（第3冊第1課 & 第2課，已整理並轉換為「額外知識」） ====================
+const gsStudyChapters = {
+  ch1: {
+    title: "第3冊第1課（第 5–9 頁）：清朝衰落、列強侵略與辛亥革命",
+    sections: [
+      {
+        heading: "1. 清朝的盛衰與鴉片戰爭（第 5、9 頁）",
+        items: [
+          "<strong>清朝盛衰：</strong>清朝由<span class='maskable font-bold text-[#8b0000]'>滿族人</span>建立，是中國最後一個帝制朝代；早期在<span class='maskable font-bold text-[#8b0000]'>康熙、雍正、乾隆</span>三位皇帝統治下國勢強盛，至乾隆晚年開始轉弱。",
+          "<strong>鴉片禍害（筆記標註 ①②③）：</strong>清朝中期後英國商人走私鴉片，導致：① 令<span class='maskable font-bold text-[#8b0000]'>國民健康受損</span>、② <span class='maskable font-bold text-[#8b0000]'>軍隊戰鬥力下降</span>（無力打仗）、③ 導致<span class='maskable font-bold text-[#8b0000]'>大量金錢外流</span>（影響家庭生計）。",
+          "<strong>1839 年（虎門銷煙）：</strong>清政府派<span class='maskable font-bold text-[#8b0000]'>林則徐</span>到廣州查禁鴉片，並在<span class='maskable font-bold text-[#8b0000]'>虎門</span>銷毀大量鴉片。",
+          "<strong>1840 年（鴉片戰爭）：</strong>英國不滿銷煙而攻打中國，爆發鴉片戰爭。",
+          "<strong>1842 年（《南京條約》）：</strong>清政府戰敗，被迫簽訂中國第一份不平等條約——<span class='maskable font-bold text-[#8b0000]'>《南京條約》</span>，內容包括：割讓<span class='maskable font-bold text-[#8b0000]'>香港島</span>予英國管治、向英國大額賠款、開放廣州、上海等<span class='maskable font-bold text-[#8b0000]'>五個港口</span>為通商口岸。"
+        ]
+      },
+      {
+        heading: "2. 列強侵略與不平等條約（第 6–7 頁）",
+        items: [
+          "<strong>英法聯軍之役（1856–1860 年）：</strong>簽訂<span class='maskable font-bold text-[#8b0000]'>《北京條約》</span>——把<span class='maskable font-bold text-[#8b0000]'>九龍半島</span>交予英國管治、向英法大額賠款、增開<span class='maskable font-bold text-[#8b0000]'>天津</span>為通商口岸。",
+          "<strong>中日甲午戰爭（1894–1895 年）：</strong>簽訂<span class='maskable font-bold text-[#8b0000]'>《馬關條約》</span>——把<span class='maskable font-bold text-[#8b0000]'>遼東半島、台灣及澎湖列島</span>讓予日本、向日本大額賠款、增開四個通商口岸。",
+          "<strong>八國聯軍之役（1900–1901 年）：</strong>八國包括<span class='maskable font-bold text-[#8b0000]'>法、英、美、俄、日、奧匈帝國、德、意</span>；簽訂<span class='maskable font-bold text-[#8b0000]'>《辛丑和約》</span>——向列強大額賠款、拆除<span class='maskable font-bold text-[#8b0000]'>大沽口到北京</span>的所有炮台，並容許聯軍在<span class='maskable font-bold text-[#8b0000]'>北京至山海關</span>一帶駐軍。",
+          "<strong>條約相似之處：</strong><span class='tag-extra'>額外知識</span>全部都要<span class='maskable font-bold text-[#8b0000]'>賠款</span>（《南京》《北京》《馬關》還包括割地與開放通商口岸）。",
+          "<strong>為何是不平等條約：</strong><span class='tag-extra'>額外知識</span>因為條約完全對中國沒有好處，<span class='maskable font-bold text-[#8b0000]'>嚴重損害主權</span>並導致國勢更加衰弱。"
+        ]
+      },
+      {
+        heading: "3. 孫中山與清朝滅亡（第 8–9 頁）",
+        items: [
+          "<strong>孫中山背景：</strong>原名<span class='maskable font-bold text-[#8b0000]'>孫文</span>，廣東省香山縣人，早年在香港接受中學和大學教育。",
+          "<strong>1905 年：</strong>成立<span class='maskable font-bold text-[#8b0000]'>中國同盟會</span>，組織有志之士參加革命。",
+          "<strong>多次起義：</strong>革命人士發動多次起義均失敗（如較著名的<span class='maskable font-bold text-[#8b0000]'>黃花崗之役</span>）。<span class='tag-extra'>額外知識</span>革命黨人當時面對的風險包括：<span class='maskable font-bold text-[#8b0000]'>死亡和坐牢</span>。",
+          "<strong>1911 年（辛亥革命）：</strong><span class='maskable font-bold text-[#8b0000]'>武昌起義</span>成功，史稱「辛亥革命」。",
+          "<strong>1912 年 1 月 1 日：</strong><span class='maskable font-bold text-[#8b0000]'>中華民國</span>成立，孫中山被推舉為<span class='maskable font-bold text-[#8b0000]'>臨時大總統</span>，清朝隨後滅亡。"
+        ]
+      },
+      {
+        heading: "⭐ 額外知識：列強發動侵略戰爭的藉口／導火線（第 6 頁）",
+        isExtra: true,
+        items: [
+          "<span class='tag-extra'>額外知識</span><strong>英法聯軍之役藉口：</strong>「<span class='maskable font-bold text-[#8b0000]'>英：船上扯旗（宣稱）</span>」——指英國藉口中國水師在「亞羅號」船上扯下英國國旗而發動戰爭。",
+          "<span class='tag-extra'>額外知識</span><strong>中日甲午戰爭藉口：</strong>「<span class='maskable font-bold text-[#8b0000]'>日：教父死刑</span>」——用來記憶日本藉口朝鮮問題挑起戰爭的導火線口訣。"
+        ]
+      }
+    ]
+  },
+  ch2: {
+    title: "第3冊第2課（第 10–13 頁）：抗日戰爭、國共內戰與新中國成立",
+    sections: [
+      {
+        heading: "1. 抗日戰爭（第 10–11 頁）",
+        items: [
+          "<strong>1937 年 7 月 7 日（盧溝橋事變）：</strong>日軍藉口一名士兵失蹤，與中國軍隊在盧溝橋激戰（<span class='maskable font-bold text-[#8b0000]'>全面抗戰爆發</span>）。",
+          "<strong>1937 年 7 月 17 日（「廬山聲明」）：</strong>中國領導人<span class='maskable font-bold text-[#8b0000]'>蔣介石</span>發表聲明，宣佈全國人民堅決抗日。",
+          "<strong>1937 年 12 月 13 日（南京大屠殺）：</strong>日軍攻陷當時首都南京，屠殺超過 <span class='maskable font-bold text-[#8b0000]'>30 萬</span>中國人。",
+          "<strong>1941 年 12 月 25 日（香港淪陷）：</strong>駐港英軍向日軍投降，香港開始<span class='maskable font-bold text-[#8b0000]'>三年零八個月</span>的日治時期。",
+          "<strong>1942 年 1 月 1 日：</strong>中國與美國、英國等國家組成<span class='maskable font-bold text-[#8b0000]'>同盟國</span>，共同抗敵。",
+          "<strong>1944 年：</strong>中國改變原本的拖延戰略，主動反攻日軍。",
+          "<strong>1945 年 8 月 6 日及 9 日：</strong>美國先後向日本<span class='maskable font-bold text-[#8b0000]'>廣島、長崎</span>投下原子彈。",
+          "<strong>1945 年 8 月 15 日：</strong>日本宣佈戰敗並<span class='maskable font-bold text-[#8b0000]'>無條件投降</span>，抗日戰爭勝利。",
+          "<strong>抗戰勝利三大原因（第 11 頁勾選題）：</strong>① <span class='maskable font-bold text-[#8b0000]'>中國軍民奮勇抗敵</span>、② <span class='maskable font-bold text-[#8b0000]'>中國採用正確的戰略</span>、③ <span class='maskable font-bold text-[#8b0000]'>中國與同盟國合作</span>（注意：「中國軍備先進」是錯誤的）。"
+        ]
+      },
+      {
+        heading: "2. 國共內戰與中華人民共和國成立（第 12 頁）",
+        items: [
+          "<strong>內戰原因：</strong>執政的<span class='maskable font-bold text-[#8b0000]'>中國國民黨（蔣介石領導）</span>與後來成立的<span class='maskable font-bold text-[#8b0000]'>中國共產黨（毛澤東領導）</span>因政治意見和立場不同，在抗日戰爭結束後全面爆發內戰。",
+          "<strong>內戰結果：</strong>國民黨在內戰中戰敗，並遷至<span class='maskable font-bold text-[#8b0000]'>台灣</span>。共產黨戰勝，於 <span class='maskable font-bold text-[#8b0000]'>1949 年 10 月 1 日</span>宣佈中華人民共和國成立，由中國共產黨執政。"
+        ]
+      },
+      {
+        heading: "3. 建國初期的政策（第 13 頁）",
+        items: [
+          "<strong>土地改革（1950–1952 年）：</strong>沒收地主的土地，分配給無地或少地的農民，讓農民得到<span class='maskable font-bold text-[#8b0000]'>土地和農具</span>。",
+          "<strong>大煉鋼（1958–1961 年）：</strong>政府希望提高鋼產量，人民把家裡的鐵鍋、農具拿去煉鋼。<span class='tag-extra'>額外知識</span>政策原意是製造<span class='maskable font-bold text-[#8b0000]'>更耐用的農具（堅硬）</span>。",
+          "<strong>人民公社制度（1958–1961 年）：</strong>生活集體化（一起工作、在公社食堂吃飯）。<span class='tag-extra'>額外知識</span>政策原意是<span class='maskable font-bold text-[#8b0000]'>改善人們的生活質素</span>。"
+        ]
+      },
+      {
+        heading: "⭐ 額外知識：抗日戰爭 4 個關鍵日期與事件（第 10 頁時間軸補充）",
+        isExtra: true,
+        items: [
+          "<span class='tag-extra'>額外知識</span><strong>① 1931/9/18 － 路軌（九一八事變）：</strong>日軍炸毀瀋陽南滿鐵路（路軌）並嫁禍中國軍隊，藉此侵佔<span class='maskable font-bold text-[#8b0000]'>中國東北</span>。",
+          "<span class='tag-extra'>額外知識</span><strong>② 1932/1/28 － 抵制日貨＋僧人被打（一二八事變／淞滬抗戰）：</strong>因中國民眾抵制日貨，加上日本僧人在上海被打引發日軍進攻<span class='maskable font-bold text-[#8b0000]'>上海</span>。",
+          "<span class='tag-extra'>額外知識</span><strong>⑤ 1937/11 － 重慶：</strong>南京失守前夕，國民政府宣佈將首都遷往<span class='maskable font-bold text-[#8b0000]'>重慶</span>（作為戰時陪都，繼續堅持抗戰）。",
+          "<span class='tag-extra'>額外知識</span><strong>⑦ 1941/12/7 － 美國（偷襲珍珠港）：</strong>日本偷襲美國<span class='maskable font-bold text-[#8b0000]'>珍珠港</span>，觸發太平洋戰爭，促使美國正式加入反法西斯陣營對日宣戰（緊接在 12 月 25 日香港淪陷之前）。"
+        ]
+      }
+    ]
+  }
+};
+
+let currentStudyChapter = 'ch1';
+let isMasked = false;
+
+function selectStudyChapter(chKey) {
+  currentStudyChapter = chKey;
+  document.getElementById('tab-ch1').classList.toggle('active', chKey === 'ch1');
+  document.getElementById('tab-ch2').classList.toggle('active', chKey === 'ch2');
+  renderStudyContent();
+}
+
+function renderStudyContent() {
+  const data = gsStudyChapters[currentStudyChapter];
+  const container = document.getElementById('study-content-area');
+  if (!data || !container) return;
+
+  let html = `<div class="mb-3 px-2 py-1.5 bg-[#3e2723] text-[#d4af37] rounded-lg font-bold text-base">${data.title}</div>`;
+  data.sections.forEach(sec => {
+    html += `
+      <div class="study-section">
+        <div class="study-sec-title"><span>${sec.heading}</span></div>
+        ${sec.items.map(text => `<div class="note-item ${sec.isExtra ? 'extra-highlight' : ''}">${text}</div>`).join('')}
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+  document.querySelectorAll('.maskable').forEach(el => el.classList.toggle('blur-mask', isMasked));
+}
+
+function toggleMask() {
+  isMasked = !isMasked;
+  document.getElementById('mask-toggle-btn').innerText = isMasked ? '👁️ 關閉遮罩' : '👁️ 開啟遮罩';
+  document.querySelectorAll('.maskable').forEach(el => el.classList.toggle('blur-mask', isMasked));
+}
+
+function openStudyOverlay() {
+  renderStudyContent();
+  document.getElementById('study-screen').classList.remove('hidden');
+}
+function closeStudyOverlay() {
+  document.getElementById('study-screen').classList.add('hidden');
+}
+
+// ==================== 常識科題庫（結合課本及額外知識） ====================
+const gsQuestions = [
+  { type: 'fill', prefix: '清朝由', ans: '滿族', suffix: '人建立，是中國最後一個帝制朝代。', alts: ['滿族人'] },
+  { type: 'fill', prefix: '1839年，清政府派', ans: '林則徐', suffix: '到廣州查禁鴉片，並在虎門銷毀大量鴉片。', alts: [] },
+  { type: 'fill', prefix: '1842年，清政府在鴉片戰爭戰敗，被迫簽訂《', ans: '南京條約', suffix: '》，割讓香港島予英國管治。', alts: ['南京'] },
+  { type: 'fill', prefix: '英法聯軍之役後簽訂《北京條約》，把', ans: '九龍半島', suffix: '交予英國管治。', alts: ['九龍'] },
+  { type: 'fill', prefix: '中日甲午戰爭後簽訂《', ans: '馬關條約', suffix: '》，把遼東半島、台灣及澎湖列島讓予日本。', alts: ['馬關'] },
+  { type: 'fill', prefix: '八國聯軍之役後簽訂《', ans: '辛丑和約', suffix: '》，容許聯軍在北京至山海關一帶駐軍。', alts: ['辛丑'] },
+  { type: 'fill', prefix: '1905年，孫中山成立中國', ans: '同盟會', suffix: '，組織有志之士參加革命。', alts: [] },
+  { type: 'fill', prefix: '1911年，', ans: '武昌起義', suffix: '成功，史稱「辛亥革命」。', alts: ['武昌'] },
+  { type: 'fill', prefix: '1912年1月1日中華民國成立，', ans: '孫中山', suffix: '被推舉為臨時大總統。', alts: ['孫文'] },
+  { type: 'fill', prefix: '1937年7月7日發生', ans: '盧溝橋事變', suffix: '，標誌著中國全面抗戰爆發。', alts: ['七七事變', '盧溝橋'] },
+  { type: 'fill', prefix: '1937年11月南京失守前夕，國民政府宣佈將首都遷往', ans: '重慶', suffix: '作為戰時陪都。', alts: [] },
+  { type: 'fill', prefix: '1941年12月25日香港淪陷，開始了', ans: '三年零八個月', suffix: '的日治時期。', alts: ['3年零8個月'] },
+  { type: 'fill', prefix: '1945年8月，美國先後向日本廣島和', ans: '長崎', suffix: '投下原子彈。', alts: [] },
+  { type: 'fill', prefix: '1949年10月1日，', ans: '中華人民共和國', suffix: '成立，由中國共產黨執政。', alts: ['新中國'] },
+  { type: 'fill', prefix: '1958至1961年推行「大煉鋼」，政策原意是製造更耐用的', ans: '農具', suffix: '。', alts: ['家具'] },
+  { type: 'mc', q: '【額外知識】1941年12月7日，哪一宗事件促使美國正式對日宣戰？', opts: ['日本偷襲美國珍珠港', '英國宣佈香港淪陷', '蘇聯出兵中國東北', '日軍發動一二八事變'], ans: '日本偷襲美國珍珠港' },
+  { type: 'mc', q: '以下哪一項【不是】中國在抗日戰爭取得勝利的原因？', opts: ['中國軍備先進', '中國軍民奮勇抗敵', '中國採用正確的戰略', '中國與同盟國合作'], ans: '中國軍備先進' },
+  { type: 'mc', q: '《南京條約》、《北京條約》、《馬關條約》和《辛丑和約》的共同點是甚麼？', opts: ['全部都要向列強賠款', '全部都要割讓香港島', '全部都要拆除大沽口炮台', '全部都由孫中山簽署'], ans: '全部都要向列強賠款' }
+];
+
 function buildSmartFirstWrongHint(userGuess, correctAns) {
-  const guess = String(userGuess || "").trim();
+  const guess = String(userGuess || "").trim().toLowerCase();
   const ans = String(correctAns || "").trim();
   const ansChars = Array.from(ans);
   const guessChars = Array.from(guess);
 
   let matchedCount = 0;
   const revealed = ansChars.map((ch, idx) => {
-    if (ch === ' ') return ' ';
     const gCh = guessChars[idx] || '';
-    if (gCh && gCh.toLowerCase() === ch.toLowerCase()) {
+    if (gCh && gCh === ch.toLowerCase()) {
       matchedCount++;
       return ch;
     }
@@ -297,9 +509,9 @@ function buildSmartFirstWrongHint(userGuess, correctAns) {
 
   if (matchedCount === 0 && ansChars.length > 0) {
     revealed[0] = ansChars[0];
-    return `❌ 回答錯誤！提示首字：【 ${revealed.join(' ')} 】（共 ${ansChars.length} 字）`;
+    return `❌ 回答錯誤！首字提示：【 ${revealed.join(' ')} 】（共 ${ansChars.length} 字）`;
   }
-  return `❌ 回答錯誤！你答對了部分字元：【 ${revealed.join(' ')} 】`;
+  return `❌ 回答錯誤！你答對的字元：【 ${revealed.join(' ')} 】（共 ${ansChars.length} 字）`;
 }
 
 // ==================== Web Audio API 戰鬥合成音效 ====================
@@ -342,13 +554,6 @@ function playSfx(type) {
       gain.gain.setValueAtTime(vol, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
       osc.start(now); osc.stop(now + 0.2);
-    } else if (type === 'lightning') {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(880, now);
-      osc.frequency.exponentialRampToValueAtTime(65, now + 0.5);
-      gain.gain.setValueAtTime(vol * 1.4, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
-      osc.start(now); osc.stop(now + 0.55);
     } else if (type === 'heal') {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(440, now);
@@ -360,12 +565,26 @@ function playSfx(type) {
   } catch (e) {}
 }
 
+function getActiveUsername() {
+  let active = localStorage.getItem('misoup_active_user');
+  if (active && localStorage.getItem('misoup_user_' + active)) return active;
+  let fallback = 'Guest';
+  if (!localStorage.getItem('misoup_user_' + fallback)) {
+    localStorage.setItem('misoup_user_' + fallback, JSON.stringify({
+      username: fallback, coins: 0, afkCoins: 0,
+      unlocked: { mage: false, cleric: false, archer: false }, afkLevel: 0,
+      extra: { heroLevels: { swordsman: 1, defender: 1, archer: 1, cleric: 1, mage: 1, castle: 1 } }
+    }));
+  }
+  return fallback;
+}
+
 function getPlayerData() {
-  let u = localStorage.getItem('misoup_active_user') || 'Guest';
-  let raw = localStorage.getItem('misoup_user_' + u);
+  const uname = getActiveUsername();
+  const raw = localStorage.getItem('misoup_user_' + uname);
   if (raw) { try { return JSON.parse(raw); } catch(e) {} }
   return {
-    username: u, coins: 0,
+    username: uname, coins: 0,
     unlocked: { mage: false, cleric: false, archer: false },
     extra: { heroLevels: { swordsman: 1, defender: 1, archer: 1, cleric: 1, mage: 1, castle: 1 } }
   };
@@ -376,78 +595,238 @@ function getHeroLevels() {
   return (p.extra && p.extra.heroLevels) ? p.extra.heroLevels : { swordsman: 1, defender: 1, archer: 1, cleric: 1, mage: 1, castle: 1 };
 }
 
-function getPlayerCoins() {
-  return Number(getPlayerData().coins) || 0;
-}
-
-function updatePlayerCoins(newCoins) {
-  let finalCoins = Math.max(0, Number(newCoins) || 0);
-  let u = localStorage.getItem('misoup_active_user') || 'Guest';
-  let data = localStorage.getItem('misoup_user_' + u);
-  if (data) {
-    try {
-      let obj = JSON.parse(data);
-      obj.coins = finalCoins;
-      localStorage.setItem('misoup_user_' + u, JSON.stringify(obj));
-    } catch(e) {}
-  }
+function savePlayerData(obj) {
+  const uname = getActiveUsername();
+  obj.coins = Math.max(0, Number(obj.coins) || 0);
+  localStorage.setItem('misoup_user_' + uname, JSON.stringify(obj));
   try {
     if (window.parent && window.parent !== window && typeof window.parent.syncCoinsFromChild === 'function') {
-      window.parent.syncCoinsFromChild(finalCoins);
+      window.parent.syncCoinsFromChild(obj.coins);
     }
-  } catch(e) {}
+  } catch (e) {}
 }
 
-let allCloudQuestions = [];
-let activeQuestions = [];
-let questionPool = [];
-let selectedGameMode = 'all';
+function getPlayerCoins() { return Number(getPlayerData().coins) || 0; }
+function updatePlayerCoins(newCoins) {
+  let p = getPlayerData();
+  p.coins = Math.max(0, Number(newCoins) || 0);
+  savePlayerData(p);
+}
 
-const fallbackQuestions = [
-  { type: "fill", q: "香港特別行政區成立於 ____ 年 7 月 1 日。", a: "1997" },
-  { type: "mc", q: "下列哪一項屬於可再生能源？", options: ["煤炭", "太陽能", "天然氣", "石油"], ans: 1 },
-  { type: "fill", q: "植物進行光合作用時會吸收二氧化碳並釋放 ____ 。", a: "氧氣" },
-  { type: "mc", q: "地球自轉一圈大約需要多少時間？", options: ["12小時", "24小時", "30天", "365天"], ans: 1 }
-];
+// ==================== 題庫抽取與答題系統 ====================
+let currentMode = 'mixed';
+let questionDeck = [], deckCursor = 0, roundCount = 1;
+let currentQuestion = {}, wrongAttempts = 0, correctStreak = 0;
 
-async function fetchQuestionsFromGAS() {
-  try {
-    const response = await fetch(GAS_URL);
-    const data = await response.json();
-    if (data && data.success && Array.isArray(data.questions) && data.questions.length > 0) {
-      allCloudQuestions = data.questions;
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function buildRoundDeck(mode) {
+  let pool = gsQuestions;
+  if (mode === 'fill') pool = gsQuestions.filter(q => q.type === 'fill');
+  else if (mode === 'mc') pool = gsQuestions.filter(q => q.type === 'mc');
+  return shuffleArray([...pool]);
+}
+
+function loadNextQuestion() {
+  wrongAttempts = 0;
+  if (deckCursor >= questionDeck.length) {
+    roundCount++;
+    questionDeck = buildRoundDeck(currentMode);
+    deckCursor = 0;
+  }
+  currentQuestion = questionDeck[deckCursor];
+  const progressStr = `第 ${roundCount} 輪 ｜ 進度 ${deckCursor + 1} / ${questionDeck.length}`;
+  deckCursor++;
+
+  const qSection = document.getElementById('question-section');
+  qSection.innerHTML = '';
+
+  const meta = document.createElement('div');
+  meta.className = 'question-meta';
+  meta.innerHTML = `
+    <span style="background:#3e2723; color:#d4af37; padding:3px 10px; border-radius:6px;">${currentQuestion.type === 'fill' ? '✍️ 不供詞填充' : '🔘 四選一選擇題'}</span>
+    <span>${progressStr}</span>
+  `;
+  qSection.appendChild(meta);
+
+  if (currentQuestion.type === 'fill') {
+    const p = document.createElement('div');
+    p.className = 'question-text-inline';
+    if (currentQuestion.prefix) p.appendChild(document.createTextNode(currentQuestion.prefix));
+
+    const inputWrapper = document.createElement('span');
+    inputWrapper.className = 'input-wrapper';
+
+    const input = document.createElement('input');
+    input.type = 'text'; input.id = 'answer-input'; input.className = 'inline-input';
+    input.autocomplete = 'off';
+    input.onkeypress = (e) => { if (e.key === 'Enter') submitFillAnswer(); };
+
+    const btn = document.createElement('button');
+    btn.id = 'submit-btn'; btn.className = 'submit-btn'; btn.innerText = '➔';
+    btn.onclick = submitFillAnswer;
+
+    inputWrapper.appendChild(input); inputWrapper.appendChild(btn);
+    p.appendChild(inputWrapper);
+    if (currentQuestion.suffix) p.appendChild(document.createTextNode(currentQuestion.suffix));
+    qSection.appendChild(p);
+    setTimeout(() => input.focus(), 60);
+  } else {
+    const qText = document.createElement('div');
+    qText.className = 'question-text-inline';
+    qText.style.fontSize = '1.45rem';
+    qText.innerText = currentQuestion.q;
+    qSection.appendChild(qText);
+
+    const grid = document.createElement('div');
+    grid.className = 'mc-grid';
+    const shuffledOpts = shuffleArray([...currentQuestion.opts]);
+    shuffledOpts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'mc-opt-btn';
+      btn.innerText = `${['A', 'B', 'C', 'D'][i]}. ${opt}`;
+      btn.onclick = () => submitMcAnswer(opt, btn);
+      grid.appendChild(btn);
+    });
+    qSection.appendChild(grid);
+  }
+
+  const fb = document.createElement('div');
+  fb.id = 'answer-feedback'; fb.className = 'feedback-banner';
+  qSection.appendChild(fb);
+}
+
+function handleCorrectAnswer(msgText) {
+  playSfx('correct');
+  score++;
+  correctStreak++;
+  updateComboHUD();
+  let reward = correctStreak >= 2 ? 2 : 1;
+  updatePlayerCoins(getPlayerCoins() + reward);
+  updateSummonButtonsUI();
+
+  const fb = document.getElementById('answer-feedback');
+  if (fb) {
+    fb.style.color = '#2e7d32';
+    fb.innerText = `${msgText} (+${reward} 🪙)`;
+  }
+  setTimeout(loadNextQuestion, 680);
+}
+
+function submitFillAnswer() {
+  if (gameState !== 'PLAYING') return;
+  const input = document.getElementById('answer-input');
+  const fb = document.getElementById('answer-feedback');
+  if (!input) return;
+  const val = input.value.trim();
+  if (!val) return;
+
+  const validList = [currentQuestion.ans, ...(currentQuestion.alts || [])].map(s => s.trim().toLowerCase());
+  if (validList.includes(val.toLowerCase())) {
+    input.disabled = true;
+    handleCorrectAnswer(`✅ 正確！「${currentQuestion.ans}」`);
+  } else {
+    playSfx('wrong');
+    correctStreak = 0;
+    updateComboHUD();
+    wrongAttempts++;
+    reportWrongToCloud("常識科", `${currentQuestion.prefix}___${currentQuestion.suffix}`, currentQuestion.ans);
+    spawnEnemyMonster();
+    fb.style.color = '#8b0000';
+
+    if (wrongAttempts === 1) {
+      fb.innerText = buildSmartFirstWrongHint(val, currentQuestion.ans);
+      input.style.backgroundColor = '#FFEBEE';
+      setTimeout(() => { input.style.backgroundColor = 'rgba(255,255,255,0.85)'; input.focus(); }, 350);
+    } else if (wrongAttempts === 2) {
+      fb.innerText = "❌ 答案不正確，請再試最後一次！";
+      input.style.backgroundColor = '#FFEBEE';
+      setTimeout(() => { input.style.backgroundColor = 'rgba(255,255,255,0.85)'; input.focus(); }, 350);
     } else {
-      allCloudQuestions = [...fallbackQuestions];
+      fb.innerText = `❌ 已錯 3 次，正確答案是：「${currentQuestion.ans}」，即將進入下一題...`;
+      input.value = currentQuestion.ans;
+      input.disabled = true;
+      setTimeout(loadNextQuestion, 1800);
     }
-  } catch (err) {
-    allCloudQuestions = [...fallbackQuestions];
   }
 }
 
-async function selectMode(mode) {
-  selectedGameMode = mode;
-  document.getElementById('question-section').innerHTML = '<div style="font-size:1.3rem; font-weight:bold; color:#5c3a21;">⏳ 正在從 Google Sheet 載入雲端題庫...</div>';
-  if (allCloudQuestions.length === 0) {
-    await fetchQuestionsFromGAS();
+function submitMcAnswer(chosenOpt, btnEl) {
+  if (gameState !== 'PLAYING') return;
+  const fb = document.getElementById('answer-feedback');
+  if (chosenOpt === currentQuestion.ans) {
+    document.querySelectorAll('.mc-opt-btn').forEach(b => b.disabled = true);
+    btnEl.style.background = '#2e7d32';
+    btnEl.style.color = '#fff';
+    handleCorrectAnswer(`✅ 答對了！`);
+  } else {
+    playSfx('wrong');
+    correctStreak = 0;
+    updateComboHUD();
+    reportWrongToCloud("常識科", currentQuestion.q, currentQuestion.ans);
+    spawnEnemyMonster();
+    btnEl.disabled = true;
+    btnEl.style.background = '#fecaca';
+    btnEl.style.borderColor = '#8b0000';
+    fb.style.color = '#8b0000';
+    fb.innerText = `❌ 選錯了！敵軍增援已出動，請重新選擇！`;
   }
-  if (mode === 'fill') activeQuestions = allCloudQuestions.filter(item => item.type === 'fill');
-  else if (mode === 'mc') activeQuestions = allCloudQuestions.filter(item => item.type === 'mc');
-  else activeQuestions = [...allCloudQuestions];
-
-  if (activeQuestions.length === 0) activeQuestions = [...fallbackQuestions];
-  startGame();
 }
 
-function backToLobby() {
-  gameState = 'START';
-  document.getElementById('game-over-screen').classList.add('hidden');
-  document.getElementById('victory-screen').classList.add('hidden');
-  document.getElementById('lobby-screen').classList.remove('hidden');
+function scaleGameContainer() {
+  const container = document.getElementById('game-container');
+  if (!container) return;
+  const scale = Math.min(window.innerWidth / 1000, window.innerHeight / 800);
+  container.style.transform = `scale(${scale})`;
+}
+window.addEventListener('resize', scaleGameContainer);
+scaleGameContainer();
+
+// ==================== 塔防引擎與特效 ====================
+let gameState = 'START';
+let wave = 1, score = 0;
+let baseMaxHp = 500, baseHp = 500;
+let enemyBaseMaxHp = 100, enemyBaseHp = 100;
+let isWaveClearing = false;
+let animationId, lastTime = 0, entities = [], projectiles = [], floatingTexts = [];
+let enemySpawnTimer = 0, currentBgKey = 'bg1';
+
+function addFloatingText(x, y, text, color) {
+  floatingTexts.push({ x, y, text, color, life: 1.0 });
+}
+
+function spawnProjectile(x, y, targetX, targetY, type) {
+  projectiles.push({ x, y, startX: x, startY: y, targetX, targetY, type, progress: 0 });
+}
+
+function updateComboHUD() {
+  const cEl = document.getElementById('combo-text');
+  if (cEl) {
+    if (correctStreak >= 2) {
+      cEl.innerHTML = `<span class="combo-fire">🔥 連對 ${correctStreak} Combo！（金幣獎勵 x2 生效中）</span>`;
+    } else {
+      cEl.innerText = `🔥 連對 Combo：${correctStreak}（連對 2 題起每次答對獲得 2 枚金幣！）`;
+    }
+  }
+  const castleLv = getHeroLevels().castle || 1;
+  const kEl = document.getElementById('castle-tier-text');
+  if (kEl) {
+    let badge = castleLv >= 5 ? '✨ 滿星聖光護盾' : (castleLv >= 3 ? '🚩 皇家戰旗' : `Lv.${castleLv}`);
+    kEl.innerText = `🏰 城堡防禦：${badge}`;
+  }
 }
 
 const loadedSprites = {};
 const spriteData = {
   'bg1': 'https://pmath-lab.github.io/2dbattle/bg1.jpg',
+  'bg2': 'https://pmath-lab.github.io/2dbattle/bg2.jpg',
+  'bg3': 'https://pmath-lab.github.io/2dbattle/bg3.jpg',
   'castle_a': 'https://pmath-lab.github.io/2dbattle/castle_a.png',
   'castle_b': 'https://pmath-lab.github.io/2dbattle/castle_b.png',
   'swordsman': 'https://pmath-lab.github.io/2dbattle/so1.png',
@@ -476,45 +855,9 @@ const ENEMY_TYPES = [
   { name: '高級小怪', classKey: 'mo2', hp: 90, dmg: 14, range: 45, speed: 15, atkSpeed: 1950, color: '#e67e22', size: 1.15 }
 ];
 
-const BOSS_TYPE = {
-  name: '知識魔王 Boss', classKey: 'mo2', hp: 340, dmg: 22, range: 55, speed: 10, atkSpeed: 2200, color: '#8b0000', size: 1.85, isBoss: true, shieldHits: 2
-};
-
-let gameState = 'START', wave = 1, score = 0;
-let baseMaxHp = 500, baseHp = 500, enemyBaseMaxHp = 100, enemyBaseHp = 100;
-let isWaveClearing = false, wrongAttempts = 0, correctStreak = 0, ultCharge = 0, lightningFlash = 0, screenShake = 0, currentQuestion = {};
-let animationId, lastTime = 0, entities = [], projectiles = [], floatingTexts = [], enemySpawnTimer = 0;
-
-function addFloatingText(x, y, text, color) {
-  floatingTexts.push({ x, y, text, color, life: 1.0 });
-}
-
-function spawnProjectile(x, y, targetX, targetY, type) {
-  projectiles.push({ x, y, startX: x, startY: y, targetX, targetY, type, progress: 0 });
-}
-
-function updateComboHUD() {
-  const cEl = document.getElementById('combo-text');
-  if (cEl) {
-    if (correctStreak >= 2) {
-      cEl.innerHTML = `<span class="combo-fire">🔥 連對 ${correctStreak} Combo！（金幣獎勵 x2 生效中）</span>`;
-    } else {
-      cEl.innerText = `🔥 連對 Combo：${correctStreak}（連對 2 題起每次答對獲得 2 枚金幣！）`;
-    }
-  }
-  const castleLv = getHeroLevels().castle || 1;
-  const kEl = document.getElementById('castle-tier-text');
-  if (kEl) {
-    let badge = castleLv >= 5 ? '✨ 滿星聖光護盾' : (castleLv >= 3 ? '🚩 皇家戰旗' : `Lv.${castleLv}`);
-    kEl.innerText = `🏰 城堡防禦：${badge}`;
-  }
-}
-
 class Entity {
   constructor(x, y, team, config, starLv = 1) {
     this.x = x; this.y = y; this.team = team; this.config = config;
-    this.isBoss = !!config.isBoss;
-    this.shieldHits = config.shieldHits || 0;
     this.starLv = starLv;
     const starMult = team === 0 ? (1 + (starLv - 1) * 0.2) : 1;
     this.maxHp = config.hp * starMult * (team === 1 ? (1 + (wave-1)*0.2) : 1);
@@ -528,8 +871,7 @@ class Entity {
   }
   draw(ctx) {
     if (this.state === 'dead') return;
-    ctx.save();
-    ctx.translate(this.x + this.knockbackX, this.y);
+    ctx.save(); ctx.translate(this.x + this.knockbackX, this.y);
     const img = loadedSprites[this.config.classKey];
     if (img && img.complete && img.naturalWidth) {
       let drawW = this.width * 1.5; let drawH = drawW * (img.naturalHeight / img.naturalWidth);
@@ -537,14 +879,11 @@ class Entity {
       ctx.drawImage(img, -drawW / 2, -drawH + 10, drawW, drawH);
       ctx.filter = 'none';
 
-      // 部隊迷你漸變血條
-      const barW = this.isBoss ? 76 : 36;
-      const barH = this.isBoss ? 8 : 5;
-      const barY = -drawH - (this.isBoss ? 8 : 2);
+      const barW = 36, barH = 5, barY = -drawH - 2;
       ctx.fillStyle = "rgba(0,0,0,0.75)";
       ctx.fillRect(-barW / 2 - 1, barY - 1, barW + 2, barH + 2);
       const hpRatio = Math.max(0, this.hp / this.maxHp);
-      ctx.fillStyle = this.shieldHits > 0 ? "#38bdf8" : (this.team === 0 ? (hpRatio > 0.4 ? "#22c55e" : "#eab308") : "#ef4444");
+      ctx.fillStyle = this.team === 0 ? (hpRatio > 0.4 ? "#22c55e" : "#eab308") : "#ef4444";
       ctx.fillRect(-barW / 2, barY, barW * hpRatio, barH);
 
       if (this.slowTimer > 0) {
@@ -553,20 +892,12 @@ class Entity {
         ctx.arc(0, -drawH / 2 + 5, drawW * 0.55, 0, Math.PI * 2);
         ctx.fill();
       }
-
       if (this.config.isHealer) {
         ctx.strokeStyle = "rgba(74, 222, 128, 0.45)";
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.ellipse(0, 6, 45, 14, 0, 0, Math.PI * 2);
         ctx.stroke();
-      }
-
-      if (this.isBoss) {
-        ctx.font = "bold 12px sans-serif";
-        ctx.fillStyle = this.shieldHits > 0 ? "#7dd3fc" : "#fde047";
-        ctx.textAlign = "center";
-        ctx.fillText(this.shieldHits > 0 ? `🛡️ 護盾(${this.shieldHits}題)` : "👑 BOSS", 0, barY - 5);
       }
     } else {
       ctx.fillStyle = this.color; ctx.fillRect(-this.width/2, -this.height, this.width, this.height);
@@ -648,26 +979,20 @@ class Entity {
   }
   takeDamage(amount, pushDir = 0) {
     if (this.state === 'dead' || amount <= 0) return;
-    if (this.isBoss && this.shieldHits > 0) {
-      addFloatingText(this.x, this.y - 55, "🛡️ 護盾免疫", "#7dd3fc");
-      return;
-    }
     this.hp -= amount;
     this.hitFlash = 140;
-    if (!this.isBoss && pushDir !== 0) this.knockbackX = pushDir * 6;
+    if (pushDir !== 0) this.knockbackX = pushDir * 6;
     if (this.hp <= 0) { this.hp = 0; this.state = 'dead'; }
   }
 }
 
-function initSummonButtons() {
-  const isBossWave = (wave % 3 === 0);
-  summonSection.innerHTML = `
-    <div class="left-hud">
-      <div class="wave-badge">${isBossWave ? '👑 BOSS 第 ' + wave + ' 波' : '第 ' + wave + ' 波'}</div>
-      <button id="ult-lightning-btn" class="ult-btn" onclick="castUltimateLightning()">⚡ 雷擊 (${ultCharge}/3)</button>
-    </div>
-  `;
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const combatArea = document.getElementById('combat-area');
+const summonSection = document.getElementById('summon-section');
 
+function initSummonButtons() {
+  summonSection.innerHTML = `<div class="wave-badge">第 ${wave} 波</div>`;
   const btnContainer = document.createElement('div');
   btnContainer.style.display = 'flex'; btnContainer.style.gap = '12px'; btnContainer.style.justifyContent = 'center';
 
@@ -725,17 +1050,6 @@ function updateSummonButtonsUI() {
   if (repairBtn) {
     repairBtn.disabled = (coins < 2 || baseHp >= baseMaxHp || gameState !== 'PLAYING');
   }
-
-  const ultBtn = document.getElementById('ult-lightning-btn');
-  if (ultBtn) {
-    if (ultCharge >= 3) {
-      ultBtn.classList.add('ready');
-      ultBtn.innerText = "⚡ 釋放全場雷擊！";
-    } else {
-      ultBtn.classList.remove('ready');
-      ultBtn.innerText = `⚡ 雷擊 (${ultCharge}/3)`;
-    }
-  }
 }
 
 function repairMyCastle() {
@@ -746,29 +1060,6 @@ function repairMyCastle() {
   playSfx('heal');
   addFloatingText(65, canvas.height * 0.55, "+100 城堡HP", "#4ade80");
   updateSummonButtonsUI();
-}
-
-function castUltimateLightning() {
-  if (ultCharge < 3 || gameState !== 'PLAYING') return;
-  ultCharge = 0;
-  lightningFlash = 1.0;
-  screenShake = 12;
-  playSfx('lightning');
-  updateSummonButtonsUI();
-
-  entities.forEach(e => {
-    if (e.team === 1 && e.state !== 'dead') {
-      if (e.isBoss && e.shieldHits > 0) {
-        e.shieldHits = 0;
-        addFloatingText(e.x, e.y - 60, "⚡ 雷擊震碎護盾！", "#fde047");
-      }
-      e.takeDamage(130, 1);
-    }
-  });
-  if (enemyBaseHp > 0) {
-    enemyBaseHp = Math.max(0, enemyBaseHp - 45);
-    if (enemyBaseHp <= 0) triggerWaveClear();
-  }
 }
 
 function summonAlly(classKey) {
@@ -795,195 +1086,6 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
-const combatArea = document.getElementById('combat-area');
-const summonSection = document.getElementById('summon-section');
-
-function startGame() {
-  document.getElementById('lobby-screen').classList.add('hidden');
-  document.getElementById('game-over-screen').classList.add('hidden');
-  document.getElementById('victory-screen').classList.add('hidden');
-
-  canvas.width = combatArea.clientWidth;
-  canvas.height = combatArea.clientHeight;
-
-  const castleLv = getHeroLevels().castle || 1;
-  baseMaxHp = 500 + (castleLv - 1) * 100;
-
-  gameState = 'PLAYING';
-  wave = 1; score = 0; correctStreak = 0; ultCharge = 0;
-  entities = []; projectiles = []; floatingTexts = []; questionPool = [];
-  
-  initSummonButtons();
-  loadQuestion();
-  startWave();
-  lastTime = performance.now();
-  if (!animationId) loop(lastTime);
-}
-
-function loadQuestion() {
-  wrongAttempts = 0;
-  if (questionPool.length === 0) {
-    questionPool = [...activeQuestions];
-    questionPool.sort(() => Math.random() - 0.5);
-  }
-  currentQuestion = questionPool.pop();
-  if (currentQuestion.type === 'mc') renderMcUI();
-  else renderFillUI();
-}
-
-function renderFillUI() {
-  const qSection = document.getElementById('question-section');
-  qSection.innerHTML = '';
-  let parts = currentQuestion.q.split('____');
-  if (parts.length === 1) parts = [currentQuestion.q, ''];
-
-  const p = document.createElement('div');
-  p.className = 'question-text-inline';
-  p.appendChild(document.createTextNode(parts[0]));
-
-  const inputWrapper = document.createElement('span');
-  inputWrapper.className = 'input-wrapper';
-  const input = document.createElement('input');
-  input.type = 'text'; input.id = 'answer-input'; input.className = 'inline-input';
-  input.autocomplete = 'off';
-  input.onkeypress = (e) => { if (e.key === 'Enter') submitFillAnswer(); };
-
-  const btn = document.createElement('button');
-  btn.id = 'submit-btn'; btn.className = 'submit-btn'; btn.innerText = '➔';
-  btn.onclick = submitFillAnswer;
-
-  inputWrapper.appendChild(input); inputWrapper.appendChild(btn);
-  p.appendChild(inputWrapper);
-  if (parts[1]) p.appendChild(document.createTextNode(parts[1]));
-  qSection.appendChild(p);
-
-  const fb = document.createElement('div');
-  fb.id = 'answer-feedback'; fb.className = 'feedback-banner';
-  qSection.appendChild(fb);
-
-  setTimeout(() => input.focus(), 60);
-}
-
-function renderMcUI() {
-  const qSection = document.getElementById('question-section');
-  qSection.innerHTML = '';
-  const qTitle = document.createElement('div');
-  qTitle.className = 'question-text-inline';
-  qTitle.style.fontSize = '1.65rem';
-  qTitle.innerText = currentQuestion.q;
-  qSection.appendChild(qTitle);
-
-  const grid = document.createElement('div');
-  grid.className = 'mc-options-grid';
-  const letters = ['A', 'B', 'C', 'D'];
-
-  currentQuestion.options.forEach((optText, idx) => {
-    if (optText === undefined || optText === "") return;
-    const btn = document.createElement('button');
-    btn.className = 'mc-option-btn';
-    btn.innerHTML = `<span class="mc-letter">${letters[idx]}</span> <span>${optText}</span>`;
-    btn.onclick = () => submitMcAnswer(idx, btn);
-    grid.appendChild(btn);
-  });
-  qSection.appendChild(grid);
-}
-
-function damageBossShieldOnCorrect() {
-  entities.forEach(e => {
-    if (e.team === 1 && e.state !== 'dead' && e.isBoss && e.shieldHits > 0) {
-      e.shieldHits--;
-      screenShake = 8;
-      if (e.shieldHits === 0) {
-        addFloatingText(e.x, e.y - 65, "💥 護盾擊破！-80 HP", "#fde047");
-        e.takeDamage(80, 1);
-      } else {
-        addFloatingText(e.x, e.y - 65, `🛡️ 護盾受損 (剩 ${e.shieldHits} 層)`, "#38bdf8");
-      }
-    }
-  });
-}
-
-function handleCorrectReward(isFirstTry) {
-  playSfx('correct');
-  score++;
-  correctStreak++;
-  ultCharge = Math.min(3, ultCharge + 1);
-  damageBossShieldOnCorrect();
-  let reward = (isFirstTry && correctStreak >= 2) ? 2 : 1;
-  updatePlayerCoins(getPlayerCoins() + reward);
-  updateSummonButtonsUI();
-  updateComboHUD();
-}
-
-function submitFillAnswer() {
-  if (gameState !== 'PLAYING') return;
-  const input = document.getElementById('answer-input');
-  const fb = document.getElementById('answer-feedback');
-  if (!input) return;
-  const val = input.value.trim();
-  if (!val) return;
-
-  const ans = currentQuestion.a.trim();
-  if (val.toLowerCase() === ans.toLowerCase()) {
-    handleCorrectReward(wrongAttempts === 0);
-    if (fb) { fb.style.color = '#2e7d32'; fb.innerText = `✅ 正確！「${ans}」`; }
-    input.disabled = true;
-    setTimeout(loadQuestion, 380);
-  } else {
-    playSfx('wrong');
-    correctStreak = 0;
-    updateComboHUD();
-    wrongAttempts++;
-    reportWrongToCloud("常識科", currentQuestion.q, ans);
-    spawnEnemyMonster();
-    if (fb) fb.style.color = '#8b0000';
-
-    if (wrongAttempts === 1) {
-      if (fb) fb.innerText = buildSmartFirstWrongHint(val, ans);
-      input.style.backgroundColor = '#FFEBEE';
-      setTimeout(() => { input.style.backgroundColor = 'rgba(255,255,255,0.8)'; input.focus(); }, 350);
-    } else if (wrongAttempts === 2) {
-      if (fb) fb.innerText = "❌ 回答錯誤，請再試一次！";
-      input.style.backgroundColor = '#FFEBEE';
-      setTimeout(() => { input.style.backgroundColor = 'rgba(255,255,255,0.8)'; input.focus(); }, 350);
-    } else {
-      if (fb) fb.innerText = `❌ 已錯 3 次，正確答案是：「${ans}」，即將進入下一題...`;
-      input.value = ans;
-      input.disabled = true;
-      setTimeout(loadQuestion, 1800);
-    }
-  }
-}
-
-function submitMcAnswer(selectedIdx, btnElement) {
-  if (gameState !== 'PLAYING') return;
-  const allBtns = document.querySelectorAll('.mc-option-btn');
-  if (selectedIdx === currentQuestion.ans) {
-    allBtns.forEach(b => b.disabled = true);
-    btnElement.classList.add('correct-choice');
-    handleCorrectReward(wrongAttempts === 0);
-    setTimeout(loadQuestion, 400);
-  } else {
-    playSfx('wrong');
-    correctStreak = 0;
-    updateComboHUD();
-    wrongAttempts++;
-    reportWrongToCloud("常識科(MC)", currentQuestion.q, currentQuestion.options[currentQuestion.ans]);
-    btnElement.disabled = true;
-    btnElement.classList.add('wrong-choice');
-    spawnEnemyMonster();
-    if (wrongAttempts >= 2) {
-      allBtns.forEach((b, i) => {
-        b.disabled = true;
-        if (i === currentQuestion.ans) b.classList.add('correct-choice');
-      });
-      setTimeout(loadQuestion, 1500);
-    }
-  }
-}
-
 function spawnEnemyMonster() {
   let allyCount = entities.filter(e => e.team === 0 && e.state !== 'dead').length;
   let enemyCount = entities.filter(e => e.team === 1 && e.state !== 'dead').length;
@@ -994,26 +1096,48 @@ function spawnEnemyMonster() {
   }
 }
 
-function spawnBossMonster() {
-  let spawnY = (canvas.height * 0.75) + 18;
-  entities.push(new Entity(canvas.width - 100, spawnY, 1, BOSS_TYPE));
-  screenShake = 10;
-  const announcer = document.getElementById('wave-announcer');
-  announcer.innerText = "⚠️ 護盾 BOSS 來襲！答對 2 題破盾！";
-  announcer.classList.add('show');
-  setTimeout(() => announcer.classList.remove('show'), 2200);
+function startGsBattle(mode) {
+  currentMode = mode;
+  document.getElementById('lobby-screen').classList.add('hidden');
+  document.getElementById('game-over-screen').classList.add('hidden');
+  document.getElementById('victory-screen').classList.add('hidden');
+
+  roundCount = 1;
+  questionDeck = buildRoundDeck(currentMode);
+  deckCursor = 0;
+
+  canvas.width = combatArea.clientWidth;
+  canvas.height = combatArea.clientHeight;
+
+  const castleLv = getHeroLevels().castle || 1;
+  baseMaxHp = 500 + (castleLv - 1) * 100;
+
+  gameState = 'PLAYING';
+  wave = 1; score = 0; correctStreak = 0;
+  entities = []; projectiles = []; floatingTexts = [];
+
+  initSummonButtons();
+  loadNextQuestion();
+  startWave();
+  lastTime = performance.now();
+  if (!animationId) loop(lastTime);
+}
+
+function backToGsLobby() {
+  gameState = 'START';
+  document.getElementById('game-over-screen').classList.add('hidden');
+  document.getElementById('victory-screen').classList.add('hidden');
+  document.getElementById('lobby-screen').classList.remove('hidden');
 }
 
 function startWave() {
+  currentBgKey = `bg${((wave - 1) % 3) + 1}`;
   isWaveClearing = false;
   enemyBaseMaxHp = 100 + (wave - 1) * 50;
   enemyBaseHp = enemyBaseMaxHp;
   baseHp = baseMaxHp;
   updateSummonButtonsUI();
   spawnEnemyMonster();
-  if (wave % 3 === 0) {
-    setTimeout(spawnBossMonster, 800);
-  }
 }
 
 function triggerWaveClear() {
@@ -1041,9 +1165,6 @@ function gameOver() {
 
 function loop(timestamp) {
   let dt = timestamp - lastTime; if (dt > 100) dt = 100; lastTime = timestamp;
-  if (lightningFlash > 0) lightningFlash = Math.max(0, lightningFlash - dt / 350);
-  if (screenShake > 0) screenShake = Math.max(0, screenShake - dt / 25);
-
   projectiles.forEach(p => { p.progress += dt / 260; });
   projectiles = projectiles.filter(p => p.progress < 1);
 
@@ -1064,16 +1185,8 @@ function loop(timestamp) {
 }
 
 function draw() {
-  ctx.save();
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  if (screenShake > 0) {
-    const dx = (Math.random() - 0.5) * screenShake;
-    const dy = (Math.random() - 0.5) * screenShake;
-    ctx.translate(dx, dy);
-  }
-
-  const bgImg = loadedSprites['bg1'];
+  const bgImg = loadedSprites[currentBgKey];
   if (bgImg && bgImg.complete && bgImg.naturalWidth) ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
 
   const groundY = canvas.height * 0.75;
@@ -1083,7 +1196,6 @@ function draw() {
     const w = 160, h = w * (castleA.naturalHeight / castleA.naturalWidth);
     ctx.drawImage(castleA, -w/2, groundY - h + 10, w, h);
 
-    // 城堡外觀進化（3星皇家戰旗、5星聖光護盾）
     if (castleLv >= 3) {
       ctx.fillStyle = "#dc2626";
       ctx.fillRect(36, groundY - h - 18, 26, 16);
@@ -1106,7 +1218,6 @@ function draw() {
     ctx.drawImage(castleB, canvas.width - w/2, groundY - h + 10, w, h);
   }
 
-  // 城堡血條與數字
   ctx.fillStyle = "rgba(0,0,0,0.7)";
   ctx.fillRect(8, groundY + 14, 68, 8);
   ctx.fillStyle = "#22c55e";
@@ -1125,7 +1236,6 @@ function draw() {
 
   entities.filter(e => e.state !== 'dead').sort((a, b) => a.y - b.y).forEach(e => e.draw(ctx));
 
-  // 武器投射物繪製
   projectiles.forEach(p => {
     const curX = p.startX + (p.targetX - p.startX) * p.progress;
     const arcY = Math.sin(p.progress * Math.PI) * 24;
@@ -1160,23 +1270,6 @@ function draw() {
     ctx.fillText(ft.text, ft.x, ft.y);
     ctx.restore();
   });
-
-  if (lightningFlash > 0) {
-    ctx.fillStyle = `rgba(254, 240, 138, ${lightningFlash * 0.55})`;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = `rgba(255, 255, 255, ${lightningFlash})`;
-    ctx.lineWidth = 5;
-    for (let i = 0; i < 4; i++) {
-      let lx = canvas.width * (0.45 + i * 0.13);
-      ctx.beginPath();
-      ctx.moveTo(lx, 0);
-      ctx.lineTo(lx - 20, 90);
-      ctx.lineTo(lx + 15, 170);
-      ctx.lineTo(lx - 10, groundY + 20);
-      ctx.stroke();
-    }
-  }
-  ctx.restore();
 }
 
 function toggleMute() { isMuted = !isMuted; document.getElementById('mute-btn').innerText = isMuted ? '🔇' : '🔊'; }
@@ -1184,6 +1277,8 @@ function toggleFullscreen() {
   if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
   else document.exitFullscreen();
 }
+
+renderStudyContent();
 </script>
 </body>
 </html>
