@@ -49,7 +49,7 @@
             position: fixed;
             top: 16px;
             left: 300px;
-            right: 170px;
+            right: 24px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -81,7 +81,7 @@
             z-index: 40;
         }
         #overlay.open { opacity: 1; pointer-events: auto; }
-        #menu-btn, #owner-btn { z-index: 60; }
+        #menu-btn { z-index: 60; }
 
         .auth-screen { position: absolute; inset: 0; background: rgba(18, 10, 6, 0.98); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 100; color: #fdf6e2; padding: 20px; text-align: center; }
         .hidden { display: none !important; }
@@ -216,11 +216,23 @@
             <button class="afk-btn" onclick="claimAfkCoins()">領取</button>
         </div>
         <div style="display: flex; align-items: center; gap: 5px;">
+            <button onclick="openHwModal()" style="background: #15803d; color: #fff; border: 1px solid #fde047; padding: 4px 8px; border-radius: 6px; font-size: 0.82rem; font-weight: bold; cursor: pointer;">🎄 功課 (<span id="hw-bar-badge">0/0</span>)</button>
             <button onclick="openLuckyWheel()" style="background: #16a34a; color: #fff; border: 1px solid #fde047; padding: 4px 8px; border-radius: 6px; font-size: 0.82rem; font-weight: bold; cursor: pointer;">🎡 轉盤</button>
             <button onclick="openAchievements()" style="background: #b45309; color: #fff; border: 1px solid #fde047; padding: 4px 8px; border-radius: 6px; font-size: 0.82rem; font-weight: bold; cursor: pointer;">🏅 成就</button>
             <button onclick="openShop()" style="background: #c59b27; color: #2c1810; border: none; padding: 4px 8px; border-radius: 6px; font-size: 0.82rem; font-weight: bold; cursor: pointer;">🛒 商店</button>
             <button onclick="openSettings()" style="background: #5c3a21; color: #fdf6e2; border: 1px solid #c59b27; padding: 4px 7px; border-radius: 6px; font-size: 0.82rem; font-weight: bold; cursor: pointer;">⚙️</button>
             <button onclick="handleLogout()" style="background: #8b0000; color: white; border: none; padding: 4px 7px; border-radius: 6px; font-size: 0.82rem; cursor: pointer;">登出</button>
+        </div>
+    </div>
+
+    <!-- 🎄 聖誕功課清單彈窗（每完成一項領取 10 🪙） -->
+    <div id="hw-modal" class="modal-backdrop hidden">
+        <div class="modal-container" style="max-width: 720px;">
+            <div class="modal-header">
+                <span>🎄 聖誕假期功課清單（每完成一項獎勵 +10 🪙）</span>
+                <button onclick="closeHwModal()" style="background: #8b0000; color: white; border: none; padding: 4px 12px; border-radius: 6px; cursor: pointer; font-weight: bold;">✕ 關閉</button>
+            </div>
+            <div id="hw-list-container" class="p-5 bg-[#fff8e7] space-y-4 max-h-[470px] overflow-y-auto text-[#2c1810]"></div>
         </div>
     </div>
 
@@ -335,11 +347,6 @@
         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
     </button>
 
-    <!-- Owner_mode 按鈕 -->
-    <a id="owner-btn" href="owner.html" target="_blank" class="fixed top-4 right-4 bg-[#8b0000] hover:bg-[#a91d1d] border-2 border-[#d4af37] text-[#f4e4bc] font-bold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 transition-colors text-sm md:text-base" style="text-decoration: none;">
-        <span>⚙️</span> Owner_mode
-    </a>
-
     <!-- 遮罩層 -->
     <div id="overlay" class="fixed inset-0 bg-black bg-opacity-70 z-40"></div>
 
@@ -353,6 +360,7 @@
                 <h3 class="text-lg font-bold text-[#e6d5b8] mb-3">🏠 主頁與功能</h3>
                 <ul class="space-y-2">
                     <li><button type="button" onclick="goHome()" class="w-full text-left block text-[#f4e4bc] hover:text-[#d4af37] hover:bg-[#5c3a21] p-2 rounded font-bold">返回主目錄</button></li>
+                    <li><button type="button" onclick="closeDrawer(); openHwModal();" class="w-full text-left block text-[#f4e4bc] hover:text-[#d4af37] hover:bg-[#5c3a21] p-2 rounded font-bold">🎄 聖誕假期功課清單</button></li>
                     <li><button type="button" onclick="closeDrawer(); openLuckyWheel();" class="w-full text-left block text-[#f4e4bc] hover:text-[#d4af37] hover:bg-[#5c3a21] p-2 rounded font-bold">🎡 每日幸運轉盤</button></li>
                     <li><button type="button" onclick="closeDrawer(); openShop();" class="w-full text-left block text-[#f4e4bc] hover:text-[#d4af37] hover:bg-[#5c3a21] p-2 rounded font-bold">🛒 商店與英雄升星</button></li>
                     <li><button type="button" onclick="closeDrawer(); openAchievements();" class="w-full text-left block text-[#f4e4bc] hover:text-[#d4af37] hover:bg-[#5c3a21] p-2 rounded font-bold">🏅 成就徽章牆</button></li>
@@ -388,6 +396,7 @@
                         <span>|</span>
                         <span id="rank-progress-display">累計答對: 0 題（距離下一階還差 10 題）</span>
                     </div>
+                    <button onclick="openHwModal()" class="bg-[#15803d] hover:bg-[#166534] text-white border-2 border-[#fde047] px-4 py-1.5 rounded-full text-sm font-bold shadow cursor-pointer">🎄 聖誕功課 (<span id="hw-main-badge">0/0</span>)</button>
                     <button onclick="openLuckyWheel()" class="bg-[#16a34a] hover:bg-[#15803d] text-white border-2 border-[#fde047] px-4 py-1.5 rounded-full text-sm font-bold shadow cursor-pointer">🎡 每日幸運轉盤</button>
                 </div>
             </header>
@@ -509,6 +518,105 @@
 
         const afkLimits = [45, 60, 75, 90, 105, 130, 150, 200];
         const afkPrices = [20, 40, 60, 80, 100, 139, 215];
+
+        // ==================== 🎄 聖誕功課清單（來自 christmas holiday.txt + 後台自訂） ====================
+        const DEFAULT_HW_LIST = [
+            { id: 'zh_1', subject: '中文', title: '1. HKAT卷一' },
+            { id: 'zh_2', subject: '中文', title: '2. 畢業心聲 (100-120字)' },
+            { id: 'zh_3', subject: '中文', title: '3. 升中閱讀報告' },
+            { id: 'zh_4', subject: '中文', title: '4. 篇篇流螢' },
+            { id: 'en_1', subject: 'English', title: '1. HKAT Writing 2' },
+            { id: 'en_2', subject: 'English', title: '2. RB P.29-30' },
+            { id: 'en_3', subject: 'English', title: '3. Raz Kids (x2)' },
+            { id: 'en_4', subject: 'English', title: '4. New books (name label)' },
+            { id: 'en_5', subject: 'English', title: '5. 5/1 Quiz 4A (Ch.5-6)' },
+            { id: 'ot_1', subject: '其他', title: '圖冊 P.24-25' }
+        ];
+
+        function getAllHomework() {
+            let custom = [];
+            try { custom = JSON.parse(localStorage.getItem('misoup_custom_hw') || '[]'); } catch (e) {}
+            return [...DEFAULT_HW_LIST, ...custom];
+        }
+
+        function getCompletedHwMap() {
+            const key = 'misoup_completed_hw_' + (currentUser || 'Guest');
+            try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { return {}; }
+        }
+
+        function saveCompletedHwMap(map) {
+            const key = 'misoup_completed_hw_' + (currentUser || 'Guest');
+            localStorage.setItem(key, JSON.stringify(map));
+        }
+
+        function updateHwBadges() {
+            const all = getAllHomework();
+            const doneMap = getCompletedHwMap();
+            let doneCount = 0;
+            all.forEach(item => { if (doneMap[item.id]) doneCount++; });
+            const str = `${doneCount}/${all.length}`;
+            const b1 = document.getElementById('hw-bar-badge');
+            const b2 = document.getElementById('hw-main-badge');
+            if (b1) b1.innerText = str;
+            if (b2) b2.innerText = str;
+        }
+
+        function openHwModal() {
+            renderHwModalList();
+            document.getElementById('hw-modal').classList.remove('hidden');
+        }
+
+        function closeHwModal() {
+            document.getElementById('hw-modal').classList.add('hidden');
+            updateGlobalUI();
+        }
+
+        function renderHwModalList() {
+            const all = getAllHomework();
+            const doneMap = getCompletedHwMap();
+            const subjects = ['中文', 'English', '數', '常', '其他'];
+            const container = document.getElementById('hw-list-container');
+            updateHwBadges();
+
+            let html = '';
+            subjects.forEach(subj => {
+                const items = all.filter(h => h.subject === subj);
+                if (items.length === 0) return;
+                html += `
+                    <div class="bg-[#fdf6e2] p-4 rounded-xl border-2 border-[#c59b27]">
+                        <div class="font-bold text-base text-[#8b0000] border-b-2 border-dashed border-[#c59b27] pb-1.5 mb-2.5">📌 ${subj}</div>
+                        <div class="space-y-2">
+                            ${items.map(item => {
+                                const isDone = !!doneMap[item.id];
+                                return `
+                                    <div class="flex justify-between items-center bg-white/80 px-3 py-2 rounded-lg border border-[#c59b27]">
+                                        <span class="font-bold text-sm ${isDone ? 'line-through opacity-55' : ''}">${item.title}</span>
+                                        ${isDone
+                                            ? `<span class="bg-gray-500 text-white px-3 py-1 rounded-lg text-xs font-bold">✅ 已領取 10 🪙</span>`
+                                            : `<button onclick="claimHwReward('${item.id}')" class="bg-[#2e7d32] hover:bg-[#1b5e20] text-white px-3 py-1 rounded-lg text-xs font-bold shadow cursor-pointer">完成領取 +10 🪙</button>`
+                                        }
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function claimHwReward(hwId) {
+            pullLatestFromStorage();
+            const doneMap = getCompletedHwMap();
+            if (doneMap[hwId]) return;
+            doneMap[hwId] = true;
+            saveCompletedHwMap(doneMap);
+            playerData.coins += 10;
+            saveUserData();
+            updateGlobalUI();
+            renderHwModalList();
+            loadLeaderboard();
+        }
 
         const RANK_TIERS = [
             { min: 0, lv: 1, title: "見習學徒" },
@@ -965,6 +1073,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
           loadSettings();
+          updateHwBadges();
           const savedActive = localStorage.getItem('misoup_active_user');
           if (savedActive) {
             const localRaw = localStorage.getItem('misoup_user_' + savedActive);
@@ -1021,6 +1130,7 @@
             : `累計答對: ${total} 題（已達最高榮譽稱號！）`;
 
           updateDailyUI();
+          updateHwBadges();
         }
 
         let currentShopTab = 1;
