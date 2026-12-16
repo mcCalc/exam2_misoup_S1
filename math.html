@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>misoup 數學科：數值煉金陣 RPG（百分數・小數・分數互轉）</title>
+<title>misoup 數學科：數值煉金陣 RPG（全特效進化版）</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
   :root {
@@ -13,6 +13,7 @@
     --brass: #d4af37;
     --blood-red: #8b0000;
     --health-green: #2e7d32;
+    --math-blue: #1e40af;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -68,7 +69,7 @@
   .lobby-title { font-size: 2.15rem; color: var(--brass); text-shadow: 2px 2px 0 var(--wood-dark); margin-bottom: 4px; text-align: center; font-weight: bold; }
   .lobby-sub { font-size: 0.95rem; margin-bottom: 16px; color: #e6d5b8; text-align: center; }
 
-  .lobby-cards { display: flex; flex-direction: column; align-items: center; gap: 11px; width: 100%; max-width: 600px; margin: 0 auto; }
+  .lobby-cards { display: flex; flex-direction: column; align-items: center; gap: 11px; width: 100%; max-width: 580px; margin: 0 auto; }
   .lobby-card {
     background: var(--parchment); color: var(--wood-dark); border: 3px solid var(--brass);
     border-radius: 10px; padding: 12px 16px; text-align: center; cursor: pointer;
@@ -77,28 +78,30 @@
     width: 100%;
   }
   .lobby-card:hover { transform: translateY(-3px); background: #fff8e7; }
-  .card-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 3px; color: var(--blood-red); }
+  .card-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 3px; color: var(--math-blue); }
   .card-desc { font-size: 0.85rem; line-height: 1.35; color: var(--wood-light); margin-bottom: 8px; }
   .card-btn { background: var(--wood-light); color: var(--parchment); padding: 6px; border-radius: 6px; font-weight: bold; font-size: 0.95rem; border: 2px solid var(--wood-dark); }
 
-  /* 轉換秘笈溫習表 */
+  /* 公式溫習表彈窗 */
   #study-screen { justify-content: flex-start; padding-top: 56px; background: #1a110a; }
   .study-wrapper {
     width: 100%; max-width: 900px; background: var(--parchment); color: var(--wood-dark);
     border: 4px solid var(--brass); border-radius: 12px; padding: 18px 22px;
-    overflow-y: auto; max-height: 715px;
+    overflow-y: auto; max-height: 710px;
   }
   .study-section {
     background: #fff8e7; border: 2px solid var(--wood-light); border-radius: 10px;
     padding: 14px 16px; margin-bottom: 14px;
   }
   .study-sec-title {
-    font-size: 1.15rem; font-weight: bold; color: var(--blood-red);
+    font-size: 1.15rem; font-weight: bold; color: var(--math-blue);
     border-bottom: 2px dashed var(--wood-light); padding-bottom: 6px; margin-bottom: 10px;
   }
-  .conv-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; text-align: center; }
-  .conv-table th { background: var(--wood-dark); color: var(--brass); padding: 7px; border: 1px solid var(--wood-light); }
-  .conv-table td { background: var(--parchment); padding: 6px; border: 1px solid var(--wood-light); font-weight: bold; }
+  .formula-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .formula-card {
+    background: var(--parchment); border: 2px solid var(--brass); border-radius: 8px;
+    padding: 10px 14px; font-weight: bold; font-size: 0.98rem;
+  }
 
   #combat-area { flex: none; height: 280px; position: relative; background-color: #000; }
   canvas { display: block; width: 100%; height: 100%; }
@@ -156,56 +159,29 @@
   }
   .combo-fire { color: #ff6b35; text-shadow: 0 0 8px rgba(255, 107, 53, 0.8); }
 
-  /* 數值煉金轉換台 */
-  #question-section { flex: 1; padding: 12px 26px; pointer-events: auto; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-
-  .alchemy-stage {
-    display: flex; align-items: center; justify-content: center; gap: 18px;
-    background: #fff8e7; border: 3px solid var(--brass); border-radius: 14px;
-    padding: 14px 24px; box-shadow: 0 4px 0 var(--wood-light); margin-top: 6px;
+  #question-section { flex: 1; padding: 14px 28px; pointer-events: auto; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .question-meta {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.95rem; font-weight: bold; color: var(--wood-light);
   }
-  .source-box {
-    background: var(--wood-dark); color: #fde047; padding: 10px 22px; border-radius: 10px;
-    border: 2px solid var(--brass); text-align: center; min-width: 170px;
-  }
-  .source-label { font-size: 0.8rem; color: #e6d5b8; margin-bottom: 2px; }
-  .source-value { font-size: 2.1rem; font-weight: bold; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; }
-
-  .arrow-badge {
-    display: flex; flex-direction: column; align-items: center; color: var(--blood-red); font-weight: bold;
-  }
-
-  /* 直式分數顯示 */
-  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 3px; }
-  .frac-num { border-bottom: 2.5px solid currentColor; padding: 0 5px 2px; }
-  .frac-den { padding: 2px 5px 0; }
-
-  .input-wrapper { display: inline-flex; align-items: center; }
+  .question-text-inline { display: block; font-size: 1.55rem; color: var(--wood-dark); font-weight: bold; line-height: 1.75; text-align: center; max-width: 900px; margin-bottom: 12px; }
+  .input-row { display: flex; align-items: center; justify-content: center; gap: 0; }
   .inline-input {
-    font-size: 1.7rem; padding: 6px 12px; border: 3px solid var(--wood-light);
-    background: #fff; color: var(--blood-red); width: 210px; letter-spacing: 1px;
+    font-size: 1.55rem; padding: 6px 14px; border: 3px solid var(--wood-light); border-right: none;
+    background: rgba(255, 255, 255, 0.9); color: var(--blood-red); width: 260px; letter-spacing: 1px;
     text-align: center; outline: none; font-weight: bold; font-family: inherit; border-radius: 8px 0 0 8px;
   }
-  .inline-input:focus { border-color: var(--brass); background: #fffbeb; }
-  .submit-btn {
-    background: var(--health-green); border: 3px solid #1b5e20; border-left: none;
-    border-radius: 0 8px 8px 0; color: white; font-size: 1.5rem; font-weight: bold;
-    padding: 6px 18px; cursor: pointer;
-  }
+  .submit-btn { background: var(--health-green); border: 3px solid var(--wood-light); border-radius: 0 8px 8px 0; color: white; font-size: 1.4rem; font-weight: bold; padding: 6px 22px; cursor: pointer; }
   .submit-btn:hover { background: #1b5e20; }
 
-  .quick-keypad {
-    display: flex; gap: 8px; margin-top: 8px; align-items: center;
+  .bool-grid { display: flex; gap: 16px; justify-content: center; width: 100%; max-width: 420px; }
+  .bool-btn {
+    flex: 1; padding: 12px 20px; font-size: 1.35rem; font-weight: bold; color: #fff;
+    border: 3px solid var(--wood-dark); border-radius: 10px; cursor: pointer; box-shadow: 0 4px 0 var(--wood-dark);
   }
-  .key-btn {
-    background: var(--wood-light); color: var(--parchment); border: 2px solid var(--wood-dark);
-    border-radius: 6px; padding: 3px 12px; font-size: 0.92rem; font-weight: bold; cursor: pointer;
-    box-shadow: 0 2px 0 var(--wood-dark);
-  }
-  .key-btn:hover { background: #795548; }
-  .key-btn:active { transform: translateY(2px); box-shadow: none; }
+  .bool-btn.yes { background: #8b0000; }
+  .bool-btn.no { background: #2e7d32; }
 
-  .feedback-banner { margin-top: 8px; font-size: 1.05rem; font-weight: bold; min-height: 24px; text-align: center; }
+  .feedback-banner { margin-top: 12px; font-size: 1.1rem; font-weight: bold; min-height: 26px; text-align: center; }
 
   .start-btn {
     background-color: var(--wood-light); color: var(--parchment); border: 3px solid var(--brass); padding: 12px 34px;
@@ -218,94 +194,92 @@
 
 <div id="game-container">
 
-  <!-- 右上角按鈕列 -->
   <div id="top-controls">
-    <button class="control-btn" onclick="openStudyOverlay()" title="查看百分數・小數・分數互轉秘笈">📖 秘笈</button>
+    <button class="control-btn" onclick="openStudyOverlay()" title="查看數學公式表">📐 公式表</button>
     <button class="control-btn" onclick="backToMathLobby()" title="返回數學模式大廳">📋 模式</button>
     <button id="mute-btn" class="control-btn" onclick="toggleMute()" title="音效開關">🔊</button>
     <button id="fullscreen-btn" class="control-btn" onclick="toggleFullscreen()" title="全螢幕">⛶</button>
   </div>
 
-  <!-- 數學科模式大廳 -->
+  <!-- 模式大廳 -->
   <div id="lobby-screen" class="overlay-screen">
-    <h1 class="lobby-title">⚗️ 數值煉金陣 RPG：百分數・小數・分數互轉 ⚗️</h1>
-    <p class="lobby-sub">動態生成題目、自動檢測約簡、連對 3 題觸發全場雷擊，守護你的城堡！</p>
+    <h1 class="lobby-title">⚗️ 數學科：數值煉金陣 & RPG 塔防特訓</h1>
+    <p class="lobby-sub">部隊頭頂血條、武器彈道、城堡進化外觀、Alt+1~5 快捷召喚、連對 2 題起金幣翻倍！</p>
 
     <div class="lobby-cards">
-      <div class="lobby-card" onclick="startMathBattle('all')">
+      <div class="lobby-card" onclick="openStudyOverlay()">
         <div>
-          <div class="card-title">🌟 模式一：全能煉金大挑戰（推薦）</div>
-          <div class="card-desc">綜合整數百分數 (N%)、小數百分數 (如 12.5%、0.8%) 與分數百分數 (如 33 1/3%、12 1/2%) 雙向互轉！</div>
+          <div class="card-title" style="color:#5c3a21;">📐 數學公式速查卡（溫習表）</div>
+          <div class="card-desc">快速溫習容量與體積換算、排水法核心公式及百分數・小數・分數互轉技巧！</div>
         </div>
-        <div class="card-btn" style="background: #8b0000;">進入全能挑戰 ➔</div>
+        <div class="card-btn" style="background:#5c3a21;">開啟公式速查表 ➔</div>
       </div>
 
-      <div class="lobby-card" onclick="startMathBattle('int_pct')">
+      <div class="lobby-card" onclick="startMathBattle('unit')">
         <div>
-          <div class="card-title">🥉 模式二：基礎整數百分數 (N%) 互轉</div>
-          <div class="card-desc">專練整數百分數（如 25%、40%、120%）與小數、最簡分數之間的快速轉換，打穩基礎！</div>
+          <div class="card-title">📏 模式一：容量與體積單位轉換 (150 題)</div>
+          <div class="card-desc">涵蓋基礎整數轉換、複名數互化（用逗號分隔）、小數及混合四則運算！</div>
         </div>
-        <div class="card-btn" style="background: var(--health-green);">專攻基礎整數 % ➔</div>
+        <div class="card-btn" style="background:#1e40af;">開始單位轉換戰鬥 ➔</div>
       </div>
 
-      <div class="lobby-card" onclick="startMathBattle('dec_pct')">
+      <div class="lobby-card" onclick="startMathBattle('disp')">
         <div>
-          <div class="card-title">🥈 模式三：進階小數百分數 (如 12.5%、0.4%) 互轉</div>
-          <div class="card-desc">訓練小數點向左／向右移兩位，以及化為最簡分數（如 0.5% = 1/200、37.5% = 3/8），防止看錯小數位！</div>
+          <div class="card-title">💧 模式二：排水法求物體體積</div>
+          <div class="card-desc">包含基礎水位差、單位混合、多個相同物體平均、會/不會溢出判斷及反推原水位！</div>
         </div>
-        <div class="card-btn" style="background: #b45309;">專攻小數 % ➔</div>
+        <div class="card-btn" style="background:#0f766e;">開始排水法戰鬥 ➔</div>
       </div>
 
-      <div class="lobby-card" onclick="startMathBattle('frac_pct')">
+      <div class="lobby-card" onclick="startMathBattle('pct')">
         <div>
-          <div class="card-title">🥇 模式四：大師分數百分數 (如 33 1/3%、6 1/4%) 互轉</div>
-          <div class="card-desc">挑戰帶分數的百分數化為最簡分數（如 16 2/3% = 1/6、12 1/2% = 1/8），或分數化為分數百分數！</div>
+          <div class="card-title">％ 模式三：百分數・小數・分數互轉</div>
+          <div class="card-desc">雙向互轉與自動約簡特訓（例如 25% ➔ 1/4、3/4 ➔ 75%、12.5% ➔ 1/8）！</div>
         </div>
-        <div class="card-btn" style="background: #5c3a21;">挑戰分數 % ➔</div>
+        <div class="card-btn" style="background:#b45309;">開始百分數互轉戰鬥 ➔</div>
       </div>
     </div>
   </div>
 
-  <!-- 互轉秘笈彈窗 -->
+  <!-- 公式溫習表彈窗 -->
   <div id="study-screen" class="overlay-screen hidden">
     <div class="study-wrapper">
       <div class="flex flex-wrap justify-between items-center mb-3 pb-2 border-b-2 border-[#3e2723] gap-2">
         <div>
-          <h2 class="text-xl font-bold text-[#8b0000]">📖 百分數・小數・分數 互轉核心秘笈</h2>
-          <p class="text-xs text-[#5c3a21]">熟記口訣與常見分數換算表，答題速度翻倍！</p>
+          <h2 class="text-xl font-bold text-[#1e40af]">📐 數學科核心公式速查表</h2>
+          <p class="text-xs text-[#5c3a21]">答題時若不確定換算倍率，可隨時點擊右上角「公式表」查看！</p>
         </div>
-        <button class="control-btn" style="background:#2e7d32; height:34px; font-size:0.9rem;" onclick="closeStudyOverlay()">✕ 關閉秘笈</button>
+        <button class="control-btn" style="background:#2e7d32; height:34px; font-size:0.9rem;" onclick="closeStudyOverlay()">✕ 關閉公式表</button>
       </div>
 
       <div class="study-section">
-        <div class="study-sec-title">1. 四大轉換黃金法則（輸入格式說明）</div>
-        <ul class="space-y-1.5 text-sm font-bold leading-relaxed">
-          <li>🔹 <strong>百分數 ➔ 小數：</strong>去掉「%」，小數點向<span class="text-[#8b0000]">左移 2 位</span>（即除以 100）。例：<code class="bg-amber-200 px-1 rounded">0.8% = 0.008</code>、<code class="bg-amber-200 px-1 rounded">12.5% = 0.125</code>。</li>
-          <li>🔹 <strong>小數 ➔ 百分數：</strong>小數點向<span class="text-[#8b0000]">右移 2 位</span>（即乘以 100），加上「%」。例：<code class="bg-amber-200 px-1 rounded">0.045 = 4.5%</code>。</li>
-          <li>🔹 <strong>百分數 ➔ 最簡分數：</strong>先寫成分母 100 的分數再約至最簡；若是分數百分數（如 12 1/2%），先化假分數25/2 ÷ 100 = 1/8。輸入帶分數請用空格隔開（例如：<code class="bg-amber-200 px-1 rounded">1 1/4</code>）。</li>
-          <li>🔹 <strong>分數 ➔ 百分數：</strong>將分數× 100%。若無法整除，請用帶分數百分數作答（例如：<code class="bg-amber-200 px-1 rounded">33 1/3%</code>）。</li>
-        </ul>
+        <div class="study-sec-title">1. 容量與體積單位換算</div>
+        <div class="formula-grid">
+          <div class="formula-card">1 L = 1000 mL</div>
+          <div class="formula-card">1 cm³ = 1 mL</div>
+          <div class="formula-card">1 L = 1000 cm³</div>
+          <div class="formula-card">1 m³ = 1000 L = 1,000,000 cm³</div>
+        </div>
+      </div>
+
+      <div class="study-section">
+        <div class="study-sec-title">2. 排水法求物體體積</div>
+        <div class="formula-grid">
+          <div class="formula-card">物體體積 = 放入後水位 − 放入前水位</div>
+          <div class="formula-card">平均每件體積 = 總上升水位 ÷ 物體數量</div>
+          <div class="formula-card">溢出判斷：原有水量 + 物體體積 &gt; 最高刻度 ➔ 會</div>
+          <div class="formula-card">單位提醒：1 mL = 1 cm³，先統一單位再加減</div>
+        </div>
       </div>
 
       <div class="study-section mb-0">
-        <div class="study-sec-title">2. 必背常見等值換算表</div>
-        <table class="conv-table">
-          <thead>
-            <tr>
-              <th>最簡分數</th><th>小數</th><th>整數/小數百分數</th>
-              <th>最簡分數</th><th>小數 / 循環</th><th>分數百分數</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>1/2</td><td>0.5</td><td>50%</td><td>1/3</td><td>0.333...</td><td>33 1/3%</td></tr>
-            <tr><td>1/4</td><td>0.25</td><td>25%</td><td>2/3</td><td>0.666...</td><td>66 2/3%</td></tr>
-            <tr><td>3/4</td><td>0.75</td><td>75%</td><td>1/6</td><td>0.166...</td><td>16 2/3%</td></tr>
-            <tr><td>1/8</td><td>0.125</td><td>12.5%</td><td>5/6</td><td>0.833...</td><td>83 1/3%</td></tr>
-            <tr><td>3/8</td><td>0.375</td><td>37.5%</td><td>1/8</td><td>0.125</td><td>12 1/2%</td></tr>
-            <tr><td>5/8</td><td>0.625</td><td>62.5%</td><td>3/8</td><td>0.375</td><td>37 1/2%</td></tr>
-            <tr><td>7/8</td><td>0.875</td><td>87.5%</td><td>1/16</td><td>0.0625</td><td>6 1/4%</td></tr>
-          </tbody>
-        </table>
+        <div class="study-sec-title">3. 常用百分數・小數・分數互轉</div>
+        <div class="formula-grid">
+          <div class="formula-card">25% = 0.25 = 1/4 ｜ 75% = 0.75 = 3/4</div>
+          <div class="formula-card">20% = 0.2 = 1/5 ｜ 40% = 0.4 = 2/5</div>
+          <div class="formula-card">12.5% = 0.125 = 1/8 ｜ 37.5% = 0.375 = 3/8</div>
+          <div class="formula-card">62.5% = 0.625 = 5/8 ｜ 87.5% = 0.875 = 7/8</div>
+        </div>
       </div>
     </div>
   </div>
@@ -323,11 +297,11 @@
   <!-- 過關畫面 -->
   <div id="victory-screen" class="overlay-screen hidden">
     <h1 style="color: #66bb6a; font-size: 4.8rem; text-shadow: 3px 3px 0 #000; margin-bottom: 14px;">VICTORY</h1>
-    <p style="font-size: 1.9rem; margin-bottom: 28px;">成功擊退敵軍，完成數值煉金特訓！</p>
+    <p style="font-size: 1.9rem; margin-bottom: 28px;">成功擊退敵軍，完成數學煉金特訓！</p>
     <button class="start-btn" onclick="nextWave()">進軍下一波 ➔</button>
   </div>
 
-  <!-- 上半部戰鬥畫布 -->
+  <!-- 上半部 RPG 戰鬥畫布 -->
   <div id="combat-area">
     <canvas id="gameCanvas" width="984" height="280"></canvas>
     <div class="ui-layer">
@@ -335,11 +309,11 @@
     </div>
   </div>
 
-  <!-- 下半部控制與數值煉金答題面板 -->
+  <!-- 下半部控制與答題面板 -->
   <div id="control-panel">
     <div id="summon-section"></div>
     <div id="combo-bar">
-      <span id="combo-text">🔥 連對 Combo：0（連對 2 題金幣翻倍，連對 3 題發動全場雷擊！）</span>
+      <span id="combo-text">🔥 連對 Combo：0（連對 2 題起每次答對獲得 2 枚金幣！）</span>
       <span id="castle-tier-text">🏰 城堡防禦：Lv.1</span>
     </div>
     <div id="question-section"></div>
@@ -361,7 +335,7 @@ function reportWrongToCloud(subject, question, answer) {
   } catch (e) {}
 }
 
-// ==================== Web Audio API 戰鬥合成音效 ====================
+// ==================== 音效系統 ====================
 let isMuted = false;
 let audioCtx = null;
 function playSfx(type) {
@@ -408,13 +382,6 @@ function playSfx(type) {
       gain.gain.setValueAtTime(vol * 0.8, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
       osc.start(now); osc.stop(now + 0.28);
-    } else if (type === 'thunder') {
-      osc.type = 'square';
-      osc.frequency.setValueAtTime(220, now);
-      osc.frequency.exponentialRampToValueAtTime(55, now + 0.45);
-      gain.gain.setValueAtTime(vol * 1.2, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-      osc.start(now); osc.stop(now + 0.45);
     }
   } catch (e) {}
 }
@@ -450,321 +417,208 @@ function getHeroLevels() {
   return (p.extra && p.extra.heroLevels) ? p.extra.heroLevels : { swordsman: 1, defender: 1, archer: 1, cleric: 1, mage: 1, castle: 1 };
 }
 
-function savePlayerData(obj) {
+function getPlayerCoins() { return Number(getPlayerData().coins) || 0; }
+
+function updatePlayerCoins(newCoins) {
+  let finalCoins = Math.max(0, Number(newCoins) || 0);
   const uname = getActiveUsername();
-  obj.coins = Math.max(0, Number(obj.coins) || 0);
-  localStorage.setItem('misoup_user_' + uname, JSON.stringify(obj));
+  let raw = localStorage.getItem('misoup_user_' + uname);
+  if (raw) {
+    try {
+      let obj = JSON.parse(raw);
+      obj.coins = finalCoins;
+      localStorage.setItem('misoup_user_' + uname, JSON.stringify(obj));
+    } catch(e) {}
+  }
   try {
     if (window.parent && window.parent !== window && typeof window.parent.syncCoinsFromChild === 'function') {
-      window.parent.syncCoinsFromChild(obj.coins);
+      window.parent.syncCoinsFromChild(finalCoins);
     }
   } catch (e) {}
 }
 
-function getPlayerCoins() { return Number(getPlayerData().coins) || 0; }
-function updatePlayerCoins(newCoins) {
-  let p = getPlayerData();
-  p.coins = Math.max(0, Number(newCoins) || 0);
-  savePlayerData(p);
+// ==================== 數學題庫 ====================
+const UNIT_QUESTIONS = [
+  {q:"3 L = ______ mL",a:"3000"},{q:"8 L = ______ mL",a:"8000"},{q:"15 L = ______ mL",a:"15000"},{q:"4000 mL = ______ L",a:"4"},{q:"12000 mL = ______ L",a:"12"},
+  {q:"25 cm³ = ______ mL",a:"25"},{q:"480 mL = ______ cm³",a:"480"},{q:"2 L = ______ cm³",a:"2000"},{q:"6 L = ______ cm³",a:"6000"},{q:"14 L = ______ cm³",a:"14000"},
+  {q:"3000 cm³ = ______ L",a:"3"},{q:"9000 cm³ = ______ L",a:"9"},{q:"25000 cm³ = ______ L",a:"25"},{q:"4 m³ = ______ L",a:"4000"},{q:"11 m³ = ______ L",a:"11000"},
+  {q:"5000 L = ______ m³",a:"5"},{q:"18000 L = ______ m³",a:"18"},{q:"2 m³ = ______ cm³",a:"2000000"},{q:"7 m³ = ______ cm³",a:"7000000"},{q:"3000000 cm³ = ______ m³",a:"3"},
+  {q:"9000000 cm³ = ______ m³",a:"9"},{q:"5 m³ = ______ mL",a:"5000000"},{q:"4000000 mL = ______ m³",a:"4"},{q:"10 L = ______ mL",a:"10000"},{q:"7000 mL = ______ cm³",a:"7000"},
+  {q:"50 L = ______ cm³",a:"50000"},{q:"32000 cm³ = ______ L",a:"32"},{q:"16 m³ = ______ L",a:"16000"},{q:"20000 L = ______ m³",a:"20"},{q:"12 m³ = ______ cm³",a:"12000000"},
+  {q:"600 cm³ = ______ mL",a:"600"},{q:"19 L = ______ mL",a:"19000"},{q:"21000 mL = ______ L",a:"21"},{q:"30 L = ______ cm³",a:"30000"},{q:"8000 cm³ = ______ L",a:"8"},
+  {q:"9 m³ = ______ L",a:"9000"},{q:"45000 L = ______ m³",a:"45"},{q:"15 m³ = ______ cm³",a:"15000000"},{q:"6000000 cm³ = ______ m³",a:"6"},{q:"35 cm³ = ______ mL",a:"35"},
+  {q:"100 L = ______ mL",a:"100000"},{q:"42000 cm³ = ______ L",a:"42"},{q:"22 m³ = ______ L",a:"22000"},{q:"70000 L = ______ m³",a:"70"},{q:"1 m³ = ______ mL",a:"1000000"},
+  {q:"8000000 mL = ______ m³",a:"8"},{q:"13 L = ______ cm³",a:"13000"},{q:"54000 mL = ______ L",a:"54"},{q:"27 m³ = ______ L",a:"27000"},{q:"11000000 cm³ = ______ m³",a:"11"},
+  {q:"2 L 300 mL = ______ mL",a:"2300"},{q:"5 L 45 mL = ______ mL",a:"5045"},{q:"8 L 6 mL = ______ mL",a:"8006"},{q:"4250 mL = ______ L ______ mL",a:"4, 250"},{q:"7080 mL = ______ L ______ mL",a:"7, 80"},
+  {q:"9005 mL = ______ L ______ mL",a:"9, 5"},{q:"3 L 400 cm³ = ______ cm³",a:"3400"},{q:"6 L 25 cm³ = ______ cm³",a:"6025"},{q:"1 L 9 cm³ = ______ cm³",a:"1009"},{q:"3850 cm³ = ______ L ______ cm³",a:"3, 850"},
+  {q:"5040 cm³ = ______ L ______ cm³",a:"5, 40"},{q:"12008 cm³ = ______ L ______ cm³",a:"12, 8"},{q:"2 m³ 500 L = ______ L",a:"2500"},{q:"4 m³ 60 L = ______ L",a:"4060"},{q:"7 m³ 8 L = ______ L",a:"7008"},
+  {q:"3600 L = ______ m³ ______ L",a:"3, 600"},{q:"8090 L = ______ m³ ______ L",a:"8, 90"},{q:"10005 L = ______ m³ ______ L",a:"10, 5"},{q:"4 L 750 mL = ______ cm³",a:"4750"},{q:"6230 cm³ = ______ L ______ mL",a:"6, 230"},
+  {q:"9 L 12 mL = ______ cm³",a:"9012"},{q:"10500 mL = ______ L ______ cm³",a:"10, 500"},{q:"1 m³ 250000 cm³ = ______ cm³",a:"1250000"},{q:"3 m³ 40000 cm³ = ______ cm³",a:"3040000"},{q:"2600000 cm³ = ______ m³ ______ cm³",a:"2, 600000"},
+  {q:"5080000 cm³ = ______ m³ ______ cm³",a:"5, 80000"},{q:"11 L 50 mL = ______ mL",a:"11050"},{q:"14002 mL = ______ L ______ mL",a:"14, 2"},{q:"7 L 320 cm³ = ______ cm³",a:"7320"},{q:"8015 cm³ = ______ L ______ cm³",a:"8, 15"},
+  {q:"6 m³ 120 L = ______ L",a:"6120"},{q:"9045 L = ______ m³ ______ L",a:"9, 45"},{q:"3 L 85 mL = ______ cm³",a:"3085"},{q:"4900 cm³ = ______ L ______ mL",a:"4, 900"},{q:"15 L 3 cm³ = ______ mL",a:"15003"},
+  {q:"20070 mL = ______ L ______ cm³",a:"20, 70"},{q:"5 m³ 700 L = ______ L",a:"5700"},{q:"12300 L = ______ m³ ______ L",a:"12, 300"},{q:"2 L 999 mL = ______ mL",a:"2999"},{q:"6001 cm³ = ______ L ______ cm³",a:"6, 1"},
+  {q:"8 L 150 cm³ = ______ mL",a:"8150"},{q:"3420 mL = ______ L ______ cm³",a:"3, 420"},{q:"10 m³ 5 L = ______ L",a:"10005"},{q:"7700 L = ______ m³ ______ L",a:"7, 700"},{q:"4 L 605 mL = ______ cm³",a:"4605"},
+  {q:"9110 cm³ = ______ L ______ mL",a:"9, 110"},{q:"1 L 40 mL = ______ mL",a:"1040"},{q:"5030 mL = ______ L ______ mL",a:"5, 30"},{q:"3 m³ 90 L = ______ L",a:"3090"},{q:"4002 L = ______ m³ ______ L",a:"4, 2"},
+  {q:"1.5 L = ______ mL",a:"1500"},{q:"0.8 L = ______ mL",a:"800"},{q:"2.35 L = ______ mL",a:"2350"},{q:"0.06 L = ______ mL",a:"60"},{q:"3.4 L = ______ cm³",a:"3400"},
+  {q:"0.25 L = ______ cm³",a:"250"},{q:"0.009 L = ______ cm³",a:"9"},{q:"1250 mL = ______ L",a:"1.25"},{q:"650 mL = ______ L",a:"0.65"},{q:"45 mL = ______ L",a:"0.045"},
+  {q:"8 mL = ______ L",a:"0.008"},{q:"4800 cm³ = ______ L",a:"4.8"},{q:"320 cm³ = ______ L",a:"0.32"},{q:"75 cm³ = ______ L",a:"0.075"},{q:"1.2 m³ = ______ L",a:"1200"},
+  {q:"0.45 m³ = ______ L",a:"450"},{q:"0.03 m³ = ______ L",a:"30"},{q:"2500 L = ______ m³",a:"2.5"},{q:"850 L = ______ m³",a:"0.85"},{q:"60 L = ______ m³",a:"0.06"},
+  {q:"0.5 m³ = ______ cm³",a:"500000"},{q:"1.8 m³ = ______ cm³",a:"1800000"},{q:"0.04 m³ = ______ cm³",a:"40000"},{q:"350000 cm³ = ______ m³",a:"0.35"},{q:"70000 cm³ = ______ m³",a:"0.07"},
+  {q:"2.75 L = ______ cm³",a:"2750"},{q:"90 cm³ = ______ L",a:"0.09"},{q:"0.125 L = ______ mL",a:"125"},{q:"1600 mL = ______ L",a:"1.6"},{q:"3.05 m³ = ______ L",a:"3050"},
+  {q:"420 L = ______ m³",a:"0.42"},{q:"0.7 m³ = ______ mL",a:"700000"},{q:"950000 mL = ______ m³",a:"0.95"},{q:"6.08 L = ______ cm³",a:"6080"},{q:"5 cm³ = ______ L",a:"0.005"},
+  {q:"0.002 m³ = ______ L",a:"2"},{q:"12 L = ______ m³",a:"0.012"},{q:"4.5 L + 500 mL = ______ L",a:"5"},{q:"2 L - 350 cm³ = ______ cm³",a:"1650"},{q:"1.2 m³ + 800 L = ______ m³",a:"2"},
+  {q:"3 m³ - 450 L = ______ L",a:"2550"},{q:"650 mL + 0.35 L = ______ cm³",a:"1000"},{q:"4.2 L - 1200 cm³ = ______ L",a:"3"},{q:"0.8 m³ + 200000 cm³ = ______ m³",a:"1"},{q:"5 L ÷ 2 = ______ cm³",a:"2500"},
+  {q:"250 mL × 6 = ______ L",a:"1.5"},{q:"0.4 m³ × 5 = ______ L",a:"2000"},{q:"1.8 L ÷ 3 = ______ cm³",a:"600"},{q:"750 cm³ × 4 = ______ L",a:"3"},{q:"3.6 m³ ÷ 6 = ______ L",a:"600"}
+];
+
+const DISP_QUESTIONS = [
+  {q:"量杯內原有水 150 mL，放入一粒彈珠後，水位上升至 175 mL。彈珠的體積是 ______ cm³。",a:"25"},
+  {q:"量杯內原有水 200 mL，放入一塊擦膠後，水位上升至 235 mL。擦膠的體積是 ______ cm³。",a:"35"},
+  {q:"量杯內原有水 320 mL，放入一塊石頭後，水位上升至 410 mL。石頭的體積是 ______ cm³。",a:"90"},
+  {q:"量杯內原有水 450 mL，放入一個蘋果後，水位上升至 630 mL。蘋果的體積是 ______ cm³。",a:"180"},
+  {q:"量杯內原有水 500 mL，放入一個馬鈴薯後，水位上升至 685 mL。馬鈴薯的體積是 ______ cm³。",a:"185"},
+  {q:"量杯內原有水 120 mL，放入一枚硬幣組後，水位上升至 148 mL。硬幣組的體積是 ______ cm³。",a:"28"},
+  {q:"量杯內原有水 280 mL，放入一隻小玩具鴨後，水位上升至 365 mL。玩具鴨的體積是 ______ cm³。",a:"85"},
+  {q:"量杯內原有水 600 mL，放入一個橙後，水位上升至 820 mL。橙的體積是 ______ cm³。",a:"220"},
+  {q:"量杯內原有水 350 mL，放入一串鎖匙後，水位上升至 392 mL。鎖匙的體積是 ______ cm³。",a:"42"},
+  {q:"量杯內原有水 750 mL，放入一個小鐵球後，水位上升至 890 mL。小鐵球的體積是 ______ cm³。",a:"140"},
+  {q:"排水桶內原有水 1200 mL，放入一個陶瓷杯後，水位上升至 1550 mL。陶瓷杯的體積是 ______ cm³。",a:"350"},
+  {q:"量杯內原有水 420 mL，放入一塊積木後，水位上升至 495 mL。積木的體積是 ______ cm³。",a:"75"},
+  {q:"量杯內原有水 550 mL，放入一個芒果後，水位上升至 810 mL。芒果的體積是 ______ cm³。",a:"260"},
+  {q:"量杯內原有水 180 mL，放入一顆螺絲釘後，水位上升至 196 mL。螺絲釘的體積是 ______ cm³。",a:"16"},
+  {q:"量杯內原有水 240 mL，放入一塊肥皂後，水位上升至 330 mL。肥皂的體積是 ______ cm³。",a:"90"},
+  {q:"量杯內原有水 800 mL，放入一個梨後，水位上升至 975 mL。梨的體積是 ______ cm³。",a:"175"},
+  {q:"量杯內原有水 310 mL，放入一塊磁鐵後，水位上升至 355 mL。磁鐵的體積是 ______ cm³。",a:"45"},
+  {q:"量杯內原有水 480 mL，放入一隻小玻璃瓶（浸沒）後，水位上升至 560 mL。玻璃瓶的體積是 ______ cm³。",a:"80"},
+  {q:"量杯內原有水 620 mL，放入一個番茄後，水位上升至 745 mL。番茄的體積是 ______ cm³。",a:"125"},
+  {q:"量杯內原有水 190 mL，放入一粒骰子後，水位上升至 208 mL。骰子的體積是 ______ cm³。",a:"18"},
+  {q:"量杯內原有水 0.5 L，放入一塊石頭後，水位上升至 650 mL。石頭的體積是 ______ cm³。",a:"150"},
+  {q:"量杯內原有水 800 mL，放入一個蘋果後，水位上升至 1 L。蘋果的體積是 ______ cm³。",a:"200"},
+  {q:"排水桶內原有水 1.2 L，放入一個鐵塊後，水位上升至 1550 mL。鐵塊的體積是 ______ cm³。",a:"350"},
+  {q:"量杯內原有水 750 mL，放入一個橙後，水位上升至 1.05 L。橙的體積是 ______ cm³。",a:"300"},
+  {q:"排水桶內原有水 1.5 L，放入一個小花瓶後，水位上升至 2.1 L。小花瓶的體積是 ______ cm³。",a:"600"},
+  {q:"量杯內原有水 0.4 L，放入一個馬鈴薯後，水位上升至 580 mL。馬鈴薯的體積是 ______ cm³。",a:"180"},
+  {q:"量杯內原有水 920 mL，放入一塊磚頭後，水位上升至 1.2 L。磚頭的體積是 ______ cm³。",a:"280"},
+  {q:"量杯內原有水 200 mL，放入 4 粒相同的彈珠後，水位上升至 260 mL。平均每粒彈珠的體積是 ______ cm³。",a:"15"},
+  {q:"量杯內原有水 300 mL，放入 5 塊相同的積木後，水位上升至 450 mL。平均每塊積木的體積是 ______ cm³。",a:"30"},
+  {q:"量杯內原有水 150 mL，放入 10 枚相同的硬幣後，水位上升至 180 mL。平均每枚硬幣的體積是 ______ cm³。",a:"3"},
+  {q:"量杯的最高刻度是 1000 mL，現有水 720 mL。放入一個體積為 250 cm³ 的物體後，水 ______（會 / 不會）溢出量杯。",a:"不會"},
+  {q:"量杯的最高刻度是 500 mL，現有水 380 mL。放入一個體積為 145 cm³ 的石頭後，水 ______（會 / 不會）溢出量杯。",a:"會"},
+  {q:"量杯內放入 2 個相同的鐵塊後，水位讀數為 460 mL；若放入 5 個相同的鐵塊，水位讀數則為 700 mL。每個鐵塊的體積是 ______ cm³。",a:"80"},
+  {q:"承上題（放入2個鐵塊水位460 mL，放入5個鐵塊水位700 mL，每個鐵塊80 cm³），這個量杯內原有水 ______ mL。",a:"300"}
+];
+
+const PCT_QUESTIONS = [
+  {q:"把 25% 化為最簡分數（例如 1/4）",a:"1/4"},{q:"把 50% 化為小數",a:"0.5"},{q:"把 75% 化為最簡分數",a:"3/4"},
+  {q:"把 20% 化為最簡分數",a:"1/5"},{q:"把 40% 化為小數",a:"0.4"},{q:"把 60% 化為最簡分數",a:"3/5"},
+  {q:"把 80% 化為最簡分數",a:"4/5"},{q:"把 12.5% 化為最簡分數",a:"1/8"},{q:"把 37.5% 化為小數",a:"0.375"},
+  {q:"把 62.5% 化為最簡分數",a:"5/8"},{q:"把 87.5% 化為小數",a:"0.875"},{q:"把 5% 化為小數",a:"0.05"},
+  {q:"把 4% 化為最簡分數",a:"1/25"},{q:"把 125% 化為小數",a:"1.25"},{q:"把 0.2 化為百分數（例如 20%）",a:"20%"},
+  {q:"把 3/4 化為百分數（例如 75%）",a:"75%"},{q:"把 1/8 化為百分數（例如 12.5%）",a:"12.5%"},{q:"把 0.06 化為百分數（例如 6%）",a:"6%"}
+];
+
+let currentMode = 'unit';
+let questionDeck = [], deckCursor = 0, roundCount = 1;
+let currentQuestion = {}, wrongAttempts = 0, correctStreak = 0;
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
 }
 
-// ==================== 數學核心引擎：分數 / 小數 / 百分數精準運算與動態題庫 ====================
-function gcd(a, b) {
-  a = Math.abs(Math.round(a));
-  b = Math.abs(Math.round(b));
-  while (b !== 0) { let t = b; b = a % b; a = t; }
-  return a || 1;
+function getPool(mode) {
+  if (mode === 'unit') return UNIT_QUESTIONS;
+  if (mode === 'disp') return DISP_QUESTIONS;
+  return PCT_QUESTIONS;
 }
 
-// 將分子分母格式化為「最簡分數 / 帶分數」字串，以及 HTML 直式分數
-function formatFractionStr(num, den) {
-  const g = gcd(num, den);
-  num = Math.round(num / g);
-  den = Math.round(den / g);
-  if (den === 1) return String(num);
-  if (num > den) {
-    const whole = Math.floor(num / den);
-    const rem = num % den;
-    return `${whole} ${rem}/${den}`;
-  }
-  return `${num}/${den}`;
+function normalizeAns(s) {
+  return String(s || '').trim().replace(/，/g, ',').replace(/\s+/g, '').toLowerCase();
 }
 
-function renderMathHTML(rawStr) {
-  const s = String(rawStr).trim();
-  const hasPct = s.endsWith('%');
-  const core = hasPct ? s.slice(0, -1).trim() : s;
-
-  // 帶分數: "12 1/2"
-  const mixedMatch = core.match(/^(\d+)\s+(\d+)\/(\d+)$/);
-  if (mixedMatch) {
-    return `<span>${mixedMatch[1]}</span><span class="frac"><span class="frac-num">${mixedMatch[2]}</span><span class="frac-den">${mixedMatch[3]}</span></span>${hasPct ? '<span>%</span>' : ''}`;
-  }
-  // 真/假分數: "3/8"
-  const fracMatch = core.match(/^(\d+)\/(\d+)$/);
-  if (fracMatch) {
-    return `<span class="frac"><span class="frac-num">${fracMatch[1]}</span><span class="frac-den">${fracMatch[2]}</span></span>${hasPct ? '<span>%</span>' : ''}`;
-  }
-  return `<span>${s}</span>`;
-}
-
-// 精準小數轉字串（避免 JS 浮點誤差如 0.12500000000000003）
-function cleanDecimal(val) {
-  return String(Number(val.toPrecision(10)));
-}
-
-// 解析玩家輸入的分數或小數或百分數，回傳 { ok, isSimplest, value, reason }
-function evaluateStudentInput(rawInput, targetType, exactNum, exactDen) {
-  let str = String(rawInput || '').trim().replace(/％/g, '%').replace(/\s+/g, ' ');
-  if (!str) return { ok: false, reason: "請先輸入答案！" };
-
-  if (targetType === 'percent') {
-    if (!str.endsWith('%')) {
-      return { ok: false, reason: "⚠️ 題目要求轉換為「百分數」，記得在最後加上 % 符號！" };
-    }
-    str = str.slice(0, -1).trim();
-  } else {
-    if (str.endsWith('%')) {
-      return { ok: false, reason: `⚠️ 題目要求轉換為「${targetType === 'decimal' ? '小數' : '最簡分數'}」，不需要加 % 符號！` };
-    }
-  }
-
-  // 解析核心數值（支援整數、小數、真假分數、帶分數）
-  let userNum = 0, userDen = 1, isFractionFormat = false, isSimplest = true;
-
-  const mixedMatch = str.match(/^(\d+)\s+(\d+)\/(\d+)$/);
-  const fracMatch = str.match(/^(\d+)\/(\d+)$/);
-  const numMatch = str.match(/^\d+(\.\d+)?$/);
-
-  if (mixedMatch) {
-    isFractionFormat = true;
-    const w = parseInt(mixedMatch[1], 10);
-    const n = parseInt(mixedMatch[2], 10);
-    const d = parseInt(mixedMatch[3], 10);
-    if (d === 0) return { ok: false, reason: "❌ 分母不能為 0！" };
-    if (n >= d || gcd(n, d) > 1) isSimplest = false;
-    userNum = w * d + n;
-    userDen = d;
-  } else if (fracMatch) {
-    isFractionFormat = true;
-    const n = parseInt(fracMatch[1], 10);
-    const d = parseInt(fracMatch[2], 10);
-    if (d === 0) return { ok: false, reason: "❌ 分母不能為 0！" };
-    if (n >= d || gcd(n, d) > 1) isSimplest = false;
-    userNum = n;
-    userDen = d;
-  } else if (numMatch) {
-    const val = parseFloat(str);
-    if (isNaN(val)) return { ok: false, reason: "❌ 格式不正確！" };
-    const parts = str.split('.');
-    if (parts.length === 2) {
-      const decPlaces = parts[1].length;
-      userDen = Math.pow(10, decPlaces);
-      userNum = Math.round(val * userDen);
-    } else {
-      userNum = Math.round(val);
-      userDen = 1;
-    }
-  } else {
-    return { ok: false, reason: "❌ 格式錯誤！分數請用「/」（例如 3/8 或 1 1/4），小數請用「.」" };
-  }
-
-  // 若目標是「百分數」，玩家輸入的是百分號前的數字（即實際數值 × 100）
-  // 比較 (userNum / userDen) 是否等於 (exactNum / exactDen) * (targetType === 'percent' ? 100 : 1)
-  const mult = (targetType === 'percent') ? 100 : 1;
-  const isValueEqual = Math.abs((userNum * exactDen) - (exactNum * mult * userDen)) < 1e-7;
-
-  if (!isValueEqual) {
-    return { ok: false, reason: "wrong_value" };
-  }
-
-  if (targetType === 'fraction') {
-    if (!isFractionFormat && exactDen !== 1) {
-      return { ok: false, reason: "⚠️ 題目要求轉換為「最簡分數」，請用分數形式作答（例如 3/8）！" };
-    }
-    if (isFractionFormat && !isSimplest) {
-      return { ok: false, reason: "⚠️ 數值正確，但尚未化為「最簡分數」（或未化為帶分數），請再約簡！" };
-    }
-  }
-
-  if (targetType === 'decimal' && isFractionFormat) {
-    return { ok: false, reason: "⚠️ 題目要求轉換為「小數」，請用小數形式作答！" };
-  }
-
-  if (targetType === 'percent' && isFractionFormat && !isSimplest) {
-    return { ok: false, reason: "⚠️ 百分數中的分數部分尚未約至最簡（或未化帶分數）！" };
-  }
-
-  return { ok: true };
-}
-
-// 動態題庫生成器（涵蓋整數%、小數%、分數%）
-function generateMathQuestion(mode) {
-  let effectiveMode = mode;
-  if (mode === 'all') {
-    const pool = ['int_pct', 'dec_pct', 'frac_pct'];
-    effectiveMode = pool[Math.floor(Math.random() * pool.length)];
-  }
-
-  // 1. 基礎整數百分數 (N%) <-> 小數 / 最簡分數
-  if (effectiveMode === 'int_pct') {
-    const baseDens = [2, 4, 5, 10, 20, 25, 50];
-    const den = baseDens[Math.floor(Math.random() * baseDens.length)];
-    let num = Math.floor(Math.random() * (den * 1.4)) + 1;
-    while (num % den === 0) num++; // 避免剛好整數 100%, 200%
-    const g = gcd(num, den);
-    num /= g; den /= g;
-
-    const pctVal = (num * 100) / den; // 必為整數
-    const decStr = cleanDecimal(num / den);
-    const fracStr = formatFractionStr(num, den);
-    const pctStr = `${pctVal}%`;
-
-    const directions = [
-      { fromType: '百分數', fromStr: pctStr, toType: 'fraction', toLabel: '最簡分數', ansStr: fracStr, hint: `${pctVal}% = ${pctVal}/100，約簡後得 ${fracStr}` },
-      { fromType: '百分數', fromStr: pctStr, toType: 'decimal', toLabel: '小數', ansStr: decStr, hint: `去掉 %，小數點向左移 2 位：${pctVal} ÷ 100 = ${decStr}` },
-      { fromType: '最簡分數', fromStr: fracStr, toType: 'percent', toLabel: '百分數 (%)', ansStr: pctStr, hint: `${fracStr} × 100% = ${pctStr}` },
-      { fromType: '小數', fromStr: decStr, toType: 'percent', toLabel: '百分數 (%)', ansStr: pctStr, hint: `小數點向右移 2 位並加上 %：${decStr} × 100% = ${pctStr}` }
-    ];
-    const chosen = directions[Math.floor(Math.random() * directions.length)];
-    return { ...chosen, exactNum: num, exactDen: den, tag: '🥉 整數百分數互轉' };
-  }
-
-  // 2. 進階小數百分數 (如 12.5%, 37.5%, 2.4%, 0.8%, 0.25%) <-> 小數 / 最簡分數
-  if (effectiveMode === 'dec_pct') {
-    const presets = [
-      { num: 1, den: 8 }, { num: 3, den: 8 }, { num: 5, den: 8 }, { num: 7, den: 8 },
-      { num: 1, den: 16 }, { num: 3, den: 16 }, { num: 1, den: 40 }, { num: 3, den: 40 },
-      { num: 1, den: 125 }, { num: 3, den: 125 }, { num: 6, den: 125 }, { num: 1, den: 200 },
-      { num: 3, den: 200 }, { num: 1, den: 250 }, { num: 1, den: 400 }, { num: 9, den: 8 }
-    ];
-    const pick = presets[Math.floor(Math.random() * presets.length)];
-    const { num, den } = pick;
-    const pctVal = cleanDecimal((num * 100) / den);
-    const decStr = cleanDecimal(num / den);
-    const fracStr = formatFractionStr(num, den);
-    const pctStr = `${pctVal}%`;
-
-    const directions = [
-      { fromType: '小數百分數', fromStr: pctStr, toType: 'decimal', toLabel: '小數', ansStr: decStr, hint: `小心小數點位！${pctVal}% ÷ 100 = ${decStr}` },
-      { fromType: '小數百分數', fromStr: pctStr, toType: 'fraction', toLabel: '最簡分數', ansStr: fracStr, hint: `${pctVal}% = ${pctVal}/100，分子分母同乘以10或100去小數點再約簡得 ${fracStr}` },
-      { fromType: '小數', fromStr: decStr, toType: 'percent', toLabel: '小數百分數 (%)', ansStr: pctStr, hint: `小數點向右移 2 位：${decStr} × 100% = ${pctStr}` },
-      { fromType: '最簡分數', fromStr: fracStr, toType: 'percent', toLabel: '小數百分數 (%)', ansStr: pctStr, hint: `${fracStr} = ${decStr}，再乘以 100% = ${pctStr}` }
-    ];
-    const chosen = directions[Math.floor(Math.random() * directions.length)];
-    return { ...chosen, exactNum: num, exactDen: den, tag: '🥈 小數百分數互轉' };
-  }
-
-  // 3. 大師分數百分數 (如 33 1/3%, 16 2/3%, 12 1/2%, 6 1/4%) <-> 最簡分數
-  const fracPresets = [
-    { num: 1, den: 3 }, { num: 2, den: 3 },
-    { num: 1, den: 6 }, { num: 5, den: 6 },
-    { num: 1, den: 8 }, { num: 3, den: 8 }, { num: 5, den: 8 }, { num: 7, den: 8 },
-    { num: 1, den: 12 }, { num: 5, den: 12 }, { num: 7, den: 12 },
-    { num: 1, den: 16 }, { num: 3, den: 16 },
-    { num: 1, den: 9 }, { num: 2, den: 9 }, { num: 4, den: 9 }
-  ];
-  const pick = fracPresets[Math.floor(Math.random() * fracPresets.length)];
-  const { num, den } = pick;
-  const fracStr = formatFractionStr(num, den);
-  // 百分數值 = (num * 100) / den
-  const pctFracStr = `${formatFractionStr(num * 100, den)}%`;
-
-  const directions = [
-    { fromType: '分數百分數', fromStr: pctFracStr, toType: 'fraction', toLabel: '最簡分數', ansStr: fracStr, hint: `先將 ${pctFracStr.slice(0,-1)} 化為假分數，再除以 100（即乘以 1/100），約簡得 ${fracStr}` },
-    { fromType: '最簡分數', fromStr: fracStr, toType: 'percent', toLabel: '分數百分數 (%)', ansStr: pctFracStr, hint: `${fracStr} × 100% = ${num * 100}/${den}% = ${pctFracStr}` }
-  ];
-  const chosen = directions[Math.floor(Math.random() * directions.length)];
-  return { ...chosen, exactNum: num, exactDen: den, tag: '🥇 分數百分數互轉' };
-}
-
-// ==================== 答題與介面互動 ====================
-let currentMode = 'all';
-let currentQuestion = {};
-let wrongAttempts = 0, correctStreak = 0;
+function openStudyOverlay() { document.getElementById('study-screen').classList.remove('hidden'); }
+function closeStudyOverlay() { document.getElementById('study-screen').classList.add('hidden'); }
 
 function loadNextQuestion() {
   wrongAttempts = 0;
-  currentQuestion = generateMathQuestion(currentMode);
+  if (deckCursor >= questionDeck.length) {
+    roundCount++;
+    questionDeck = shuffleArray([...getPool(currentMode)]);
+    deckCursor = 0;
+  }
+  currentQuestion = questionDeck[deckCursor];
+  const progressStr = `第 ${roundCount} 輪 ｜ 進度 ${deckCursor + 1} / ${questionDeck.length}`;
+  deckCursor++;
 
   const qSection = document.getElementById('question-section');
-  qSection.innerHTML = `
-    <div style="display:flex; align-items:center; gap:10px; font-size:0.9rem; font-weight:bold; color:#5c3a21;">
-      <span style="background:#3e2723; color:#d4af37; padding:2px 10px; border-radius:6px;">${currentQuestion.tag}</span>
-      <span>請將左方的「${currentQuestion.fromType}」轉換為「${currentQuestion.toLabel}」</span>
-    </div>
+  qSection.innerHTML = '';
 
-    <div class="alchemy-stage">
-      <div class="source-box">
-        <div class="source-label">題目數值（${currentQuestion.fromType}）</div>
-        <div class="source-value">${renderMathHTML(currentQuestion.fromStr)}</div>
-      </div>
-
-      <div class="arrow-badge">
-        <span style="font-size:0.82rem;">化為 ${currentQuestion.toLabel}</span>
-        <span style="font-size:1.8rem; line-height:1;">➔</span>
-      </div>
-
-      <div>
-        <div class="input-wrapper">
-          <input type="text" id="answer-input" class="inline-input" placeholder="輸入${currentQuestion.toLabel}..." autocomplete="off" onkeypress="if(event.key==='Enter') submitMathAnswer()">
-          <button class="submit-btn" onclick="submitMathAnswer()">➔</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="quick-keypad">
-      <span class="text-xs font-bold text-[#5c3a21]">快捷符號：</span>
-      <button type="button" class="key-btn" onclick="insertSymbol('/')">／ (分數線)</button>
-      <button type="button" class="key-btn" onclick="insertSymbol(' ')">␣ (帶分數空格)</button>
-      <button type="button" class="key-btn" onclick="insertSymbol('.')">． (小數點)</button>
-      <button type="button" class="key-btn" onclick="insertSymbol('%')">％ (百分號)</button>
-    </div>
-
-    <div id="answer-feedback" class="feedback-banner"></div>
+  const modeLabel = currentMode === 'unit' ? '📏 容量與體積轉換' : (currentMode === 'disp' ? '💧 排水法求體積' : '％ 百分數互轉');
+  const meta = document.createElement('div');
+  meta.className = 'question-meta';
+  meta.innerHTML = `
+    <span style="background:#3e2723; color:#d4af37; padding:3px 10px; border-radius:6px;">${modeLabel}</span>
+    <span>${progressStr}</span>
   `;
+  qSection.appendChild(meta);
 
-  setTimeout(() => {
-    const inp = document.getElementById('answer-input');
-    if (inp) inp.focus();
-  }, 50);
-}
+  const qText = document.createElement('div');
+  qText.className = 'question-text-inline';
+  qText.innerText = currentQuestion.q;
+  qSection.appendChild(qText);
 
-function insertSymbol(sym) {
-  const inp = document.getElementById('answer-input');
-  if (!inp || inp.disabled) return;
-  const start = inp.selectionStart || inp.value.length;
-  const end = inp.selectionEnd || inp.value.length;
-  inp.value = inp.value.slice(0, start) + sym + inp.value.slice(end);
-  inp.focus();
-  inp.setSelectionRange(start + sym.length, start + sym.length);
-}
+  const isBool = (currentQuestion.a === '會' || currentQuestion.a === '不會');
+  if (isBool) {
+    const grid = document.createElement('div');
+    grid.className = 'bool-grid';
+    grid.innerHTML = `
+      <button class="bool-btn yes" onclick="submitQuickBool('會')">會</button>
+      <button class="bool-btn no" onclick="submitQuickBool('不會')">不會</button>
+    `;
+    qSection.appendChild(grid);
+  } else {
+    const row = document.createElement('div');
+    row.className = 'input-row';
+    const input = document.createElement('input');
+    input.type = 'text'; input.id = 'answer-input'; input.className = 'inline-input';
+    input.autocomplete = 'off';
+    input.placeholder = currentMode === 'unit' ? '如：3000 或 4, 250' : '輸入答案...';
+    input.onkeypress = (e) => { if (e.key === 'Enter') submitAnswer(); };
 
-function triggerThunderStrike() {
-  playSfx('thunder');
-  thunderFlash = 350;
-  let hitCount = 0;
-  entities.forEach(e => {
-    if (e.team === 1 && e.state !== 'dead') {
-      e.takeDamage(35, 1);
-      addFloatingText(e.x, e.y - 42, "⚡ -35", "#fde047");
-      hitCount++;
-    }
-  });
-  if (hitCount > 0) {
-    addFloatingText(canvas.width / 2, 65, "⚡ 連對 3 題！全場天雷轟擊！", "#fde047");
+    const btn = document.createElement('button');
+    btn.className = 'submit-btn'; btn.innerText = '➔';
+    btn.onclick = submitAnswer;
+    row.appendChild(input); row.appendChild(btn);
+    qSection.appendChild(row);
+    setTimeout(() => input.focus(), 60);
   }
+
+  const fb = document.createElement('div');
+  fb.id = 'answer-feedback'; fb.className = 'feedback-banner';
+  qSection.appendChild(fb);
 }
 
-function submitMathAnswer() {
+function submitQuickBool(val) {
+  if (gameState !== 'PLAYING') return;
+  processAnswer(val, null);
+}
+
+function submitAnswer() {
   if (gameState !== 'PLAYING') return;
   const input = document.getElementById('answer-input');
-  const fb = document.getElementById('answer-feedback');
   if (!input) return;
+  const val = input.value.trim();
+  if (!val) return;
+  processAnswer(val, input);
+}
 
-  const evalRes = evaluateStudentInput(input.value, currentQuestion.toType, currentQuestion.exactNum, currentQuestion.exactDen);
-
-  if (evalRes.ok) {
+function processAnswer(val, inputEl) {
+  const fb = document.getElementById('answer-feedback');
+  const ans = currentQuestion.a;
+  if (normalizeAns(val) === normalizeAns(ans)) {
     playSfx('correct');
     score++;
     correctStreak++;
@@ -773,47 +627,39 @@ function submitMathAnswer() {
     updatePlayerCoins(getPlayerCoins() + reward);
     updateSummonButtonsUI();
 
-    if (correctStreak > 0 && correctStreak % 3 === 0) {
-      triggerThunderStrike();
-    }
-
-    input.disabled = true;
+    if (inputEl) inputEl.disabled = true;
     fb.style.color = '#2e7d32';
-    fb.innerText = `✅ 完全正確！${currentQuestion.fromStr} = ${currentQuestion.ansStr} (+${reward} 🪙)`;
-    setTimeout(loadNextQuestion, 750);
-  } else if (evalRes.reason !== "wrong_value") {
-    // 格式或未約簡提醒（不扣連勝，直接提醒修改）
-    fb.style.color = '#b45309';
-    fb.innerText = evalRes.reason;
-    input.focus();
+    fb.innerText = `✅ 正確！「${ans}」 (+${reward} 🪙)`;
+    setTimeout(loadNextQuestion, 600);
   } else {
-    // 數值計算錯誤
     playSfx('wrong');
     correctStreak = 0;
     updateComboHUD();
     wrongAttempts++;
-    reportWrongToCloud("數學科(百分數互轉)", `${currentQuestion.fromStr} ➔ ${currentQuestion.toLabel}`, currentQuestion.ansStr);
+    reportWrongToCloud("數學科", currentQuestion.q, ans);
     spawnEnemyMonster();
     fb.style.color = '#8b0000';
 
-    if (wrongAttempts === 1) {
-      fb.innerText = `❌ 計算有誤！提示：${currentQuestion.hint.split('得')[0].split('=')[0]}... 請再試一次！`;
-      input.style.backgroundColor = '#FFEBEE';
-      setTimeout(() => { input.style.backgroundColor = '#fff'; input.focus(); }, 350);
-    } else if (wrongAttempts === 2) {
-      fb.innerText = `❌ 還是不對喔！完整步驟提示：${currentQuestion.hint}`;
-      input.style.backgroundColor = '#FFEBEE';
-      setTimeout(() => { input.style.backgroundColor = '#fff'; input.focus(); }, 350);
+    if (currentQuestion.a === '會' || currentQuestion.a === '不會' || wrongAttempts >= 3) {
+      fb.innerText = `❌ 答錯了！正確答案是：「${ans}」，敵軍增援已出動！`;
+      if (inputEl) { inputEl.value = ans; inputEl.disabled = true; }
+      setTimeout(loadNextQuestion, 1500);
+    } else if (wrongAttempts === 1) {
+      fb.innerText = `❌ 回答錯誤，請再試一次！（提示：可點右上角「公式表」）`;
+      if (inputEl) {
+        inputEl.style.backgroundColor = '#FFEBEE';
+        setTimeout(() => { inputEl.style.backgroundColor = 'rgba(255,255,255,0.9)'; inputEl.focus(); }, 300);
+      }
     } else {
-      fb.innerText = `❌ 已錯 3 次，正確答案是：【 ${currentQuestion.ansStr} 】，即將進入下一題...`;
-      input.value = currentQuestion.ansStr;
-      input.disabled = true;
-      setTimeout(loadNextQuestion, 2000);
+      fb.innerText = `❌ 再錯 1 次就公佈答案囉，請仔細計算！`;
+      if (inputEl) {
+        inputEl.style.backgroundColor = '#FFEBEE';
+        setTimeout(() => { inputEl.style.backgroundColor = 'rgba(255,255,255,0.9)'; inputEl.focus(); }, 300);
+      }
     }
   }
 }
 
-// ==================== 螢幕自動縮放 ====================
 function scaleGameContainer() {
   const container = document.getElementById('game-container');
   if (!container) return;
@@ -823,14 +669,14 @@ function scaleGameContainer() {
 window.addEventListener('resize', scaleGameContainer);
 scaleGameContainer();
 
-// ==================== RPG 塔防戰鬥引擎 ====================
+// ==================== RPG 塔防引擎（與中文 / 英文 / 常識完全一致） ====================
 let gameState = 'START';
 let wave = 1, score = 0;
 let baseMaxHp = 500, baseHp = 500;
 let enemyBaseMaxHp = 100, enemyBaseHp = 100;
 let isWaveClearing = false;
 let animationId, lastTime = 0, entities = [], projectiles = [], floatingTexts = [];
-let enemySpawnTimer = 0, currentBgKey = 'bg1', thunderFlash = 0;
+let enemySpawnTimer = 0, currentBgKey = 'bg1';
 
 function addFloatingText(x, y, text, color) {
   floatingTexts.push({ x, y, text, color, life: 1.0 });
@@ -844,9 +690,9 @@ function updateComboHUD() {
   const cEl = document.getElementById('combo-text');
   if (cEl) {
     if (correctStreak >= 2) {
-      cEl.innerHTML = `<span class="combo-fire">🔥 連對 ${correctStreak} Combo！（金幣 x2 生效中，每 3 連對發動天雷！）</span>`;
+      cEl.innerHTML = `<span class="combo-fire">🔥 連對 ${correctStreak} Combo！（金幣獎勵 x2 生效中）</span>`;
     } else {
-      cEl.innerText = `🔥 連對 Combo：${correctStreak}（連對 2 題金幣翻倍，連對 3 題發動全場雷擊！）`;
+      cEl.innerText = `🔥 連對 Combo：${correctStreak}（連對 2 題起每次答對獲得 2 枚金幣！）`;
     }
   }
   const castleLv = getHeroLevels().castle || 1;
@@ -1137,6 +983,10 @@ function startMathBattle(mode) {
   document.getElementById('game-over-screen').classList.add('hidden');
   document.getElementById('victory-screen').classList.add('hidden');
 
+  roundCount = 1;
+  questionDeck = shuffleArray([...getPool(currentMode)]);
+  deckCursor = 0;
+
   canvas.width = combatArea.clientWidth;
   canvas.height = combatArea.clientHeight;
 
@@ -1196,8 +1046,6 @@ function gameOver() {
 
 function loop(timestamp) {
   let dt = timestamp - lastTime; if (dt > 100) dt = 100; lastTime = timestamp;
-  if (thunderFlash > 0) thunderFlash = Math.max(0, thunderFlash - dt);
-
   projectiles.forEach(p => { p.progress += dt / 260; });
   projectiles = projectiles.filter(p => p.progress < 1);
 
@@ -1303,15 +1151,8 @@ function draw() {
     ctx.fillText(ft.text, ft.x, ft.y);
     ctx.restore();
   });
-
-  if (thunderFlash > 0) {
-    ctx.fillStyle = `rgba(254, 240, 138, ${(thunderFlash / 350) * 0.45})`;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-  }
 }
 
-function openStudyOverlay() { document.getElementById('study-screen').classList.remove('hidden'); }
-function closeStudyOverlay() { document.getElementById('study-screen').classList.add('hidden'); }
 function toggleMute() { isMuted = !isMuted; document.getElementById('mute-btn').innerText = isMuted ? '🔇' : '🔊'; }
 function toggleFullscreen() {
   if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
