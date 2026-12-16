@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>misoup 數學科：數值煉金陣 RPG（百分數・小數・分數互轉）</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --wood-dark: #3e2723;
+    --wood-light: #5c3a21;
+    --parchment: #f4e4bc;
+    --brass: #d4af37;
+    --blood-red: #8b0000;
+    --health-green: #2e7d32;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: #1a110a;
+    color: var(--wood-dark);
+    font-family: 'Microsoft JhengHei', 'PingFang HK', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+  }
+
+  #game-container {
+    position: relative;
+    width: 1000px;
+    height: 800px;
+    flex-shrink: 0;
+    transform-origin: center center;
+    background-color: var(--wood-dark);
+    border-radius: 10px;
+    border: 8px solid var(--brass);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.8), inset 0 0 20px rgba(0,0,0,0.5);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #top-controls {
+    position: absolute; top: 10px; right: 10px; display: flex; gap: 8px; z-index: 500; pointer-events: auto;
+  }
+  .control-btn {
+    background: var(--wood-light); border: 2px solid var(--brass); color: var(--parchment);
+    border-radius: 8px; padding: 0 12px; height: 38px; font-size: 1rem; font-weight: bold; cursor: pointer;
+    display: flex; justify-content: center; align-items: center; gap: 5px;
+    box-shadow: 0 3px 0 var(--wood-dark); transition: 0.1s;
+  }
+  .control-btn:hover { background-color: #795548; }
+  .control-btn:active { transform: translateY(3px); box-shadow: none; }
+
+  .overlay-screen {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(26, 17, 10, 0.96);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    z-index: 200; backdrop-filter: blur(5px); pointer-events: auto; color: var(--parchment);
+    padding: 16px 24px; overflow-y: auto;
+  }
+  .hidden { display: none !important; }
+
+  .lobby-title { font-size: 2.15rem; color: var(--brass); text-shadow: 2px 2px 0 var(--wood-dark); margin-bottom: 4px; text-align: center; font-weight: bold; }
+  .lobby-sub { font-size: 0.95rem; margin-bottom: 16px; color: #e6d5b8; text-align: center; }
+
+  .lobby-cards { display: flex; flex-direction: column; align-items: center; gap: 11px; width: 100%; max-width: 600px; margin: 0 auto; }
+  .lobby-card {
+    background: var(--parchment); color: var(--wood-dark); border: 3px solid var(--brass);
+    border-radius: 10px; padding: 12px 16px; text-align: center; cursor: pointer;
+    box-shadow: 0 4px 0 var(--wood-light), 0 6px 10px rgba(0,0,0,0.6);
+    transition: transform 0.15s; display: flex; flex-direction: column; justify-content: space-between;
+    width: 100%;
+  }
+  .lobby-card:hover { transform: translateY(-3px); background: #fff8e7; }
+  .card-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 3px; color: var(--blood-red); }
+  .card-desc { font-size: 0.85rem; line-height: 1.35; color: var(--wood-light); margin-bottom: 8px; }
+  .card-btn { background: var(--wood-light); color: var(--parchment); padding: 6px; border-radius: 6px; font-weight: bold; font-size: 0.95rem; border: 2px solid var(--wood-dark); }
+
+  /* 轉換秘笈溫習表 */
+  #study-screen { justify-content: flex-start; padding-top: 56px; background: #1a110a; }
+  .study-wrapper {
+    width: 100%; max-width: 900px; background: var(--parchment); color: var(--wood-dark);
+    border: 4px solid var(--brass); border-radius: 12px; padding: 18px 22px;
+    overflow-y: auto; max-height: 715px;
+  }
+  .study-section {
+    background: #fff8e7; border: 2px solid var(--wood-light); border-radius: 10px;
+    padding: 14px 16px; margin-bottom: 14px;
+  }
+  .study-sec-title {
+    font-size: 1.15rem; font-weight: bold; color: var(--blood-red);
+    border-bottom: 2px dashed var(--wood-light); padding-bottom: 6px; margin-bottom: 10px;
+  }
+  .conv-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; text-align: center; }
+  .conv-table th { background: var(--wood-dark); color: var(--brass); padding: 7px; border: 1px solid var(--wood-light); }
+  .conv-table td { background: var(--parchment); padding: 6px; border: 1px solid var(--wood-light); font-weight: bold; }
+
+  #combat-area { flex: none; height: 280px; position: relative; background-color: #000; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  .wave-announcement {
+    position: absolute; top: 20%; left: 0; width: 100%; text-align: center; font-size: 3.8rem; font-weight: bold; color: var(--brass);
+    text-shadow: 4px 4px 0 #000; opacity: 0; z-index: 160; transform: scale(0.5); transition: all 0.3s;
+  }
+  .wave-announcement.show { opacity: 1; transform: scale(1); }
+
+  #control-panel { flex: 1; display: flex; flex-direction: column; background-color: var(--parchment); border-top: 6px solid var(--wood-light); box-shadow: inset 0 0 30px rgba(139, 69, 19, 0.2); z-index: 10; }
+  #summon-section { flex: none; padding: 10px 20px; display: flex; justify-content: center; align-items: center; border-bottom: 4px dashed var(--wood-light); background: rgba(92, 58, 33, 0.1); position: relative; min-height: 104px; }
+
+  .summon-btn {
+    background: var(--wood-light); border: 3px solid var(--wood-dark); border-radius: 6px;
+    color: var(--parchment); display: flex; flex-direction: column; align-items: center; justify-content: center;
+    width: 68px; height: 84px; cursor: pointer; position: relative;
+    transition: all 0.15s; box-shadow: 0 4px 0 var(--wood-dark); pointer-events: auto; overflow: hidden;
+  }
+  .summon-btn.disabled { filter: grayscale(85%); opacity: 0.65; cursor: not-allowed; }
+  .summon-btn:not(.disabled):hover { background: #795548; transform: translateY(-2px); }
+
+  .summon-icon { width: 100%; height: 100%; background-size: contain; background-position: center bottom; background-repeat: no-repeat; position: absolute; top: 0; left: 0; }
+  .summon-name { position: absolute; bottom: 0; left: 0; width: 100%; font-size: 0.75rem; font-weight: bold; background: rgba(62, 39, 35, 0.88); color: var(--parchment); text-align: center; padding: 2px 0; z-index: 2; }
+  .summon-cost { position: absolute; top: 2px; right: 2px; color: #FFF; background: var(--blood-red); padding: 1px 4px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; z-index: 2; }
+  .summon-star { position: absolute; top: 2px; left: 2px; color: #fde047; background: rgba(0,0,0,0.75); padding: 1px 4px; border-radius: 4px; font-size: 0.68rem; font-weight: bold; z-index: 2; }
+  .lock-badge { position: absolute; inset: 0; background: rgba(0,0,0,0.7); color: #ffcc00; display: flex; justify-content: center; align-items: center; font-size: 0.8rem; font-weight: bold; z-index: 5; text-align: center; }
+
+  .right-hud {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 5px; align-items: flex-end; pointer-events: auto;
+  }
+  .coin-container {
+    display: flex; align-items: center;
+    background: rgba(255,255,255,0.9); padding: 4px 12px; border-radius: 10px; border: 2px solid var(--brass);
+    box-shadow: 0 3px 0 var(--wood-light); font-size: 1.05rem; font-weight: bold; color: #b45309;
+  }
+  .repair-btn {
+    background: #15803d; color: #fff; border: 2px solid #fef08a; padding: 4px 10px; border-radius: 8px;
+    font-size: 0.8rem; font-weight: bold; cursor: pointer; box-shadow: 0 2px 0 #14532d;
+  }
+  .repair-btn:disabled { background: #6b7280; border-color: #4b5563; cursor: not-allowed; opacity: 0.7; }
+
+  .wave-badge {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+    background: var(--wood-dark); color: var(--brass); padding: 6px 14px; border-radius: 10px;
+    border: 2px solid var(--brass); font-size: 1.1rem; font-weight: bold;
+  }
+
+  #combo-bar {
+    background: #3e2723; color: #fde047; padding: 5px 18px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.95rem; font-weight: bold; border-bottom: 2px solid var(--brass);
+  }
+  .combo-fire { color: #ff6b35; text-shadow: 0 0 8px rgba(255, 107, 53, 0.8); }
+
+  /* 數值煉金轉換台 */
+  #question-section { flex: 1; padding: 12px 26px; pointer-events: auto; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+  .alchemy-stage {
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    background: #fff8e7; border: 3px solid var(--brass); border-radius: 14px;
+    padding: 14px 24px; box-shadow: 0 4px 0 var(--wood-light); margin-top: 6px;
+  }
+  .source-box {
+    background: var(--wood-dark); color: #fde047; padding: 10px 22px; border-radius: 10px;
+    border: 2px solid var(--brass); text-align: center; min-width: 170px;
+  }
+  .source-label { font-size: 0.8rem; color: #e6d5b8; margin-bottom: 2px; }
+  .source-value { font-size: 2.1rem; font-weight: bold; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; }
+
+  .arrow-badge {
+    display: flex; flex-direction: column; align-items: center; color: var(--blood-red); font-weight: bold;
+  }
+
+  /* 直式分數顯示 */
+  .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 3px; }
+  .frac-num { border-bottom: 2.5px solid currentColor; padding: 0 5px 2px; }
+  .frac-den { padding: 2px 5px 0; }
+
+  .input-wrapper { display: inline-flex; align-items: center; }
+  .inline-input {
+    font-size: 1.7rem; padding: 6px 12px; border: 3px solid var(--wood-light);
+    background: #fff; color: var(--blood-red); width: 210px; letter-spacing: 1px;
+    text-align: center; outline: none; font-weight: bold; font-family: inherit; border-radius: 8px 0 0 8px;
+  }
+  .inline-input:focus { border-color: var(--brass); background: #fffbeb; }
+  .submit-btn {
+    background: var(--health-green); border: 3px solid #1b5e20; border-left: none;
+    border-radius: 0 8px 8px 0; color: white; font-size: 1.5rem; font-weight: bold;
+    padding: 6px 18px; cursor: pointer;
+  }
+  .submit-btn:hover { background: #1b5e20; }
+
+  .quick-keypad {
+    display: flex; gap: 8px; margin-top: 8px; align-items: center;
+  }
+  .key-btn {
+    background: var(--wood-light); color: var(--parchment); border: 2px solid var(--wood-dark);
+    border-radius: 6px; padding: 3px 12px; font-size: 0.92rem; font-weight: bold; cursor: pointer;
+    box-shadow: 0 2px 0 var(--wood-dark);
+  }
+  .key-btn:hover { background: #795548; }
+  .key-btn:active { transform: translateY(2px); box-shadow: none; }
+
+  .feedback-banner { margin-top: 8px; font-size: 1.05rem; font-weight: bold; min-height: 24px; text-align: center; }
+
+  .start-btn {
+    background-color: var(--wood-light); color: var(--parchment); border: 3px solid var(--brass); padding: 12px 34px;
+    font-size: 1.3rem; font-weight: bold; border-radius: 8px; cursor: pointer; box-shadow: 0 5px 0 var(--wood-dark);
+    font-family: inherit;
+  }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+
+  <!-- 右上角按鈕列 -->
+  <div id="top-controls">
+    <button class="control-btn" onclick="openStudyOverlay()" title="查看百分數・小數・分數互轉秘笈">📖 秘笈</button>
+    <button class="control-btn" onclick="backToMathLobby()" title="返回數學模式大廳">📋 模式</button>
+    <button id="mute-btn" class="control-btn" onclick="toggleMute()" title="音效開關">🔊</button>
+    <button id="fullscreen-btn" class="control-btn" onclick="toggleFullscreen()" title="全螢幕">⛶</button>
+  </div>
+
+  <!-- 數學科模式大廳 -->
+  <div id="lobby-screen" class="overlay-screen">
+    <h1 class="lobby-title">⚗️ 數值煉金陣 RPG：百分數・小數・分數互轉 ⚗️</h1>
+    <p class="lobby-sub">動態生成題目、自動檢測約簡、連對 3 題觸發全場雷擊，守護你的城堡！</p>
+
+    <div class="lobby-cards">
+      <div class="lobby-card" onclick="startMathBattle('all')">
+        <div>
+          <div class="card-title">🌟 模式一：全能煉金大挑戰（推薦）</div>
+          <div class="card-desc">綜合整數百分數 (N%)、小數百分數 (如 12.5%、0.8%) 與分數百分數 (如 33 1/3%、12 1/2%) 雙向互轉！</div>
+        </div>
+        <div class="card-btn" style="background: #8b0000;">進入全能挑戰 ➔</div>
+      </div>
+
+      <div class="lobby-card" onclick="startMathBattle('int_pct')">
+        <div>
+          <div class="card-title">🥉 模式二：基礎整數百分數 (N%) 互轉</div>
+          <div class="card-desc">專練整數百分數（如 25%、40%、120%）與小數、最簡分數之間的快速轉換，打穩基礎！</div>
+        </div>
+        <div class="card-btn" style="background: var(--health-green);">專攻基礎整數 % ➔</div>
+      </div>
+
+      <div class="lobby-card" onclick="startMathBattle('dec_pct')">
+        <div>
+          <div class="card-title">🥈 模式三：進階小數百分數 (如 12.5%、0.4%) 互轉</div>
+          <div class="card-desc">訓練小數點向左／向右移兩位，以及化為最簡分數（如 0.5% = 1/200、37.5% = 3/8），防止看錯小數位！</div>
+        </div>
+        <div class="card-btn" style="background: #b45309;">專攻小數 % ➔</div>
+      </div>
+
+      <div class="lobby-card" onclick="startMathBattle('frac_pct')">
+        <div>
+          <div class="card-title">🥇 模式四：大師分數百分數 (如 33 1/3%、6 1/4%) 互轉</div>
+          <div class="card-desc">挑戰帶分數的百分數化為最簡分數（如 16 2/3% = 1/6、12 1/2% = 1/8），或分數化為分數百分數！</div>
+        </div>
+        <div class="card-btn" style="background: #5c3a21;">挑戰分數 % ➔</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 互轉秘笈彈窗 -->
+  <div id="study-screen" class="overlay-screen hidden">
+    <div class="study-wrapper">
+      <div class="flex flex-wrap justify-between items-center mb-3 pb-2 border-b-2 border-[#3e2723] gap-2">
+        <div>
+          <h2 class="text-xl font-bold text-[#8b0000]">📖 百分數・小數・分數 互轉核心秘笈</h2>
+          <p class="text-xs text-[#5c3a21]">熟記口訣與常見分數換算表，答題速度翻倍！</p>
+        </div>
+        <button class="control-btn" style="background:#2e7d32; height:34px; font-size:0.9rem;" onclick="closeStudyOverlay()">✕ 關閉秘笈</button>
+      </div>
+
+      <div class="study-section">
+        <div class="study-sec-title">1. 四大轉換黃金法則（輸入格式說明）</div>
+        <ul class="space-y-1.5 text-sm font-bold leading-relaxed">
+          <li>🔹 <strong>百分數 ➔ 小數：</strong>去掉「%」，小數點向<span class="text-[#8b0000]">左移 2 位</span>（即除以 100）。例：<code class="bg-amber-200 px-1 rounded">0.8% = 0.008</code>、<code class="bg-amber-200 px-1 rounded">12.5% = 0.125</code>。</li>
+          <li>🔹 <strong>小數 ➔ 百分數：</strong>小數點向<span class="text-[#8b0000]">右移 2 位</span>（即乘以 100），加上「%」。例：<code class="bg-amber-200 px-1 rounded">0.045 = 4.5%</code>。</li>
+          <li>🔹 <strong>百分數 ➔ 最簡分數：</strong>先寫成分母 100 的分數再約至最簡；若是分數百分數（如 12 1/2%），先化假分數25/2 ÷ 100 = 1/8。輸入帶分數請用空格隔開（例如：<code class="bg-amber-200 px-1 rounded">1 1/4</code>）。</li>
+          <li>🔹 <strong>分數 ➔ 百分數：</strong>將分數× 100%。若無法整除，請用帶分數百分數作答（例如：<code class="bg-amber-200 px-1 rounded">33 1/3%</code>）。</li>
+        </ul>
+      </div>
+
+      <div class="study-section mb-0">
+        <div class="study-sec-title">2. 必背常見等值換算表</div>
+        <table class="conv-table">
+          <thead>
+            <tr>
+              <th>最簡分數</th><th>小數</th><th>整數/小數百分數</th>
+              <th>最簡分數</th><th>小數 / 循環</th><th>分數百分數</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1/2</td><td>0.5</td><td>50%</td><td>1/3</td><td>0.333...</td><td>33 1/3%</td></tr>
+            <tr><td>1/4</td><td>0.25</td><td>25%</td><td>2/3</td><td>0.666...</td><td>66 2/3%</td></tr>
+            <tr><td>3/4</td><td>0.75</td><td>75%</td><td>1/6</td><td>0.166...</td><td>16 2/3%</td></tr>
+            <tr><td>1/8</td><td>0.125</td><td>12.5%</td><td>5/6</td><td>0.833...</td><td>83 1/3%</td></tr>
+            <tr><td>3/8</td><td>0.375</td><td>37.5%</td><td>1/8</td><td>0.125</td><td>12 1/2%</td></tr>
+            <tr><td>5/8</td><td>0.625</td><td>62.5%</td><td>3/8</td><td>0.375</td><td>37 1/2%</td></tr>
+            <tr><td>7/8</td><td>0.875</td><td>87.5%</td><td>1/16</td><td>0.0625</td><td>6 1/4%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 遊戲結束畫面 -->
+  <div id="game-over-screen" class="overlay-screen hidden">
+    <h1 style="font-size: 4rem; color: #ef5350; margin-bottom: 16px;">防線崩潰</h1>
+    <p id="end-stats" style="font-size: 1.8rem; margin-bottom: 30px; text-align: center;">你守住了 0 波，本次答對 0 題！</p>
+    <div style="display: flex; gap: 16px;">
+      <button class="start-btn" onclick="startMathBattle(currentMode)">🔄 重新挑戰</button>
+      <button class="start-btn" style="background: var(--wood-dark);" onclick="backToMathLobby()">📋 返回模式選單</button>
+    </div>
+  </div>
+
+  <!-- 過關畫面 -->
+  <div id="victory-screen" class="overlay-screen hidden">
+    <h1 style="color: #66bb6a; font-size: 4.8rem; text-shadow: 3px 3px 0 #000; margin-bottom: 14px;">VICTORY</h1>
+    <p style="font-size: 1.9rem; margin-bottom: 28px;">成功擊退敵軍，完成數值煉金特訓！</p>
+    <button class="start-btn" onclick="nextWave()">進軍下一波 ➔</button>
+  </div>
+
+  <!-- 上半部戰鬥畫布 -->
+  <div id="combat-area">
+    <canvas id="gameCanvas" width="984" height="280"></canvas>
+    <div class="ui-layer">
+      <div id="wave-announcer" class="wave-announcement">READY</div>
+    </div>
+  </div>
+
+  <!-- 下半部控制與數值煉金答題面板 -->
+  <div id="control-panel">
+    <div id="summon-section"></div>
+    <div id="combo-bar">
+      <span id="combo-text">🔥 連對 Combo：0（連對 2 題金幣翻倍，連對 3 題發動全場雷擊！）</span>
+      <span id="castle-tier-text">🏰 城堡防禦：Lv.1</span>
+    </div>
+    <div id="question-section"></div>
+  </div>
+</div>
+
+<script>
+const GAS_URL = "https://script.google.com/macros/s/AKfycbxo9slU8Uy_5I5ey67G6Gm5WJ2iPo0edrkwIa59iOkkZS0R74vwy75t243kGYwS1XJl/exec";
+
+function reportWrongToCloud(subject, question, answer) {
+  try {
+    const qs = new URLSearchParams({
+      action: "logWrong",
+      subject: subject,
+      question: String(question || "").slice(0, 120),
+      answer: String(answer || "").trim()
+    });
+    fetch(`${GAS_URL}?${qs.toString()}`).catch(() => {});
+  } catch (e) {}
+}
+
+// ==================== Web Audio API 戰鬥合成音效 ====================
+let isMuted = false;
+let audioCtx = null;
+function playSfx(type) {
+  if (isMuted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const rawCfg = localStorage.getItem('misoup_settings');
+    const vol = rawCfg ? ((JSON.parse(rawCfg).volume ?? 70) / 100) * 0.25 : 0.18;
+    if (vol <= 0) return;
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+
+    if (type === 'correct') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.setValueAtTime(659.25, now + 0.08);
+      osc.frequency.setValueAtTime(783.99, now + 0.16);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.start(now); osc.stop(now + 0.35);
+    } else if (type === 'wrong') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(180, now);
+      osc.frequency.linearRampToValueAtTime(110, now + 0.28);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      osc.start(now); osc.stop(now + 0.3);
+    } else if (type === 'summon') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(330, now);
+      osc.frequency.exponentialRampToValueAtTime(587.33, now + 0.15);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+      osc.start(now); osc.stop(now + 0.2);
+    } else if (type === 'heal') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(440, now);
+      osc.frequency.linearRampToValueAtTime(880, now + 0.25);
+      gain.gain.setValueAtTime(vol * 0.8, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.start(now); osc.stop(now + 0.28);
+    } else if (type === 'thunder') {
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(55, now + 0.45);
+      gain.gain.setValueAtTime(vol * 1.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+      osc.start(now); osc.stop(now + 0.45);
+    }
+  } catch (e) {}
+}
+
+// ==================== 存檔與金幣同步 ====================
+function getActiveUsername() {
+  let active = localStorage.getItem('misoup_active_user');
+  if (active && localStorage.getItem('misoup_user_' + active)) return active;
+  let fallback = 'Guest';
+  if (!localStorage.getItem('misoup_user_' + fallback)) {
+    localStorage.setItem('misoup_user_' + fallback, JSON.stringify({
+      username: fallback, coins: 0, afkCoins: 0,
+      unlocked: { mage: false, cleric: false, archer: false }, afkLevel: 0,
+      extra: { heroLevels: { swordsman: 1, defender: 1, archer: 1, cleric: 1, mage: 1, castle: 1 } }
+    }));
+  }
+  return fallback;
+}
+
+function getPlayerData() {
+  const uname = getActiveUsername();
+  const raw = localStorage.getItem('misoup_user_' + uname);
+  if (raw) { try { return JSON.parse(raw); } catch(e) {} }
+  return {
+    username: uname, coins: 0,
+    unlocked: { mage: false, cleric: false, archer: false },
+    extra: { heroLevels: { swordsman: 1, defender: 1, archer: 1, cleric: 1, mage: 1, castle: 1 } }
+  };
+}
+
+function getHeroLevels() {
+  const p = getPlayerData();
+  return (p.extra && p.extra.heroLevels) ? p.extra.heroLevels : { swordsman: 1, defender: 1, archer: 1, cleric: 1, mage: 1, castle: 1 };
+}
+
+function savePlayerData(obj) {
+  const uname = getActiveUsername();
+  obj.coins = Math.max(0, Number(obj.coins) || 0);
+  localStorage.setItem('misoup_user_' + uname, JSON.stringify(obj));
+  try {
+    if (window.parent && window.parent !== window && typeof window.parent.syncCoinsFromChild === 'function') {
+      window.parent.syncCoinsFromChild(obj.coins);
+    }
+  } catch (e) {}
+}
+
+function getPlayerCoins() { return Number(getPlayerData().coins) || 0; }
+function updatePlayerCoins(newCoins) {
+  let p = getPlayerData();
+  p.coins = Math.max(0, Number(newCoins) || 0);
+  savePlayerData(p);
+}
+
+// ==================== 數學核心引擎：分數 / 小數 / 百分數精準運算與動態題庫 ====================
+function gcd(a, b) {
+  a = Math.abs(Math.round(a));
+  b = Math.abs(Math.round(b));
+  while (b !== 0) { let t = b; b = a % b; a = t; }
+  return a || 1;
+}
+
+// 將分子分母格式化為「最簡分數 / 帶分數」字串，以及 HTML 直式分數
+function formatFractionStr(num, den) {
+  const g = gcd(num, den);
+  num = Math.round(num / g);
+  den = Math.round(den / g);
+  if (den === 1) return String(num);
+  if (num > den) {
+    const whole = Math.floor(num / den);
+    const rem = num % den;
+    return `${whole} ${rem}/${den}`;
+  }
+  return `${num}/${den}`;
+}
+
+function renderMathHTML(rawStr) {
+  const s = String(rawStr).trim();
+  const hasPct = s.endsWith('%');
+  const core = hasPct ? s.slice(0, -1).trim() : s;
+
+  // 帶分數: "12 1/2"
+  const mixedMatch = core.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+  if (mixedMatch) {
+    return `<span>${mixedMatch[1]}</span><span class="frac"><span class="frac-num">${mixedMatch[2]}</span><span class="frac-den">${mixedMatch[3]}</span></span>${hasPct ? '<span>%</span>' : ''}`;
+  }
+  // 真/假分數: "3/8"
+  const fracMatch = core.match(/^(\d+)\/(\d+)$/);
+  if (fracMatch) {
+    return `<span class="frac"><span class="frac-num">${fracMatch[1]}</span><span class="frac-den">${fracMatch[2]}</span></span>${hasPct ? '<span>%</span>' : ''}`;
+  }
+  return `<span>${s}</span>`;
+}
+
+// 精準小數轉字串（避免 JS 浮點誤差如 0.12500000000000003）
+function cleanDecimal(val) {
+  return String(Number(val.toPrecision(10)));
+}
+
+// 解析玩家輸入的分數或小數或百分數，回傳 { ok, isSimplest, value, reason }
+function evaluateStudentInput(rawInput, targetType, exactNum, exactDen) {
+  let str = String(rawInput || '').trim().replace(/％/g, '%').replace(/\s+/g, ' ');
+  if (!str) return { ok: false, reason: "請先輸入答案！" };
+
+  if (targetType === 'percent') {
+    if (!str.endsWith('%')) {
+      return { ok: false, reason: "⚠️ 題目要求轉換為「百分數」，記得在最後加上 % 符號！" };
+    }
+    str = str.slice(0, -1).trim();
+  } else {
+    if (str.endsWith('%')) {
+      return { ok: false, reason: `⚠️ 題目要求轉換為「${targetType === 'decimal' ? '小數' : '最簡分數'}」，不需要加 % 符號！` };
+    }
+  }
+
+  // 解析核心數值（支援整數、小數、真假分數、帶分數）
+  let userNum = 0, userDen = 1, isFractionFormat = false, isSimplest = true;
+
+  const mixedMatch = str.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+  const fracMatch = str.match(/^(\d+)\/(\d+)$/);
+  const numMatch = str.match(/^\d+(\.\d+)?$/);
+
+  if (mixedMatch) {
+    isFractionFormat = true;
+    const w = parseInt(mixedMatch[1], 10);
+    const n = parseInt(mixedMatch[2], 10);
+    const d = parseInt(mixedMatch[3], 10);
+    if (d === 0) return { ok: false, reason: "❌ 分母不能為 0！" };
+    if (n >= d || gcd(n, d) > 1) isSimplest = false;
+    userNum = w * d + n;
+    userDen = d;
+  } else if (fracMatch) {
+    isFractionFormat = true;
+    const n = parseInt(fracMatch[1], 10);
+    const d = parseInt(fracMatch[2], 10);
+    if (d === 0) return { ok: false, reason: "❌ 分母不能為 0！" };
+    if (n >= d || gcd(n, d) > 1) isSimplest = false;
+    userNum = n;
+    userDen = d;
+  } else if (numMatch) {
+    const val = parseFloat(str);
+    if (isNaN(val)) return { ok: false, reason: "❌ 格式不正確！" };
+    const parts = str.split('.');
+    if (parts.length === 2) {
+      const decPlaces = parts[1].length;
+      userDen = Math.pow(10, decPlaces);
+      userNum = Math.round(val * userDen);
+    } else {
+      userNum = Math.round(val);
+      userDen = 1;
+    }
+  } else {
+    return { ok: false, reason: "❌ 格式錯誤！分數請用「/」（例如 3/8 或 1 1/4），小數請用「.」" };
+  }
+
+  // 若目標是「百分數」，玩家輸入的是百分號前的數字（即實際數值 × 100）
+  // 比較 (userNum / userDen) 是否等於 (exactNum / exactDen) * (targetType === 'percent' ? 100 : 1)
+  const mult = (targetType === 'percent') ? 100 : 1;
+  const isValueEqual = Math.abs((userNum * exactDen) - (exactNum * mult * userDen)) < 1e-7;
+
+  if (!isValueEqual) {
+    return { ok: false, reason: "wrong_value" };
+  }
+
+  if (targetType === 'fraction') {
+    if (!isFractionFormat && exactDen !== 1) {
+      return { ok: false, reason: "⚠️ 題目要求轉換為「最簡分數」，請用分數形式作答（例如 3/8）！" };
+    }
+    if (isFractionFormat && !isSimplest) {
+      return { ok: false, reason: "⚠️ 數值正確，但尚未化為「最簡分數」（或未化為帶分數），請再約簡！" };
+    }
+  }
+
+  if (targetType === 'decimal' && isFractionFormat) {
+    return { ok: false, reason: "⚠️ 題目要求轉換為「小數」，請用小數形式作答！" };
+  }
+
+  if (targetType === 'percent' && isFractionFormat && !isSimplest) {
+    return { ok: false, reason: "⚠️ 百分數中的分數部分尚未約至最簡（或未化帶分數）！" };
+  }
+
+  return { ok: true };
+}
+
+// 動態題庫生成器（涵蓋整數%、小數%、分數%）
+function generateMathQuestion(mode) {
+  let effectiveMode = mode;
+  if (mode === 'all') {
+    const pool = ['int_pct', 'dec_pct', 'frac_pct'];
+    effectiveMode = pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // 1. 基礎整數百分數 (N%) <-> 小數 / 最簡分數
+  if (effectiveMode === 'int_pct') {
+    const baseDens = [2, 4, 5, 10, 20, 25, 50];
+    const den = baseDens[Math.floor(Math.random() * baseDens.length)];
+    let num = Math.floor(Math.random() * (den * 1.4)) + 1;
+    while (num % den === 0) num++; // 避免剛好整數 100%, 200%
+    const g = gcd(num, den);
+    num /= g; den /= g;
+
+    const pctVal = (num * 100) / den; // 必為整數
+    const decStr = cleanDecimal(num / den);
+    const fracStr = formatFractionStr(num, den);
+    const pctStr = `${pctVal}%`;
+
+    const directions = [
+      { fromType: '百分數', fromStr: pctStr, toType: 'fraction', toLabel: '最簡分數', ansStr: fracStr, hint: `${pctVal}% = ${pctVal}/100，約簡後得 ${fracStr}` },
+      { fromType: '百分數', fromStr: pctStr, toType: 'decimal', toLabel: '小數', ansStr: decStr, hint: `去掉 %，小數點向左移 2 位：${pctVal} ÷ 100 = ${decStr}` },
+      { fromType: '最簡分數', fromStr: fracStr, toType: 'percent', toLabel: '百分數 (%)', ansStr: pctStr, hint: `${fracStr} × 100% = ${pctStr}` },
+      { fromType: '小數', fromStr: decStr, toType: 'percent', toLabel: '百分數 (%)', ansStr: pctStr, hint: `小數點向右移 2 位並加上 %：${decStr} × 100% = ${pctStr}` }
+    ];
+    const chosen = directions[Math.floor(Math.random() * directions.length)];
+    return { ...chosen, exactNum: num, exactDen: den, tag: '🥉 整數百分數互轉' };
+  }
+
+  // 2. 進階小數百分數 (如 12.5%, 37.5%, 2.4%, 0.8%, 0.25%) <-> 小數 / 最簡分數
+  if (effectiveMode === 'dec_pct') {
+    const presets = [
+      { num: 1, den: 8 }, { num: 3, den: 8 }, { num: 5, den: 8 }, { num: 7, den: 8 },
+      { num: 1, den: 16 }, { num: 3, den: 16 }, { num: 1, den: 40 }, { num: 3, den: 40 },
+      { num: 1, den: 125 }, { num: 3, den: 125 }, { num: 6, den: 125 }, { num: 1, den: 200 },
+      { num: 3, den: 200 }, { num: 1, den: 250 }, { num: 1, den: 400 }, { num: 9, den: 8 }
+    ];
+    const pick = presets[Math.floor(Math.random() * presets.length)];
+    const { num, den } = pick;
+    const pctVal = cleanDecimal((num * 100) / den);
+    const decStr = cleanDecimal(num / den);
+    const fracStr = formatFractionStr(num, den);
+    const pctStr = `${pctVal}%`;
+
+    const directions = [
+      { fromType: '小數百分數', fromStr: pctStr, toType: 'decimal', toLabel: '小數', ansStr: decStr, hint: `小心小數點位！${pctVal}% ÷ 100 = ${decStr}` },
+      { fromType: '小數百分數', fromStr: pctStr, toType: 'fraction', toLabel: '最簡分數', ansStr: fracStr, hint: `${pctVal}% = ${pctVal}/100，分子分母同乘以10或100去小數點再約簡得 ${fracStr}` },
+      { fromType: '小數', fromStr: decStr, toType: 'percent', toLabel: '小數百分數 (%)', ansStr: pctStr, hint: `小數點向右移 2 位：${decStr} × 100% = ${pctStr}` },
+      { fromType: '最簡分數', fromStr: fracStr, toType: 'percent', toLabel: '小數百分數 (%)', ansStr: pctStr, hint: `${fracStr} = ${decStr}，再乘以 100% = ${pctStr}` }
+    ];
+    const chosen = directions[Math.floor(Math.random() * directions.length)];
+    return { ...chosen, exactNum: num, exactDen: den, tag: '🥈 小數百分數互轉' };
+  }
+
+  // 3. 大師分數百分數 (如 33 1/3%, 16 2/3%, 12 1/2%, 6 1/4%) <-> 最簡分數
+  const fracPresets = [
+    { num: 1, den: 3 }, { num: 2, den: 3 },
+    { num: 1, den: 6 }, { num: 5, den: 6 },
+    { num: 1, den: 8 }, { num: 3, den: 8 }, { num: 5, den: 8 }, { num: 7, den: 8 },
+    { num: 1, den: 12 }, { num: 5, den: 12 }, { num: 7, den: 12 },
+    { num: 1, den: 16 }, { num: 3, den: 16 },
+    { num: 1, den: 9 }, { num: 2, den: 9 }, { num: 4, den: 9 }
+  ];
+  const pick = fracPresets[Math.floor(Math.random() * fracPresets.length)];
+  const { num, den } = pick;
+  const fracStr = formatFractionStr(num, den);
+  // 百分數值 = (num * 100) / den
+  const pctFracStr = `${formatFractionStr(num * 100, den)}%`;
+
+  const directions = [
+    { fromType: '分數百分數', fromStr: pctFracStr, toType: 'fraction', toLabel: '最簡分數', ansStr: fracStr, hint: `先將 ${pctFracStr.slice(0,-1)} 化為假分數，再除以 100（即乘以 1/100），約簡得 ${fracStr}` },
+    { fromType: '最簡分數', fromStr: fracStr, toType: 'percent', toLabel: '分數百分數 (%)', ansStr: pctFracStr, hint: `${fracStr} × 100% = ${num * 100}/${den}% = ${pctFracStr}` }
+  ];
+  const chosen = directions[Math.floor(Math.random() * directions.length)];
+  return { ...chosen, exactNum: num, exactDen: den, tag: '🥇 分數百分數互轉' };
+}
+
+// ==================== 答題與介面互動 ====================
+let currentMode = 'all';
+let currentQuestion = {};
+let wrongAttempts = 0, correctStreak = 0;
+
+function loadNextQuestion() {
+  wrongAttempts = 0;
+  currentQuestion = generateMathQuestion(currentMode);
+
+  const qSection = document.getElementById('question-section');
+  qSection.innerHTML = `
+    <div style="display:flex; align-items:center; gap:10px; font-size:0.9rem; font-weight:bold; color:#5c3a21;">
+      <span style="background:#3e2723; color:#d4af37; padding:2px 10px; border-radius:6px;">${currentQuestion.tag}</span>
+      <span>請將左方的「${currentQuestion.fromType}」轉換為「${currentQuestion.toLabel}」</span>
+    </div>
+
+    <div class="alchemy-stage">
+      <div class="source-box">
+        <div class="source-label">題目數值（${currentQuestion.fromType}）</div>
+        <div class="source-value">${renderMathHTML(currentQuestion.fromStr)}</div>
+      </div>
+
+      <div class="arrow-badge">
+        <span style="font-size:0.82rem;">化為 ${currentQuestion.toLabel}</span>
+        <span style="font-size:1.8rem; line-height:1;">➔</span>
+      </div>
+
+      <div>
+        <div class="input-wrapper">
+          <input type="text" id="answer-input" class="inline-input" placeholder="輸入${currentQuestion.toLabel}..." autocomplete="off" onkeypress="if(event.key==='Enter') submitMathAnswer()">
+          <button class="submit-btn" onclick="submitMathAnswer()">➔</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="quick-keypad">
+      <span class="text-xs font-bold text-[#5c3a21]">快捷符號：</span>
+      <button type="button" class="key-btn" onclick="insertSymbol('/')">／ (分數線)</button>
+      <button type="button" class="key-btn" onclick="insertSymbol(' ')">␣ (帶分數空格)</button>
+      <button type="button" class="key-btn" onclick="insertSymbol('.')">． (小數點)</button>
+      <button type="button" class="key-btn" onclick="insertSymbol('%')">％ (百分號)</button>
+    </div>
+
+    <div id="answer-feedback" class="feedback-banner"></div>
+  `;
+
+  setTimeout(() => {
+    const inp = document.getElementById('answer-input');
+    if (inp) inp.focus();
+  }, 50);
+}
+
+function insertSymbol(sym) {
+  const inp = document.getElementById('answer-input');
+  if (!inp || inp.disabled) return;
+  const start = inp.selectionStart || inp.value.length;
+  const end = inp.selectionEnd || inp.value.length;
+  inp.value = inp.value.slice(0, start) + sym + inp.value.slice(end);
+  inp.focus();
+  inp.setSelectionRange(start + sym.length, start + sym.length);
+}
+
+function triggerThunderStrike() {
+  playSfx('thunder');
+  thunderFlash = 350;
+  let hitCount = 0;
+  entities.forEach(e => {
+    if (e.team === 1 && e.state !== 'dead') {
+      e.takeDamage(35, 1);
+      addFloatingText(e.x, e.y - 42, "⚡ -35", "#fde047");
+      hitCount++;
+    }
+  });
+  if (hitCount > 0) {
+    addFloatingText(canvas.width / 2, 65, "⚡ 連對 3 題！全場天雷轟擊！", "#fde047");
+  }
+}
+
+function submitMathAnswer() {
+  if (gameState !== 'PLAYING') return;
+  const input = document.getElementById('answer-input');
+  const fb = document.getElementById('answer-feedback');
+  if (!input) return;
+
+  const evalRes = evaluateStudentInput(input.value, currentQuestion.toType, currentQuestion.exactNum, currentQuestion.exactDen);
+
+  if (evalRes.ok) {
+    playSfx('correct');
+    score++;
+    correctStreak++;
+    updateComboHUD();
+    let reward = correctStreak >= 2 ? 2 : 1;
+    updatePlayerCoins(getPlayerCoins() + reward);
+    updateSummonButtonsUI();
+
+    if (correctStreak > 0 && correctStreak % 3 === 0) {
+      triggerThunderStrike();
+    }
+
+    input.disabled = true;
+    fb.style.color = '#2e7d32';
+    fb.innerText = `✅ 完全正確！${currentQuestion.fromStr} = ${currentQuestion.ansStr} (+${reward} 🪙)`;
+    setTimeout(loadNextQuestion, 750);
+  } else if (evalRes.reason !== "wrong_value") {
+    // 格式或未約簡提醒（不扣連勝，直接提醒修改）
+    fb.style.color = '#b45309';
+    fb.innerText = evalRes.reason;
+    input.focus();
+  } else {
+    // 數值計算錯誤
+    playSfx('wrong');
+    correctStreak = 0;
+    updateComboHUD();
+    wrongAttempts++;
+    reportWrongToCloud("數學科(百分數互轉)", `${currentQuestion.fromStr} ➔ ${currentQuestion.toLabel}`, currentQuestion.ansStr);
+    spawnEnemyMonster();
+    fb.style.color = '#8b0000';
+
+    if (wrongAttempts === 1) {
+      fb.innerText = `❌ 計算有誤！提示：${currentQuestion.hint.split('得')[0].split('=')[0]}... 請再試一次！`;
+      input.style.backgroundColor = '#FFEBEE';
+      setTimeout(() => { input.style.backgroundColor = '#fff'; input.focus(); }, 350);
+    } else if (wrongAttempts === 2) {
+      fb.innerText = `❌ 還是不對喔！完整步驟提示：${currentQuestion.hint}`;
+      input.style.backgroundColor = '#FFEBEE';
+      setTimeout(() => { input.style.backgroundColor = '#fff'; input.focus(); }, 350);
+    } else {
+      fb.innerText = `❌ 已錯 3 次，正確答案是：【 ${currentQuestion.ansStr} 】，即將進入下一題...`;
+      input.value = currentQuestion.ansStr;
+      input.disabled = true;
+      setTimeout(loadNextQuestion, 2000);
+    }
+  }
+}
+
+// ==================== 螢幕自動縮放 ====================
+function scaleGameContainer() {
+  const container = document.getElementById('game-container');
+  if (!container) return;
+  const scale = Math.min(window.innerWidth / 1000, window.innerHeight / 800);
+  container.style.transform = `scale(${scale})`;
+}
+window.addEventListener('resize', scaleGameContainer);
+scaleGameContainer();
+
+// ==================== RPG 塔防戰鬥引擎 ====================
+let gameState = 'START';
+let wave = 1, score = 0;
+let baseMaxHp = 500, baseHp = 500;
+let enemyBaseMaxHp = 100, enemyBaseHp = 100;
+let isWaveClearing = false;
+let animationId, lastTime = 0, entities = [], projectiles = [], floatingTexts = [];
+let enemySpawnTimer = 0, currentBgKey = 'bg1', thunderFlash = 0;
+
+function addFloatingText(x, y, text, color) {
+  floatingTexts.push({ x, y, text, color, life: 1.0 });
+}
+
+function spawnProjectile(x, y, targetX, targetY, type) {
+  projectiles.push({ x, y, startX: x, startY: y, targetX, targetY, type, progress: 0 });
+}
+
+function updateComboHUD() {
+  const cEl = document.getElementById('combo-text');
+  if (cEl) {
+    if (correctStreak >= 2) {
+      cEl.innerHTML = `<span class="combo-fire">🔥 連對 ${correctStreak} Combo！（金幣 x2 生效中，每 3 連對發動天雷！）</span>`;
+    } else {
+      cEl.innerText = `🔥 連對 Combo：${correctStreak}（連對 2 題金幣翻倍，連對 3 題發動全場雷擊！）`;
+    }
+  }
+  const castleLv = getHeroLevels().castle || 1;
+  const kEl = document.getElementById('castle-tier-text');
+  if (kEl) {
+    let badge = castleLv >= 5 ? '✨ 滿星聖光護盾' : (castleLv >= 3 ? '🚩 皇家戰旗' : `Lv.${castleLv}`);
+    kEl.innerText = `🏰 城堡防禦：${badge}`;
+  }
+}
+
+const loadedSprites = {};
+const spriteData = {
+  'bg1': 'https://pmath-lab.github.io/2dbattle/bg1.jpg',
+  'bg2': 'https://pmath-lab.github.io/2dbattle/bg2.jpg',
+  'bg3': 'https://pmath-lab.github.io/2dbattle/bg3.jpg',
+  'castle_a': 'https://pmath-lab.github.io/2dbattle/castle_a.png',
+  'castle_b': 'https://pmath-lab.github.io/2dbattle/castle_b.png',
+  'swordsman': 'https://pmath-lab.github.io/2dbattle/so1.png',
+  'archer': 'https://pmath-lab.github.io/2dbattle/so2.png',
+  'cleric': 'https://pmath-lab.github.io/2dbattle/so3.png',
+  'defender': 'https://pmath-lab.github.io/2dbattle/so4.png',
+  'mage': 'https://pmath-lab.github.io/2dbattle/so5.png',
+  'mo1': 'https://pmath-lab.github.io/2dbattle/mo1.png',
+  'mo2': 'https://pmath-lab.github.io/2dbattle/mo2.png'
+};
+for (const [key, url] of Object.entries(spriteData)) {
+  loadedSprites[key] = new Image();
+  loadedSprites[key].src = url;
+}
+
+const CLASSES = {
+  'swordsman': { classKey: 'swordsman', name: '劍士', cost: 1, hp: 50, dmg: 10, range: 40, speed: 40, atkSpeed: 1500, color: '#e67e22', size: 1.0, defaultUnlocked: true },
+  'defender': { classKey: 'defender', name: '盾戰士', cost: 1, hp: 120, dmg: 0, range: 35, speed: 25, atkSpeed: 2250, color: '#7f8c8d', size: 1.1, defaultUnlocked: true },
+  'archer': { classKey: 'archer', name: '弓手', cost: 1, hp: 30, dmg: 12, range: 160, speed: 45, atkSpeed: 1575, color: '#27ae60', size: 0.9, defaultUnlocked: false, projType: 'arrow' },
+  'cleric': { classKey: 'cleric', name: '牧師', cost: 1, hp: 40, dmg: 15, range: 120, speed: 35, atkSpeed: 2600, color: '#f1c40f', size: 0.9, defaultUnlocked: false, isHealer: true, projType: 'healWave' },
+  'mage': { classKey: 'mage', name: '法師', cost: 1, hp: 35, dmg: 20, range: 130, speed: 30, atkSpeed: 2500, color: '#9b59b6', size: 1.0, defaultUnlocked: false, isFrost: true, projType: 'iceOrb' }
+};
+
+const ENEMY_TYPES = [
+  { name: '初級小怪', classKey: 'mo1', hp: 35, dmg: 6, range: 40, speed: 20, atkSpeed: 1650, color: '#2ecc71', size: 0.85 },
+  { name: '高級小怪', classKey: 'mo2', hp: 90, dmg: 14, range: 45, speed: 15, atkSpeed: 1950, color: '#e67e22', size: 1.15 }
+];
+
+class Entity {
+  constructor(x, y, team, config, starLv = 1) {
+    this.x = x; this.y = y; this.team = team; this.config = config;
+    this.starLv = starLv;
+    const starMult = team === 0 ? (1 + (starLv - 1) * 0.2) : 1;
+    this.maxHp = config.hp * starMult * (team === 1 ? (1 + (wave-1)*0.2) : 1);
+    this.hp = this.maxHp;
+    this.dmg = config.dmg * starMult * (team === 1 ? (1 + (wave-1)*0.1) : 1);
+    this.width = 30 * (config.size || 1); this.height = 40 * (config.size || 1);
+    this.range = config.range; this.baseSpeed = config.speed; this.atkSpeed = config.atkSpeed;
+    this.state = 'walk'; this.attackTimer = 0; this.healTimer = 0; this.slowTimer = 0;
+    this.hitFlash = 0; this.knockbackX = 0;
+    this.target = null; this.color = config.color;
+  }
+  draw(ctx) {
+    if (this.state === 'dead') return;
+    ctx.save(); ctx.translate(this.x + this.knockbackX, this.y);
+    const img = loadedSprites[this.config.classKey];
+    if (img && img.complete && img.naturalWidth) {
+      let drawW = this.width * 1.5; let drawH = drawW * (img.naturalHeight / img.naturalWidth);
+      if (this.hitFlash > 0) ctx.filter = 'brightness(2.5)';
+      ctx.drawImage(img, -drawW / 2, -drawH + 10, drawW, drawH);
+      ctx.filter = 'none';
+
+      const barW = 36, barH = 5, barY = -drawH - 2;
+      ctx.fillStyle = "rgba(0,0,0,0.75)";
+      ctx.fillRect(-barW / 2 - 1, barY - 1, barW + 2, barH + 2);
+      const hpRatio = Math.max(0, this.hp / this.maxHp);
+      ctx.fillStyle = this.team === 0 ? (hpRatio > 0.4 ? "#22c55e" : "#eab308") : "#ef4444";
+      ctx.fillRect(-barW / 2, barY, barW * hpRatio, barH);
+
+      if (this.slowTimer > 0) {
+        ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
+        ctx.beginPath();
+        ctx.arc(0, -drawH / 2 + 5, drawW * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (this.config.isHealer) {
+        ctx.strokeStyle = "rgba(74, 222, 128, 0.45)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 6, 45, 14, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else {
+      ctx.fillStyle = this.color; ctx.fillRect(-this.width/2, -this.height, this.width, this.height);
+    }
+    ctx.restore();
+  }
+  update(dt) {
+    if (this.state === 'dead') return;
+    if (this.attackTimer > 0) this.attackTimer -= dt;
+    if (this.slowTimer > 0) this.slowTimer = Math.max(0, this.slowTimer - dt);
+    if (this.hitFlash > 0) this.hitFlash = Math.max(0, this.hitFlash - dt);
+    if (Math.abs(this.knockbackX) > 0.1) this.knockbackX *= 0.82; else this.knockbackX = 0;
+
+    if (this.team === 0 && this.config.isHealer) {
+      this.healTimer += dt;
+      if (this.healTimer >= 2400) {
+        this.healTimer = 0;
+        let healedAny = false;
+        entities.forEach(ally => {
+          if (ally.team === 0 && ally.state !== 'dead' && ally.hp < ally.maxHp && Math.abs(ally.x - this.x) <= 130) {
+            const healAmt = Math.round(14 * (1 + (this.starLv - 1) * 0.25));
+            ally.hp = Math.min(ally.maxHp, ally.hp + healAmt);
+            spawnProjectile(this.x, this.y - 20, ally.x, ally.y - 20, 'healWave');
+            addFloatingText(ally.x, ally.y - 35, `+${healAmt} HP`, "#4ade80");
+            healedAny = true;
+          }
+        });
+        if (healedAny) playSfx('heal');
+      }
+    }
+
+    let enemies = entities.filter(e => e.team !== this.team && e.state !== 'dead');
+    let closestDist = Infinity, newTarget = null;
+    enemies.forEach(enemy => {
+      let d = Math.abs(enemy.x - this.x);
+      if (d < closestDist) { closestDist = d; newTarget = enemy; }
+    });
+    if (newTarget) this.target = newTarget;
+    else {
+      let targetBaseHp = this.team === 0 ? enemyBaseHp : baseHp;
+      this.target = targetBaseHp > 0 ? { isBase: true, x: this.team === 0 ? canvas.width - 80 : 80, y: this.y } : null;
+    }
+    if (this.target) {
+      let targetX = this.target.isBase ? (this.team === 0 ? canvas.width - 80 : 80) : this.target.x;
+      let dx = targetX - this.x;
+      const effectiveSpeed = this.slowTimer > 0 ? this.baseSpeed * 0.6 : this.baseSpeed;
+      if (Math.abs(dx) <= this.range) {
+        this.state = 'attack';
+        if (this.attackTimer <= 0) this.performAttack();
+      } else {
+        this.state = 'walk';
+        this.x = Math.max(80, Math.min(canvas.width - 80, this.x + (dx > 0 ? 1 : -1) * effectiveSpeed * (dt / 1000)));
+      }
+    }
+  }
+  performAttack() {
+    this.attackTimer = this.slowTimer > 0 ? this.atkSpeed * 1.4 : this.atkSpeed;
+    const tx = this.target.isBase ? (this.team === 0 ? canvas.width - 60 : 60) : this.target.x;
+    const ty = this.target.isBase ? this.y - 20 : this.target.y - 20;
+    if (this.config.projType) {
+      spawnProjectile(this.x, this.y - 22, tx, ty, this.config.projType);
+    }
+
+    if (this.target.isBase) {
+      if (this.team === 0 && enemyBaseHp > 0) {
+        enemyBaseHp -= this.dmg;
+        if (enemyBaseHp <= 0) { enemyBaseHp = 0; triggerWaveClear(); }
+      } else if (this.team === 1) {
+        baseHp -= this.dmg;
+        if (baseHp <= 0) gameOver();
+      }
+    } else {
+      this.target.takeDamage(this.dmg, this.team === 0 ? 1 : -1);
+      if (this.team === 0 && this.config.isFrost && this.target.state !== 'dead') {
+        this.target.slowTimer = 3000;
+        addFloatingText(this.target.x, this.target.y - 38, "❄️ 減速", "#38bdf8");
+      }
+    }
+  }
+  takeDamage(amount, pushDir = 0) {
+    if (this.state === 'dead' || amount <= 0) return;
+    this.hp -= amount;
+    this.hitFlash = 140;
+    if (pushDir !== 0) this.knockbackX = pushDir * 6;
+    if (this.hp <= 0) { this.hp = 0; this.state = 'dead'; }
+  }
+}
+
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const combatArea = document.getElementById('combat-area');
+const summonSection = document.getElementById('summon-section');
+
+function initSummonButtons() {
+  summonSection.innerHTML = `<div class="wave-badge">第 ${wave} 波</div>`;
+  const btnContainer = document.createElement('div');
+  btnContainer.style.display = 'flex'; btnContainer.style.gap = '12px'; btnContainer.style.justifyContent = 'center';
+
+  let pData = getPlayerData();
+  let unlockedMap = pData.unlocked || { mage: false, cleric: false, archer: false };
+  const levels = getHeroLevels();
+
+  for (const key of Object.keys(CLASSES)) {
+    const cls = CLASSES[key];
+    let isUnlocked = cls.defaultUnlocked || unlockedMap[key];
+    const star = levels[key] || 1;
+    const btn = document.createElement('div');
+    btn.className = `summon-btn ${!isUnlocked ? 'disabled' : ''}`;
+    btn.id = `summon-${key}`;
+    btn.onclick = () => {
+      if (isUnlocked) summonAlly(key);
+      else alert('此角色尚未解鎖！請前往主頁大廳的「商店 (Shop)」購買。');
+    };
+    btn.innerHTML = `
+      <div class="summon-icon" style="background-image:url('${spriteData[cls.classKey]}');"></div>
+      <div class="summon-star">⭐${star}</div>
+      <div class="summon-name">${cls.name}</div>
+      <div class="summon-cost">1 🪙</div>
+      ${!isUnlocked ? '<div class="lock-badge">🔒 鎖定</div>' : ''}
+    `;
+    btnContainer.appendChild(btn);
+  }
+  summonSection.appendChild(btnContainer);
+
+  const rightHud = document.createElement('div');
+  rightHud.className = 'right-hud';
+  rightHud.innerHTML = `
+    <div class="coin-container">🪙 金幣: <span id="coin-text" style="margin-left: 5px;">${getPlayerCoins()}</span></div>
+    <button id="repair-castle-btn" class="repair-btn" onclick="repairMyCastle()">🏰 修城 +100HP (2🪙)</button>
+  `;
+  summonSection.appendChild(rightHud);
+  updateSummonButtonsUI();
+  updateComboHUD();
+}
+
+function updateSummonButtonsUI() {
+  let coins = getPlayerCoins();
+  let pData = getPlayerData();
+  let unlockedMap = pData.unlocked || { mage: false, cleric: false, archer: false };
+  for (const key of Object.keys(CLASSES)) {
+    const cls = CLASSES[key];
+    let isUnlocked = cls.defaultUnlocked || unlockedMap[key];
+    const btn = document.getElementById(`summon-${key}`);
+    if (btn) btn.classList.toggle('disabled', !isUnlocked || coins < 1);
+  }
+  const coinText = document.getElementById('coin-text');
+  if (coinText) coinText.innerText = coins;
+
+  const repairBtn = document.getElementById('repair-castle-btn');
+  if (repairBtn) {
+    repairBtn.disabled = (coins < 2 || baseHp >= baseMaxHp || gameState !== 'PLAYING');
+  }
+}
+
+function repairMyCastle() {
+  let coins = getPlayerCoins();
+  if (coins < 2 || baseHp >= baseMaxHp || gameState !== 'PLAYING') return;
+  updatePlayerCoins(coins - 2);
+  baseHp = Math.min(baseMaxHp, baseHp + 100);
+  playSfx('heal');
+  addFloatingText(65, canvas.height * 0.55, "+100 城堡HP", "#4ade80");
+  updateSummonButtonsUI();
+}
+
+function summonAlly(classKey) {
+  let coins = getPlayerCoins();
+  if (coins >= 1 && gameState === 'PLAYING') {
+    updatePlayerCoins(coins - 1);
+    playSfx('summon');
+    updateSummonButtonsUI();
+    const starLv = getHeroLevels()[classKey] || 1;
+    let spawnY = (canvas.height * 0.75) + 15 + (Math.random() * 50 - 25);
+    entities.push(new Entity(90, spawnY, 0, CLASSES[classKey], starLv));
+  }
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.altKey && ['1','2','3','4','5'].includes(e.key)) {
+    const keys = Object.keys(CLASSES);
+    const key = keys[Number(e.key) - 1];
+    if (key) {
+      const pData = getPlayerData();
+      const unlockedMap = pData.unlocked || {};
+      if (CLASSES[key].defaultUnlocked || unlockedMap[key]) summonAlly(key);
+    }
+  }
+});
+
+function spawnEnemyMonster() {
+  let allyCount = entities.filter(e => e.team === 0 && e.state !== 'dead').length;
+  let enemyCount = entities.filter(e => e.team === 1 && e.state !== 'dead').length;
+  if (enemyCount <= allyCount + 1) {
+    let typeIndex = (wave >= 3 && Math.random() > 0.5) ? 1 : 0;
+    let spawnY = (canvas.height * 0.75) + 15 + (Math.random() * 50 - 25);
+    entities.push(new Entity(canvas.width - 90, spawnY, 1, ENEMY_TYPES[typeIndex]));
+  }
+}
+
+function startMathBattle(mode) {
+  currentMode = mode;
+  document.getElementById('lobby-screen').classList.add('hidden');
+  document.getElementById('game-over-screen').classList.add('hidden');
+  document.getElementById('victory-screen').classList.add('hidden');
+
+  canvas.width = combatArea.clientWidth;
+  canvas.height = combatArea.clientHeight;
+
+  const castleLv = getHeroLevels().castle || 1;
+  baseMaxHp = 500 + (castleLv - 1) * 100;
+
+  gameState = 'PLAYING';
+  wave = 1; score = 0; correctStreak = 0;
+  entities = []; projectiles = []; floatingTexts = [];
+
+  initSummonButtons();
+  loadNextQuestion();
+  startWave();
+  lastTime = performance.now();
+  if (!animationId) loop(lastTime);
+}
+
+function backToMathLobby() {
+  gameState = 'START';
+  document.getElementById('game-over-screen').classList.add('hidden');
+  document.getElementById('victory-screen').classList.add('hidden');
+  document.getElementById('lobby-screen').classList.remove('hidden');
+}
+
+function startWave() {
+  currentBgKey = `bg${((wave - 1) % 3) + 1}`;
+  isWaveClearing = false;
+  enemyBaseMaxHp = 100 + (wave - 1) * 50;
+  enemyBaseHp = enemyBaseMaxHp;
+  baseHp = baseMaxHp;
+  updateSummonButtonsUI();
+  spawnEnemyMonster();
+}
+
+function triggerWaveClear() {
+  if (isWaveClearing) return;
+  isWaveClearing = true; enemyBaseHp = 0;
+  entities.forEach(e => { if (e.team === 1) e.state = 'dead'; });
+  setTimeout(() => { if (gameState === 'PLAYING') document.getElementById('victory-screen').classList.remove('hidden'); }, 1200);
+}
+
+function nextWave() {
+  document.getElementById('victory-screen').classList.add('hidden');
+  wave++;
+  entities = []; projectiles = []; floatingTexts = [];
+  initSummonButtons();
+  const announcer = document.getElementById('wave-announcer');
+  announcer.innerText = `WAVE ${wave}`; announcer.classList.add('show');
+  setTimeout(() => { announcer.classList.remove('show'); startWave(); }, 1200);
+}
+
+function gameOver() {
+  gameState = 'GAMEOVER';
+  document.getElementById('end-stats').innerText = `你守住了 ${wave - 1} 波，本次答對 ${score} 題！`;
+  document.getElementById('game-over-screen').classList.remove('hidden');
+}
+
+function loop(timestamp) {
+  let dt = timestamp - lastTime; if (dt > 100) dt = 100; lastTime = timestamp;
+  if (thunderFlash > 0) thunderFlash = Math.max(0, thunderFlash - dt);
+
+  projectiles.forEach(p => { p.progress += dt / 260; });
+  projectiles = projectiles.filter(p => p.progress < 1);
+
+  floatingTexts.forEach(ft => { ft.y -= dt * 0.03; ft.life -= dt / 1000; });
+  floatingTexts = floatingTexts.filter(ft => ft.life > 0);
+
+  if (gameState === 'PLAYING') {
+    enemySpawnTimer += dt;
+    if (enemySpawnTimer >= 12000 && !isWaveClearing) {
+      enemySpawnTimer = 0;
+      spawnEnemyMonster();
+    }
+    entities.forEach(e => e.update(dt));
+    updateSummonButtonsUI();
+  }
+  draw();
+  animationId = requestAnimationFrame(loop);
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const bgImg = loadedSprites[currentBgKey];
+  if (bgImg && bgImg.complete && bgImg.naturalWidth) ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+
+  const groundY = canvas.height * 0.75;
+  const castleLv = getHeroLevels().castle || 1;
+  const castleA = loadedSprites['castle_a'];
+  if (castleA && castleA.complete && castleA.naturalWidth) {
+    const w = 160, h = w * (castleA.naturalHeight / castleA.naturalWidth);
+    ctx.drawImage(castleA, -w/2, groundY - h + 10, w, h);
+
+    if (castleLv >= 3) {
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(36, groundY - h - 18, 26, 16);
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(36, groundY - h - 18, 26, 16);
+      ctx.beginPath(); ctx.moveTo(36, groundY - h - 18); ctx.lineTo(36, groundY - h + 10); ctx.stroke();
+    }
+    if (castleLv >= 5) {
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.75)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(10, groundY - h * 0.4, 85, -Math.PI * 0.45, Math.PI * 0.25);
+      ctx.stroke();
+    }
+  }
+  const castleB = loadedSprites['castle_b'];
+  if (castleB && castleB.complete && castleB.naturalWidth) {
+    const w = 160, h = w * (castleB.naturalHeight / castleB.naturalWidth);
+    ctx.drawImage(castleB, canvas.width - w/2, groundY - h + 10, w, h);
+  }
+
+  ctx.fillStyle = "rgba(0,0,0,0.7)";
+  ctx.fillRect(8, groundY + 14, 68, 8);
+  ctx.fillStyle = "#22c55e";
+  ctx.fillRect(9, groundY + 15, 66 * Math.max(0, baseHp / baseMaxHp), 6);
+
+  ctx.fillStyle = "rgba(0,0,0,0.7)";
+  ctx.fillRect(canvas.width - 76, groundY + 14, 68, 8);
+  ctx.fillStyle = "#ef4444";
+  ctx.fillRect(canvas.width - 75, groundY + 15, 66 * Math.max(0, enemyBaseHp / enemyBaseMaxHp), 6);
+
+  ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "#FFF";
+  ctx.strokeText(Math.max(0, Math.ceil(baseHp)), 42, groundY + 38);
+  ctx.fillStyle = "#000"; ctx.fillText(Math.max(0, Math.ceil(baseHp)), 42, groundY + 38);
+  ctx.strokeText(Math.max(0, Math.ceil(enemyBaseHp)), canvas.width - 42, groundY + 38);
+  ctx.fillStyle = "#000"; ctx.fillText(Math.max(0, Math.ceil(enemyBaseHp)), canvas.width - 42, groundY + 38);
+
+  entities.filter(e => e.state !== 'dead').sort((a, b) => a.y - b.y).forEach(e => e.draw(ctx));
+
+  projectiles.forEach(p => {
+    const curX = p.startX + (p.targetX - p.startX) * p.progress;
+    const arcY = Math.sin(p.progress * Math.PI) * 24;
+    const curY = p.startY + (p.targetY - p.startY) * p.progress - arcY;
+    ctx.save();
+    if (p.type === 'arrow') {
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(curX - 10, curY); ctx.lineTo(curX + 10, curY); ctx.stroke();
+    } else if (p.type === 'iceOrb') {
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath(); ctx.arc(curX, curY, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#e0f2fe";
+      ctx.beginPath(); ctx.arc(curX, curY, 3, 0, Math.PI * 2); ctx.fill();
+    } else if (p.type === 'healWave') {
+      ctx.strokeStyle = "#4ade80";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(curX, curY, 9, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  });
+
+  floatingTexts.forEach(ft => {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, ft.life);
+    ctx.font = "bold 14px sans-serif";
+    ctx.textAlign = "center";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#000";
+    ctx.strokeText(ft.text, ft.x, ft.y);
+    ctx.fillStyle = ft.color;
+    ctx.fillText(ft.text, ft.x, ft.y);
+    ctx.restore();
+  });
+
+  if (thunderFlash > 0) {
+    ctx.fillStyle = `rgba(254, 240, 138, ${(thunderFlash / 350) * 0.45})`;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+}
+
+function openStudyOverlay() { document.getElementById('study-screen').classList.remove('hidden'); }
+function closeStudyOverlay() { document.getElementById('study-screen').classList.add('hidden'); }
+function toggleMute() { isMuted = !isMuted; document.getElementById('mute-btn').innerText = isMuted ? '🔇' : '🔊'; }
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen();
+}
+</script>
+</body>
+</html>
