@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>misoup 數學科：數值煉金陣 RPG（全特效進化版）</title>
+<title>misoup 數學科：數值煉金陣 RPG v4（全特效進化版）</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
   :root {
@@ -45,13 +45,36 @@
     flex-direction: column;
   }
 
+  /* 畫面震動特效 (CRIT / Boss / 隕石必殺技) */
+  @keyframes screenShake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-6px, 4px); }
+    40% { transform: translate(6px, -4px); }
+    60% { transform: translate(-4px, -3px); }
+    80% { transform: translate(4px, 3px); }
+  }
+  .shake { animation: screenShake 0.28s ease-in-out; }
+
+  /* 科際快速切換浮動列 (#20) */
+  #quick-dock {
+    position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; z-index: 500; pointer-events: auto;
+  }
+  .dock-btn {
+    background: rgba(62, 39, 35, 0.92); border: 2px solid var(--brass); color: var(--parchment);
+    border-radius: 8px; padding: 0 10px; height: 34px; font-size: 0.85rem; font-weight: bold; cursor: pointer;
+    display: flex; align-items: center; gap: 4px; box-shadow: 0 2px 0 #1a110a; transition: 0.1s;
+    text-decoration: none;
+  }
+  .dock-btn:hover { background: #795548; transform: translateY(-1px); }
+  .dock-btn.active { background: #1e40af; border-color: #fde047; color: #fff; }
+
   #top-controls {
-    position: absolute; top: 10px; right: 10px; display: flex; gap: 8px; z-index: 500; pointer-events: auto;
+    position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; z-index: 500; pointer-events: auto;
   }
   .control-btn {
     background: var(--wood-light); border: 2px solid var(--brass); color: var(--parchment);
-    border-radius: 8px; padding: 0 12px; height: 38px; font-size: 1rem; font-weight: bold; cursor: pointer;
-    display: flex; justify-content: center; align-items: center; gap: 5px;
+    border-radius: 8px; padding: 0 10px; height: 34px; font-size: 0.9rem; font-weight: bold; cursor: pointer;
+    display: flex; justify-content: center; align-items: center; gap: 4px;
     box-shadow: 0 3px 0 var(--wood-dark); transition: 0.1s;
   }
   .control-btn:hover { background-color: #795548; }
@@ -62,25 +85,25 @@
     background: rgba(26, 17, 10, 0.96);
     display: flex; flex-direction: column; justify-content: center; align-items: center;
     z-index: 200; backdrop-filter: blur(5px); pointer-events: auto; color: var(--parchment);
-    padding: 16px 24px; overflow-y: auto;
+    padding: 52px 24px 16px; overflow-y: auto;
   }
   .hidden { display: none !important; }
 
-  .lobby-title { font-size: 2.15rem; color: var(--brass); text-shadow: 2px 2px 0 var(--wood-dark); margin-bottom: 4px; text-align: center; font-weight: bold; }
-  .lobby-sub { font-size: 0.95rem; margin-bottom: 16px; color: #e6d5b8; text-align: center; }
+  .lobby-title { font-size: 2rem; color: var(--brass); text-shadow: 2px 2px 0 var(--wood-dark); margin-bottom: 4px; text-align: center; font-weight: bold; }
+  .lobby-sub { font-size: 0.9rem; margin-bottom: 12px; color: #e6d5b8; text-align: center; }
 
-  .lobby-cards { display: flex; flex-direction: column; align-items: center; gap: 11px; width: 100%; max-width: 580px; margin: 0 auto; }
+  .lobby-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; max-width: 780px; margin: 0 auto; }
   .lobby-card {
     background: var(--parchment); color: var(--wood-dark); border: 3px solid var(--brass);
-    border-radius: 10px; padding: 12px 16px; text-align: center; cursor: pointer;
+    border-radius: 10px; padding: 11px 14px; text-align: center; cursor: pointer;
     box-shadow: 0 4px 0 var(--wood-light), 0 6px 10px rgba(0,0,0,0.6);
     transition: transform 0.15s; display: flex; flex-direction: column; justify-content: space-between;
-    width: 100%;
   }
-  .lobby-card:hover { transform: translateY(-3px); background: #fff8e7; }
-  .card-title { font-size: 1.2rem; font-weight: bold; margin-bottom: 3px; color: var(--math-blue); }
-  .card-desc { font-size: 0.85rem; line-height: 1.35; color: var(--wood-light); margin-bottom: 8px; }
-  .card-btn { background: var(--wood-light); color: var(--parchment); padding: 6px; border-radius: 6px; font-weight: bold; font-size: 0.95rem; border: 2px solid var(--wood-dark); }
+  .lobby-card.full-span { grid-column: span 2; }
+  .lobby-card:hover { transform: translateY(-2px); background: #fff8e7; }
+  .card-title { font-size: 1.08rem; font-weight: bold; margin-bottom: 2px; color: var(--math-blue); }
+  .card-desc { font-size: 0.8rem; line-height: 1.3; color: var(--wood-light); margin-bottom: 7px; }
+  .card-btn { background: var(--wood-light); color: var(--parchment); padding: 5px; border-radius: 6px; font-weight: bold; font-size: 0.88rem; border: 2px solid var(--wood-dark); }
 
   /* 公式溫習表彈窗 */
   #study-screen { justify-content: flex-start; padding-top: 56px; background: #1a110a; }
@@ -100,92 +123,161 @@
   .formula-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .formula-card {
     background: var(--parchment); border: 2px solid var(--brass); border-radius: 8px;
-    padding: 10px 14px; font-weight: bold; font-size: 0.98rem;
+    padding: 10px 14px; font-weight: bold; font-size: 0.95rem;
   }
 
   #combat-area { flex: none; height: 280px; position: relative; background-color: #000; }
   canvas { display: block; width: 100%; height: 100%; }
   .ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
 
+  /* Boss 頂部巨型血條 (#6) */
+  #boss-bar-container {
+    position: absolute; top: 50px; left: 50%; transform: translateX(-50%);
+    width: 480px; background: rgba(0,0,0,0.85); border: 3px solid #facc15;
+    border-radius: 10px; padding: 4px 8px; z-index: 120; text-align: center;
+  }
+  #boss-bar-label { color: #fde047; font-size: 0.82rem; font-weight: bold; margin-bottom: 2px; text-shadow: 1px 1px 0 #000; }
+  #boss-bar-track { width: 100%; height: 12px; background: #3f3f46; border-radius: 6px; overflow: hidden; }
+  #boss-bar-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #dc2626, #f97316); transition: width 0.15s; }
+
+  /* 極速煉金 60 秒倒數條 (#5) */
+  #speed-timer-badge {
+    position: absolute; top: 52px; left: 16px; background: rgba(180, 83, 9, 0.95);
+    border: 2px solid #fde047; color: #fff; padding: 4px 12px; border-radius: 8px;
+    font-size: 1rem; font-weight: bold; z-index: 120; box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+  }
+
   .wave-announcement {
-    position: absolute; top: 20%; left: 0; width: 100%; text-align: center; font-size: 3.8rem; font-weight: bold; color: var(--brass);
+    position: absolute; top: 26%; left: 0; width: 100%; text-align: center; font-size: 3.4rem; font-weight: bold; color: var(--brass);
     text-shadow: 4px 4px 0 #000; opacity: 0; z-index: 160; transform: scale(0.5); transition: all 0.3s;
   }
   .wave-announcement.show { opacity: 1; transform: scale(1); }
 
   #control-panel { flex: 1; display: flex; flex-direction: column; background-color: var(--parchment); border-top: 6px solid var(--wood-light); box-shadow: inset 0 0 30px rgba(139, 69, 19, 0.2); z-index: 10; }
-  #summon-section { flex: none; padding: 10px 20px; display: flex; justify-content: center; align-items: center; border-bottom: 4px dashed var(--wood-light); background: rgba(92, 58, 33, 0.1); position: relative; min-height: 104px; }
+  #summon-section { flex: none; padding: 8px 16px; display: flex; justify-content: center; align-items: center; border-bottom: 3px dashed var(--wood-light); background: rgba(92, 58, 33, 0.1); position: relative; min-height: 98px; }
 
   .summon-btn {
     background: var(--wood-light); border: 3px solid var(--wood-dark); border-radius: 6px;
     color: var(--parchment); display: flex; flex-direction: column; align-items: center; justify-content: center;
-    width: 68px; height: 84px; cursor: pointer; position: relative;
+    width: 64px; height: 78px; cursor: pointer; position: relative;
     transition: all 0.15s; box-shadow: 0 4px 0 var(--wood-dark); pointer-events: auto; overflow: hidden;
   }
   .summon-btn.disabled { filter: grayscale(85%); opacity: 0.65; cursor: not-allowed; }
   .summon-btn:not(.disabled):hover { background: #795548; transform: translateY(-2px); }
 
   .summon-icon { width: 100%; height: 100%; background-size: contain; background-position: center bottom; background-repeat: no-repeat; position: absolute; top: 0; left: 0; }
-  .summon-name { position: absolute; bottom: 0; left: 0; width: 100%; font-size: 0.75rem; font-weight: bold; background: rgba(62, 39, 35, 0.88); color: var(--parchment); text-align: center; padding: 2px 0; z-index: 2; }
-  .summon-cost { position: absolute; top: 2px; right: 2px; color: #FFF; background: var(--blood-red); padding: 1px 4px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; z-index: 2; }
-  .summon-star { position: absolute; top: 2px; left: 2px; color: #fde047; background: rgba(0,0,0,0.75); padding: 1px 4px; border-radius: 4px; font-size: 0.68rem; font-weight: bold; z-index: 2; }
-  .lock-badge { position: absolute; inset: 0; background: rgba(0,0,0,0.7); color: #ffcc00; display: flex; justify-content: center; align-items: center; font-size: 0.8rem; font-weight: bold; z-index: 5; text-align: center; }
+  .summon-name { position: absolute; bottom: 0; left: 0; width: 100%; font-size: 0.72rem; font-weight: bold; background: rgba(62, 39, 35, 0.88); color: var(--parchment); text-align: center; padding: 1px 0; z-index: 2; }
+  .summon-cost { position: absolute; top: 2px; right: 2px; color: #FFF; background: var(--blood-red); padding: 1px 4px; border-radius: 4px; font-size: 0.66rem; font-weight: bold; z-index: 2; }
+  .summon-star { position: absolute; top: 2px; left: 2px; color: #fde047; background: rgba(0,0,0,0.75); padding: 1px 3px; border-radius: 4px; font-size: 0.64rem; font-weight: bold; z-index: 2; }
+  .lock-badge { position: absolute; inset: 0; background: rgba(0,0,0,0.7); color: #ffcc00; display: flex; justify-content: center; align-items: center; font-size: 0.75rem; font-weight: bold; z-index: 5; text-align: center; }
+
+  .left-hud {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 5px; align-items: flex-start; pointer-events: auto;
+  }
+  .wave-badge {
+    background: var(--wood-dark); color: var(--brass); padding: 4px 12px; border-radius: 8px;
+    border: 2px solid var(--brass); font-size: 0.95rem; font-weight: bold;
+  }
+  /* 英雄必殺技 Mana 條 (#7) */
+  #ult-btn {
+    background: #374151; color: #d1d5db; border: 2px solid #9ca3af;
+    border-radius: 8px; padding: 4px 10px; font-size: 0.78rem; font-weight: bold;
+    cursor: not-allowed; transition: 0.2s; min-width: 146px; text-align: center;
+  }
+  #ult-btn.ready {
+    background: linear-gradient(90deg, #b91c1c, #f59e0b); color: #fff; border-color: #fef08a;
+    cursor: pointer; box-shadow: 0 0 12px rgba(251, 191, 36, 0.9); animation: pulseUlt 1s infinite alternate;
+  }
+  @keyframes pulseUlt { from { transform: scale(1); } to { transform: scale(1.05); } }
 
   .right-hud {
-    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
     display: flex; flex-direction: column; gap: 5px; align-items: flex-end; pointer-events: auto;
   }
   .coin-container {
     display: flex; align-items: center;
-    background: rgba(255,255,255,0.9); padding: 4px 12px; border-radius: 10px; border: 2px solid var(--brass);
-    box-shadow: 0 3px 0 var(--wood-light); font-size: 1.05rem; font-weight: bold; color: #b45309;
+    background: rgba(255,255,255,0.92); padding: 3px 10px; border-radius: 8px; border: 2px solid var(--brass);
+    box-shadow: 0 2px 0 var(--wood-light); font-size: 0.98rem; font-weight: bold; color: #b45309;
   }
   .repair-btn {
-    background: #15803d; color: #fff; border: 2px solid #fef08a; padding: 4px 10px; border-radius: 8px;
-    font-size: 0.8rem; font-weight: bold; cursor: pointer; box-shadow: 0 2px 0 #14532d;
+    background: #15803d; color: #fff; border: 2px solid #fef08a; padding: 3px 9px; border-radius: 8px;
+    font-size: 0.76rem; font-weight: bold; cursor: pointer; box-shadow: 0 2px 0 #14532d;
   }
   .repair-btn:disabled { background: #6b7280; border-color: #4b5563; cursor: not-allowed; opacity: 0.7; }
 
-  .wave-badge {
-    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
-    background: var(--wood-dark); color: var(--brass); padding: 6px 14px; border-radius: 10px;
-    border: 2px solid var(--brass); font-size: 1.1rem; font-weight: bold;
-  }
-
   #combo-bar {
-    background: #3e2723; color: #fde047; padding: 5px 18px;
+    background: #3e2723; color: #fde047; padding: 4px 16px;
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 0.95rem; font-weight: bold; border-bottom: 2px solid var(--brass);
+    font-size: 0.9rem; font-weight: bold; border-bottom: 2px solid var(--brass);
   }
   .combo-fire { color: #ff6b35; text-shadow: 0 0 8px rgba(255, 107, 53, 0.8); }
 
-  #question-section { flex: 1; padding: 14px 28px; pointer-events: auto; overflow-y: auto; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-  .question-meta {
-    display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.95rem; font-weight: bold; color: var(--wood-light);
+  #question-section {
+    flex: 1; padding: 10px 22px; pointer-events: auto; overflow-y: auto;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
   }
-  .question-text-inline { display: block; font-size: 1.55rem; color: var(--wood-dark); font-weight: bold; line-height: 1.75; text-align: center; max-width: 900px; margin-bottom: 12px; }
+  .q-layout { display: flex; align-items: center; justify-content: center; gap: 20px; width: 100%; max-width: 920px; }
+  .q-main { flex: 1; display: flex; flex-direction: column; align-items: center; }
+
+  /* 互動 SVG 量杯 (#1) */
+  #beaker-box {
+    flex: none; width: 120px; background: rgba(255,255,255,0.75); border: 2px solid var(--brass);
+    border-radius: 10px; padding: 6px; text-align: center; box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+  }
+
+  .question-meta {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.88rem; font-weight: bold; color: var(--wood-light);
+    flex-wrap: wrap; justify-content: center;
+  }
+  .hint-btn {
+    background: #b45309; color: #fff; border: 2px solid #fde047; border-radius: 6px;
+    padding: 2px 9px; font-size: 0.82rem; font-weight: bold; cursor: pointer;
+  }
+  .hint-btn:hover { background: #92400e; }
+  .hint-btn:disabled { background: #9ca3af; border-color: #6b7280; cursor: not-allowed; }
+
+  .hint-box {
+    background: #fef9c3; border: 2px dashed #b45309; color: #78350f;
+    padding: 4px 12px; border-radius: 8px; font-size: 0.92rem; font-weight: bold;
+    margin-bottom: 6px; max-width: 680px; text-align: center;
+  }
+
+  .question-text-inline { display: block; font-size: 1.42rem; color: var(--wood-dark); font-weight: bold; line-height: 1.5; text-align: center; max-width: 780px; margin-bottom: 8px; }
   .input-row { display: flex; align-items: center; justify-content: center; gap: 0; }
   .inline-input {
-    font-size: 1.55rem; padding: 6px 14px; border: 3px solid var(--wood-light); border-right: none;
-    background: rgba(255, 255, 255, 0.9); color: var(--blood-red); width: 260px; letter-spacing: 1px;
+    font-size: 1.45rem; padding: 5px 12px; border: 3px solid var(--wood-light); border-right: none;
+    background: rgba(255, 255, 255, 0.92); color: var(--blood-red); width: 240px; letter-spacing: 1px;
     text-align: center; outline: none; font-weight: bold; font-family: inherit; border-radius: 8px 0 0 8px;
   }
-  .submit-btn { background: var(--health-green); border: 3px solid var(--wood-light); border-radius: 0 8px 8px 0; color: white; font-size: 1.4rem; font-weight: bold; padding: 6px 22px; cursor: pointer; }
+  .submit-btn { background: var(--health-green); border: 3px solid var(--wood-light); border-radius: 0 8px 8px 0; color: white; font-size: 1.35rem; font-weight: bold; padding: 5px 20px; cursor: pointer; }
   .submit-btn:hover { background: #1b5e20; }
 
-  .bool-grid { display: flex; gap: 16px; justify-content: center; width: 100%; max-width: 420px; }
+  /* 螢幕快速數字鍵盤 (#4) */
+  .quick-pad { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin-top: 8px; max-width: 520px; }
+  .pad-key {
+    background: #fff8e7; border: 2px solid var(--wood-light); border-radius: 6px;
+    color: var(--wood-dark); font-weight: bold; font-size: 0.95rem;
+    min-width: 34px; height: 30px; padding: 0 7px; cursor: pointer;
+    box-shadow: 0 2px 0 var(--wood-light); transition: 0.08s;
+  }
+  .pad-key:hover { background: #fde68a; }
+  .pad-key:active { transform: translateY(2px); box-shadow: none; }
+  .pad-key.special { background: #dbeafe; border-color: #1e40af; color: #1e3a8a; }
+
+  .bool-grid { display: flex; gap: 16px; justify-content: center; width: 100%; max-width: 400px; }
   .bool-btn {
-    flex: 1; padding: 12px 20px; font-size: 1.35rem; font-weight: bold; color: #fff;
+    flex: 1; padding: 10px 18px; font-size: 1.3rem; font-weight: bold; color: #fff;
     border: 3px solid var(--wood-dark); border-radius: 10px; cursor: pointer; box-shadow: 0 4px 0 var(--wood-dark);
   }
   .bool-btn.yes { background: #8b0000; }
   .bool-btn.no { background: #2e7d32; }
 
-  .feedback-banner { margin-top: 12px; font-size: 1.1rem; font-weight: bold; min-height: 26px; text-align: center; }
+  .feedback-banner { margin-top: 6px; font-size: 1.02rem; font-weight: bold; min-height: 22px; text-align: center; }
 
   .start-btn {
-    background-color: var(--wood-light); color: var(--parchment); border: 3px solid var(--brass); padding: 12px 34px;
-    font-size: 1.3rem; font-weight: bold; border-radius: 8px; cursor: pointer; box-shadow: 0 5px 0 var(--wood-dark);
+    background-color: var(--wood-light); color: var(--parchment); border: 3px solid var(--brass); padding: 11px 30px;
+    font-size: 1.2rem; font-weight: bold; border-radius: 8px; cursor: pointer; box-shadow: 0 5px 0 var(--wood-dark);
     font-family: inherit;
   }
 </style>
@@ -194,8 +286,17 @@
 
 <div id="game-container">
 
+  <!-- 科際快速切換浮動列 (#20) -->
+  <div id="quick-dock">
+    <a class="dock-btn" href="index.html" target="_top" title="返回大廳">🏠</a>
+    <a class="dock-btn" href="chinese_fill.html" title="中文科">中</a>
+    <a class="dock-btn" href="eng.html" title="英文科">英</a>
+    <a class="dock-btn active" href="math.html" title="數學科">數</a>
+    <a class="dock-btn" href="gs.html" title="常識科">常</a>
+  </div>
+
   <div id="top-controls">
-    <button class="control-btn" onclick="openStudyOverlay()" title="查看數學公式表">📐 公式表</button>
+    <button class="control-btn" onclick="openStudyOverlay()" title="查看數學公式表">📐 公式</button>
     <button class="control-btn" onclick="backToMathLobby()" title="返回數學模式大廳">📋 模式</button>
     <button id="mute-btn" class="control-btn" onclick="toggleMute()" title="音效開關">🔊</button>
     <button id="fullscreen-btn" class="control-btn" onclick="toggleFullscreen()" title="全螢幕">⛶</button>
@@ -203,11 +304,11 @@
 
   <!-- 模式大廳 -->
   <div id="lobby-screen" class="overlay-screen">
-    <h1 class="lobby-title">⚗️ 數學科：數值煉金陣 & RPG 塔防特訓</h1>
-    <p class="lobby-sub">部隊頭頂血條、武器彈道、城堡進化外觀、Alt+1~5 快捷召喚、連對 2 題起金幣翻倍！</p>
+    <h1 class="lobby-title">⚗️ 數學科：數值煉金陣 RPG v4</h1>
+    <p class="lobby-sub">🔥 互動量杯・分步提示・錯題本・60秒極速賽・Boss關卡・隕石必殺技・CRIT!暴擊・城堡箭塔・全粒子特效！</p>
 
     <div class="lobby-cards">
-      <div class="lobby-card" onclick="openStudyOverlay()">
+      <div class="lobby-card full-span" onclick="openStudyOverlay()">
         <div>
           <div class="card-title" style="color:#5c3a21;">📐 數學公式速查卡（溫習表）</div>
           <div class="card-desc">快速溫習容量與體積換算、排水法核心公式及百分數・小數・分數互轉技巧！</div>
@@ -217,26 +318,42 @@
 
       <div class="lobby-card" onclick="startMathBattle('unit')">
         <div>
-          <div class="card-title">📏 模式一：容量與體積單位轉換 (150 題)</div>
-          <div class="card-desc">涵蓋基礎整數轉換、複名數互化（用逗號分隔）、小數及混合四則運算！</div>
+          <div class="card-title">📏 單位轉換 (150 題)</div>
+          <div class="card-desc">整數、複名數（逗號分隔）、小數及四則運算。</div>
         </div>
-        <div class="card-btn" style="background:#1e40af;">開始單位轉換戰鬥 ➔</div>
+        <div class="card-btn" style="background:#1e40af;">開始戰鬥 ➔</div>
       </div>
 
       <div class="lobby-card" onclick="startMathBattle('disp')">
         <div>
-          <div class="card-title">💧 模式二：排水法求物體體積</div>
-          <div class="card-desc">包含基礎水位差、單位混合、多個相同物體平均、會/不會溢出判斷及反推原水位！</div>
+          <div class="card-title">💧 排水法求體積 (34 題)</div>
+          <div class="card-desc">配互動 SVG 量杯水位圖、溢出判斷與反推原水位。</div>
         </div>
-        <div class="card-btn" style="background:#0f766e;">開始排水法戰鬥 ➔</div>
+        <div class="card-btn" style="background:#0f766e;">開始戰鬥 ➔</div>
       </div>
 
       <div class="lobby-card" onclick="startMathBattle('pct')">
         <div>
-          <div class="card-title">％ 模式三：百分數・小數・分數互轉</div>
-          <div class="card-desc">雙向互轉與自動約簡特訓（例如 25% ➔ 1/4、3/4 ➔ 75%、12.5% ➔ 1/8）！</div>
+          <div class="card-title">％ 百分數・小數・分數互轉</div>
+          <div class="card-desc">雙向互轉與最簡分數特訓（25% ➔ 1/4 等）。</div>
         </div>
-        <div class="card-btn" style="background:#b45309;">開始百分數互轉戰鬥 ➔</div>
+        <div class="card-btn" style="background:#b45309;">開始戰鬥 ➔</div>
+      </div>
+
+      <div class="lobby-card" onclick="startMathBattle('speed')">
+        <div>
+          <div class="card-title" style="color:#b91c1c;">⚡ 60 秒「極速煉金」限時賽</div>
+          <div class="card-desc">答對 +3 秒並派出雙倍跑速英雄衝鋒！</div>
+        </div>
+        <div class="card-btn" style="background:#b91c1c;">極速挑戰 ➔</div>
+      </div>
+
+      <div class="lobby-card full-span" onclick="startMathBattle('wrong')">
+        <div>
+          <div class="card-title" style="color:#7e22ce;">📕 數學錯題本重練（目前紀錄：<span id="wrong-count-label">0</span> 題）</div>
+          <div class="card-desc">自動收集你在數學科答錯過的題目，答對後即可從錯題本消除！</div>
+        </div>
+        <div class="card-btn" style="background:#7e22ce;">進入錯題本特訓 ➔</div>
       </div>
     </div>
   </div>
@@ -247,11 +364,10 @@
       <div class="flex flex-wrap justify-between items-center mb-3 pb-2 border-b-2 border-[#3e2723] gap-2">
         <div>
           <h2 class="text-xl font-bold text-[#1e40af]">📐 數學科核心公式速查表</h2>
-          <p class="text-xs text-[#5c3a21]">答題時若不確定換算倍率，可隨時點擊右上角「公式表」查看！</p>
+          <p class="text-xs text-[#5c3a21]">答題時若不確定換算倍率，可隨時點擊右上角「公式」查看！</p>
         </div>
         <button class="control-btn" style="background:#2e7d32; height:34px; font-size:0.9rem;" onclick="closeStudyOverlay()">✕ 關閉公式表</button>
       </div>
-
       <div class="study-section">
         <div class="study-sec-title">1. 容量與體積單位換算</div>
         <div class="formula-grid">
@@ -261,7 +377,6 @@
           <div class="formula-card">1 m³ = 1000 L = 1,000,000 cm³</div>
         </div>
       </div>
-
       <div class="study-section">
         <div class="study-sec-title">2. 排水法求物體體積</div>
         <div class="formula-grid">
@@ -271,7 +386,6 @@
           <div class="formula-card">單位提醒：1 mL = 1 cm³，先統一單位再加減</div>
         </div>
       </div>
-
       <div class="study-section mb-0">
         <div class="study-sec-title">3. 常用百分數・小數・分數互轉</div>
         <div class="formula-grid">
@@ -286,9 +400,9 @@
 
   <!-- 遊戲結束畫面 -->
   <div id="game-over-screen" class="overlay-screen hidden">
-    <h1 style="font-size: 4rem; color: #ef5350; margin-bottom: 16px;">防線崩潰</h1>
-    <p id="end-stats" style="font-size: 1.8rem; margin-bottom: 30px; text-align: center;">你守住了 0 波，本次答對 0 題！</p>
-    <div style="display: flex; gap: 16px;">
+    <h1 id="end-title" style="font-size: 3.6rem; color: #ef5350; margin-bottom: 14px;">防線崩潰</h1>
+    <p id="end-stats" style="font-size: 1.6rem; margin-bottom: 26px; text-align: center;">你守住了 0 波，本次答對 0 題！</p>
+    <div style="display: flex; gap: 14px;">
       <button class="start-btn" onclick="startMathBattle(currentMode)">🔄 重新挑戰</button>
       <button class="start-btn" style="background: var(--wood-dark);" onclick="backToMathLobby()">📋 返回模式選單</button>
     </div>
@@ -296,8 +410,8 @@
 
   <!-- 過關畫面 -->
   <div id="victory-screen" class="overlay-screen hidden">
-    <h1 style="color: #66bb6a; font-size: 4.8rem; text-shadow: 3px 3px 0 #000; margin-bottom: 14px;">VICTORY</h1>
-    <p style="font-size: 1.9rem; margin-bottom: 28px;">成功擊退敵軍，完成數學煉金特訓！</p>
+    <h1 style="color: #66bb6a; font-size: 4.5rem; text-shadow: 3px 3px 0 #000; margin-bottom: 12px;">VICTORY</h1>
+    <p id="victory-desc" style="font-size: 1.7rem; margin-bottom: 26px;">成功擊退敵軍，完成數學煉金特訓！</p>
     <button class="start-btn" onclick="nextWave()">進軍下一波 ➔</button>
   </div>
 
@@ -305,6 +419,11 @@
   <div id="combat-area">
     <canvas id="gameCanvas" width="984" height="280"></canvas>
     <div class="ui-layer">
+      <div id="speed-timer-badge" class="hidden">⏱️ 剩餘：60s</div>
+      <div id="boss-bar-container" class="hidden">
+        <div id="boss-bar-label">☠️ BOSS 巨型魔像</div>
+        <div id="boss-bar-track"><div id="boss-bar-fill"></div></div>
+      </div>
       <div id="wave-announcer" class="wave-announcement">READY</div>
     </div>
   </div>
@@ -313,7 +432,7 @@
   <div id="control-panel">
     <div id="summon-section"></div>
     <div id="combo-bar">
-      <span id="combo-text">🔥 連對 Combo：0（連對 2 題起每次答對獲得 2 枚金幣！）</span>
+      <span id="combo-text">🔥 連對 Combo：0（連對 2 題起金幣 x2！）</span>
       <span id="castle-tier-text">🏰 城堡防禦：Lv.1</span>
     </div>
     <div id="question-section"></div>
@@ -335,6 +454,30 @@ function reportWrongToCloud(subject, question, answer) {
   } catch (e) {}
 }
 
+// ==================== 本地數學錯題本 (#3) ====================
+function getMathWrongList() {
+  try { return JSON.parse(localStorage.getItem('misoup_math_wrongs') || '[]'); } catch(e) { return []; }
+}
+function saveMathWrongList(list) {
+  localStorage.setItem('misoup_math_wrongs', JSON.stringify(list));
+  updateWrongCountUI();
+}
+function addMathWrong(qObj) {
+  const list = getMathWrongList();
+  if (!list.some(x => x.q === qObj.q)) {
+    list.push({ q: qObj.q, a: qObj.a, hint: qObj.hint || "" });
+    saveMathWrongList(list);
+  }
+}
+function removeMathWrong(qText) {
+  const list = getMathWrongList().filter(x => x.q !== qText);
+  saveMathWrongList(list);
+}
+function updateWrongCountUI() {
+  const el = document.getElementById('wrong-count-label');
+  if (el) el.innerText = getMathWrongList().length;
+}
+
 // ==================== 音效系統 ====================
 let isMuted = false;
 let audioCtx = null;
@@ -344,44 +487,50 @@ function playSfx(type) {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
     const rawCfg = localStorage.getItem('misoup_settings');
-    const vol = rawCfg ? ((JSON.parse(rawCfg).volume ?? 70) / 100) * 0.25 : 0.18;
+    const vol = rawCfg ? ((JSON.parse(rawCfg).volume ?? 70) / 100) * 0.22 : 0.14;
     if (vol <= 0) return;
 
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
+    osc.connect(gain); gain.connect(audioCtx.destination);
     const now = audioCtx.currentTime;
 
     if (type === 'correct') {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(523.25, now);
       osc.frequency.setValueAtTime(659.25, now + 0.08);
-      osc.frequency.setValueAtTime(783.99, now + 0.16);
-      gain.gain.setValueAtTime(vol, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-      osc.start(now); osc.stop(now + 0.35);
-    } else if (type === 'wrong') {
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(180, now);
-      osc.frequency.linearRampToValueAtTime(110, now + 0.28);
+      osc.frequency.setValueAtTime(783.99, now + 0.15);
       gain.gain.setValueAtTime(vol, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
       osc.start(now); osc.stop(now + 0.3);
+    } else if (type === 'wrong') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(180, now);
+      osc.frequency.linearRampToValueAtTime(110, now + 0.25);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.start(now); osc.stop(now + 0.28);
     } else if (type === 'summon') {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(330, now);
-      osc.frequency.exponentialRampToValueAtTime(587.33, now + 0.15);
+      osc.frequency.exponentialRampToValueAtTime(587.33, now + 0.14);
       gain.gain.setValueAtTime(vol, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-      osc.start(now); osc.stop(now + 0.2);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.start(now); osc.stop(now + 0.18);
+    } else if (type === 'ult') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(70, now + 0.55);
+      gain.gain.setValueAtTime(vol * 1.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+      osc.start(now); osc.stop(now + 0.6);
     } else if (type === 'heal') {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(440, now);
-      osc.frequency.linearRampToValueAtTime(880, now + 0.25);
-      gain.gain.setValueAtTime(vol * 0.8, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-      osc.start(now); osc.stop(now + 0.28);
+      osc.frequency.linearRampToValueAtTime(880, now + 0.22);
+      gain.gain.setValueAtTime(vol * 0.7, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      osc.start(now); osc.stop(now + 0.25);
     }
   } catch (e) {}
 }
@@ -400,25 +549,17 @@ function getActiveUsername() {
   }
   return fallback;
 }
-
 function getPlayerData() {
   const uname = getActiveUsername();
   const raw = localStorage.getItem('misoup_user_' + uname);
   if (raw) { try { return JSON.parse(raw); } catch(e) {} }
-  return {
-    username: uname, coins: 0,
-    unlocked: { mage: false, cleric: false, archer: false },
-    extra: { heroLevels: { swordsman: 1, defender: 1, archer: 1, cleric: 1, mage: 1, castle: 1 } }
-  };
+  return { username: uname, coins: 0, unlocked: { mage: false, cleric: false, archer: false }, extra: { heroLevels: { swordsman: 1, defender: 1, archer: 1, cleric: 1, mage: 1, castle: 1 } } };
 }
-
 function getHeroLevels() {
   const p = getPlayerData();
   return (p.extra && p.extra.heroLevels) ? p.extra.heroLevels : { swordsman: 1, defender: 1, archer: 1, cleric: 1, mage: 1, castle: 1 };
 }
-
 function getPlayerCoins() { return Number(getPlayerData().coins) || 0; }
-
 function updatePlayerCoins(newCoins) {
   let finalCoins = Math.max(0, Number(newCoins) || 0);
   const uname = getActiveUsername();
@@ -445,29 +586,16 @@ const UNIT_QUESTIONS = [
   {q:"5000 L = ______ m³",a:"5"},{q:"18000 L = ______ m³",a:"18"},{q:"2 m³ = ______ cm³",a:"2000000"},{q:"7 m³ = ______ cm³",a:"7000000"},{q:"3000000 cm³ = ______ m³",a:"3"},
   {q:"9000000 cm³ = ______ m³",a:"9"},{q:"5 m³ = ______ mL",a:"5000000"},{q:"4000000 mL = ______ m³",a:"4"},{q:"10 L = ______ mL",a:"10000"},{q:"7000 mL = ______ cm³",a:"7000"},
   {q:"50 L = ______ cm³",a:"50000"},{q:"32000 cm³ = ______ L",a:"32"},{q:"16 m³ = ______ L",a:"16000"},{q:"20000 L = ______ m³",a:"20"},{q:"12 m³ = ______ cm³",a:"12000000"},
-  {q:"600 cm³ = ______ mL",a:"600"},{q:"19 L = ______ mL",a:"19000"},{q:"21000 mL = ______ L",a:"21"},{q:"30 L = ______ cm³",a:"30000"},{q:"8000 cm³ = ______ L",a:"8"},
-  {q:"9 m³ = ______ L",a:"9000"},{q:"45000 L = ______ m³",a:"45"},{q:"15 m³ = ______ cm³",a:"15000000"},{q:"6000000 cm³ = ______ m³",a:"6"},{q:"35 cm³ = ______ mL",a:"35"},
-  {q:"100 L = ______ mL",a:"100000"},{q:"42000 cm³ = ______ L",a:"42"},{q:"22 m³ = ______ L",a:"22000"},{q:"70000 L = ______ m³",a:"70"},{q:"1 m³ = ______ mL",a:"1000000"},
-  {q:"8000000 mL = ______ m³",a:"8"},{q:"13 L = ______ cm³",a:"13000"},{q:"54000 mL = ______ L",a:"54"},{q:"27 m³ = ______ L",a:"27000"},{q:"11000000 cm³ = ______ m³",a:"11"},
   {q:"2 L 300 mL = ______ mL",a:"2300"},{q:"5 L 45 mL = ______ mL",a:"5045"},{q:"8 L 6 mL = ______ mL",a:"8006"},{q:"4250 mL = ______ L ______ mL",a:"4, 250"},{q:"7080 mL = ______ L ______ mL",a:"7, 80"},
   {q:"9005 mL = ______ L ______ mL",a:"9, 5"},{q:"3 L 400 cm³ = ______ cm³",a:"3400"},{q:"6 L 25 cm³ = ______ cm³",a:"6025"},{q:"1 L 9 cm³ = ______ cm³",a:"1009"},{q:"3850 cm³ = ______ L ______ cm³",a:"3, 850"},
   {q:"5040 cm³ = ______ L ______ cm³",a:"5, 40"},{q:"12008 cm³ = ______ L ______ cm³",a:"12, 8"},{q:"2 m³ 500 L = ______ L",a:"2500"},{q:"4 m³ 60 L = ______ L",a:"4060"},{q:"7 m³ 8 L = ______ L",a:"7008"},
   {q:"3600 L = ______ m³ ______ L",a:"3, 600"},{q:"8090 L = ______ m³ ______ L",a:"8, 90"},{q:"10005 L = ______ m³ ______ L",a:"10, 5"},{q:"4 L 750 mL = ______ cm³",a:"4750"},{q:"6230 cm³ = ______ L ______ mL",a:"6, 230"},
-  {q:"9 L 12 mL = ______ cm³",a:"9012"},{q:"10500 mL = ______ L ______ cm³",a:"10, 500"},{q:"1 m³ 250000 cm³ = ______ cm³",a:"1250000"},{q:"3 m³ 40000 cm³ = ______ cm³",a:"3040000"},{q:"2600000 cm³ = ______ m³ ______ cm³",a:"2, 600000"},
-  {q:"5080000 cm³ = ______ m³ ______ cm³",a:"5, 80000"},{q:"11 L 50 mL = ______ mL",a:"11050"},{q:"14002 mL = ______ L ______ mL",a:"14, 2"},{q:"7 L 320 cm³ = ______ cm³",a:"7320"},{q:"8015 cm³ = ______ L ______ cm³",a:"8, 15"},
-  {q:"6 m³ 120 L = ______ L",a:"6120"},{q:"9045 L = ______ m³ ______ L",a:"9, 45"},{q:"3 L 85 mL = ______ cm³",a:"3085"},{q:"4900 cm³ = ______ L ______ mL",a:"4, 900"},{q:"15 L 3 cm³ = ______ mL",a:"15003"},
-  {q:"20070 mL = ______ L ______ cm³",a:"20, 70"},{q:"5 m³ 700 L = ______ L",a:"5700"},{q:"12300 L = ______ m³ ______ L",a:"12, 300"},{q:"2 L 999 mL = ______ mL",a:"2999"},{q:"6001 cm³ = ______ L ______ cm³",a:"6, 1"},
-  {q:"8 L 150 cm³ = ______ mL",a:"8150"},{q:"3420 mL = ______ L ______ cm³",a:"3, 420"},{q:"10 m³ 5 L = ______ L",a:"10005"},{q:"7700 L = ______ m³ ______ L",a:"7, 700"},{q:"4 L 605 mL = ______ cm³",a:"4605"},
-  {q:"9110 cm³ = ______ L ______ mL",a:"9, 110"},{q:"1 L 40 mL = ______ mL",a:"1040"},{q:"5030 mL = ______ L ______ mL",a:"5, 30"},{q:"3 m³ 90 L = ______ L",a:"3090"},{q:"4002 L = ______ m³ ______ L",a:"4, 2"},
   {q:"1.5 L = ______ mL",a:"1500"},{q:"0.8 L = ______ mL",a:"800"},{q:"2.35 L = ______ mL",a:"2350"},{q:"0.06 L = ______ mL",a:"60"},{q:"3.4 L = ______ cm³",a:"3400"},
   {q:"0.25 L = ______ cm³",a:"250"},{q:"0.009 L = ______ cm³",a:"9"},{q:"1250 mL = ______ L",a:"1.25"},{q:"650 mL = ______ L",a:"0.65"},{q:"45 mL = ______ L",a:"0.045"},
   {q:"8 mL = ______ L",a:"0.008"},{q:"4800 cm³ = ______ L",a:"4.8"},{q:"320 cm³ = ______ L",a:"0.32"},{q:"75 cm³ = ______ L",a:"0.075"},{q:"1.2 m³ = ______ L",a:"1200"},
-  {q:"0.45 m³ = ______ L",a:"450"},{q:"0.03 m³ = ______ L",a:"30"},{q:"2500 L = ______ m³",a:"2.5"},{q:"850 L = ______ m³",a:"0.85"},{q:"60 L = ______ m³",a:"0.06"},
-  {q:"0.5 m³ = ______ cm³",a:"500000"},{q:"1.8 m³ = ______ cm³",a:"1800000"},{q:"0.04 m³ = ______ cm³",a:"40000"},{q:"350000 cm³ = ______ m³",a:"0.35"},{q:"70000 cm³ = ______ m³",a:"0.07"},
-  {q:"2.75 L = ______ cm³",a:"2750"},{q:"90 cm³ = ______ L",a:"0.09"},{q:"0.125 L = ______ mL",a:"125"},{q:"1600 mL = ______ L",a:"1.6"},{q:"3.05 m³ = ______ L",a:"3050"},
-  {q:"420 L = ______ m³",a:"0.42"},{q:"0.7 m³ = ______ mL",a:"700000"},{q:"950000 mL = ______ m³",a:"0.95"},{q:"6.08 L = ______ cm³",a:"6080"},{q:"5 cm³ = ______ L",a:"0.005"},
-  {q:"0.002 m³ = ______ L",a:"2"},{q:"12 L = ______ m³",a:"0.012"},{q:"4.5 L + 500 mL = ______ L",a:"5"},{q:"2 L - 350 cm³ = ______ cm³",a:"1650"},{q:"1.2 m³ + 800 L = ______ m³",a:"2"},
-  {q:"3 m³ - 450 L = ______ L",a:"2550"},{q:"650 mL + 0.35 L = ______ cm³",a:"1000"},{q:"4.2 L - 1200 cm³ = ______ L",a:"3"},{q:"0.8 m³ + 200000 cm³ = ______ m³",a:"1"},{q:"5 L ÷ 2 = ______ cm³",a:"2500"},
+  {q:"4.5 L + 500 mL = ______ L",a:"5"},{q:"2 L - 350 cm³ = ______ cm³",a:"1650"},{q:"1.2 m³ + 800 L = ______ m³",a:"2"},
+  {q:"3 m³ - 450 L = ______ L",a:"2550"},{q:"650 mL + 0.35 L = ______ cm³",a:"1000"},{q:"4.2 L - 1200 cm³ = ______ L",a:"3"},
+  {q:"0.8 m³ + 200000 cm³ = ______ m³",a:"1"},{q:"5 L ÷ 2 = ______ cm³",a:"2500"},
   {q:"250 mL × 6 = ______ L",a:"1.5"},{q:"0.4 m³ × 5 = ______ L",a:"2000"},{q:"1.8 L ÷ 3 = ______ cm³",a:"600"},{q:"750 cm³ × 4 = ______ L",a:"3"},{q:"3.6 m³ ÷ 6 = ______ L",a:"600"}
 ];
 
@@ -484,21 +612,11 @@ const DISP_QUESTIONS = [
   {q:"量杯內原有水 750 mL，放入一個小鐵球後，水位上升至 890 mL。小鐵球的體積是 ______ cm³。",a:"140"},
   {q:"排水桶內原有水 1200 mL，放入一個陶瓷杯後，水位上升至 1550 mL。陶瓷杯的體積是 ______ cm³。",a:"350"},
   {q:"量杯內原有水 420 mL，放入一塊積木後，水位上升至 495 mL。積木的體積是 ______ cm³。",a:"75"},
-  {q:"量杯內原有水 550 mL，放入一個芒果後，水位上升至 810 mL。芒果的體積是 ______ cm³。",a:"260"},
-  {q:"量杯內原有水 180 mL，放入一顆螺絲釘後，水位上升至 196 mL。螺絲釘的體積是 ______ cm³。",a:"16"},
-  {q:"量杯內原有水 240 mL，放入一塊肥皂後，水位上升至 330 mL。肥皂的體積是 ______ cm³。",a:"90"},
-  {q:"量杯內原有水 800 mL，放入一個梨後，水位上升至 975 mL。梨的體積是 ______ cm³。",a:"175"},
-  {q:"量杯內原有水 310 mL，放入一塊磁鐵後，水位上升至 355 mL。磁鐵的體積是 ______ cm³。",a:"45"},
-  {q:"量杯內原有水 480 mL，放入一隻小玻璃瓶（浸沒）後，水位上升至 560 mL。玻璃瓶的體積是 ______ cm³。",a:"80"},
-  {q:"量杯內原有水 620 mL，放入一個番茄後，水位上升至 745 mL。番茄的體積是 ______ cm³。",a:"125"},
-  {q:"量杯內原有水 190 mL，放入一粒骰子後，水位上升至 208 mL。骰子的體積是 ______ cm³。",a:"18"},
   {q:"量杯內原有水 0.5 L，放入一塊石頭後，水位上升至 650 mL。石頭的體積是 ______ cm³。",a:"150"},
   {q:"量杯內原有水 800 mL，放入一個蘋果後，水位上升至 1 L。蘋果的體積是 ______ cm³。",a:"200"},
   {q:"排水桶內原有水 1.2 L，放入一個鐵塊後，水位上升至 1550 mL。鐵塊的體積是 ______ cm³。",a:"350"},
   {q:"量杯內原有水 750 mL，放入一個橙後，水位上升至 1.05 L。橙的體積是 ______ cm³。",a:"300"},
   {q:"排水桶內原有水 1.5 L，放入一個小花瓶後，水位上升至 2.1 L。小花瓶的體積是 ______ cm³。",a:"600"},
-  {q:"量杯內原有水 0.4 L，放入一個馬鈴薯後，水位上升至 580 mL。馬鈴薯的體積是 ______ cm³。",a:"180"},
-  {q:"量杯內原有水 920 mL，放入一塊磚頭後，水位上升至 1.2 L。磚頭的體積是 ______ cm³。",a:"280"},
   {q:"量杯內原有水 200 mL，放入 4 粒相同的彈珠後，水位上升至 260 mL。平均每粒彈珠的體積是 ______ cm³。",a:"15"},
   {q:"量杯內原有水 300 mL，放入 5 塊相同的積木後，水位上升至 450 mL。平均每塊積木的體積是 ______ cm³。",a:"30"},
   {q:"量杯內原有水 150 mL，放入 10 枚相同的硬幣後，水位上升至 180 mL。平均每枚硬幣的體積是 ______ cm³。",a:"3"},
@@ -517,9 +635,55 @@ const PCT_QUESTIONS = [
   {q:"把 3/4 化為百分數（例如 75%）",a:"75%"},{q:"把 1/8 化為百分數（例如 12.5%）",a:"12.5%"},{q:"把 0.06 化為百分數（例如 6%）",a:"6%"}
 ];
 
+// 自動產生分步提示 (#2)
+function getStepHint(qObj) {
+  const q = qObj.q || "";
+  if (q.includes("L") && q.includes("mL") && !q.includes("原有水")) return "💡 提示：1 L = 1000 mL（乘或除以 1000）";
+  if (q.includes("m³") && q.includes("cm³")) return "💡 提示：1 m³ = 1,000,000 cm³（6 個 0）";
+  if (q.includes("m³") && q.includes("L")) return "💡 提示：1 m³ = 1000 L";
+  if (q.includes("cm³") && q.includes("mL")) return "💡 提示：1 cm³ = 1 mL，數值一樣！";
+  if (q.includes("溢出")) return "💡 提示：把原有水量 + 物體體積，看看是否大於最高刻度";
+  if (q.includes("平均每")) return "💡 提示：先用（後水位 − 原水位）得出總體積，再除以數量";
+  if (q.includes("原有水") && q.includes("上升至")) return "💡 提示：先統一成 mL，再用（後水位 − 原水位）";
+  if (q.includes("化為最簡分數")) return "💡 提示：先把百分數寫成 /100，再約分到最簡";
+  if (q.includes("化為小數")) return "💡 提示：把 % 去掉，小數點向左移 2 位";
+  if (q.includes("化為百分數")) return "💡 提示：把數值乘以 100%，再加上 % 符號";
+  return `💡 提示：答案的第一個字元是「${String(qObj.a).slice(0, 1)}」`;
+}
+
+// 繪製 SVG 互動量杯水位圖 (#1)
+function renderBeakerSVG(qText) {
+  const m1 = qText.match(/原有水\s*([\d.]+)\s*(mL|L)/);
+  const m2 = qText.match(/上升至\s*([\d.]+)\s*(mL|L)/);
+  if (!m1 || !m2) return '';
+  let v1 = parseFloat(m1[1]) * (m1[2] === 'L' ? 1000 : 1);
+  let v2 = parseFloat(m2[1]) * (m2[2] === 'L' ? 1000 : 1);
+  const maxV = Math.max(v2 * 1.15, 500);
+  const h1 = Math.min(82, Math.max(12, (v1 / maxV) * 82));
+  const h2 = Math.min(92, Math.max(h1 + 8, (v2 / maxV) * 82));
+  const y1 = 100 - h1, y2 = 100 - h2;
+  return `
+    <div id="beaker-box">
+      <div style="font-size:0.7rem; font-weight:bold; color:#0f766e; margin-bottom:2px;">量杯示意圖</div>
+      <svg viewBox="0 0 80 110" width="90" height="106" style="margin:auto;">
+        <rect x="16" y="8" width="48" height="94" rx="4" fill="#f0f9ff" stroke="#334155" stroke-width="3"/>
+        <rect x="18" y="${y2}" width="44" height="${h2}" fill="rgba(56,189,248,0.45)"/>
+        <rect x="18" y="${y1}" width="44" height="${h1}" fill="rgba(2,132,199,0.75)"/>
+        <line x1="16" y1="${y2}" x2="64" y2="${y2}" stroke="#dc2626" stroke-width="2" stroke-dasharray="3,2"/>
+        <line x1="16" y1="${y1}" x2="64" y2="${y1}" stroke="#0f172a" stroke-width="1.5"/>
+        <circle cx="40" cy="91" r="7" fill="#78716c" stroke="#292524" stroke-width="1.5"/>
+        <text x="66" y="${y2 + 3}" font-size="7" fill="#dc2626" font-weight="bold">後</text>
+        <text x="66" y="${y1 + 3}" font-size="7" fill="#0f172a" font-weight="bold">前</text>
+      </svg>
+    </div>
+  `;
+}
+
 let currentMode = 'unit';
 let questionDeck = [], deckCursor = 0, roundCount = 1;
 let currentQuestion = {}, wrongAttempts = 0, correctStreak = 0;
+let speedTimer = 60, speedInterval = null;
+let mana = 0, MAX_MANA = 5;
 
 function shuffleArray(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
@@ -528,13 +692,14 @@ function shuffleArray(arr) {
   }
   return arr;
 }
-
 function getPool(mode) {
   if (mode === 'unit') return UNIT_QUESTIONS;
   if (mode === 'disp') return DISP_QUESTIONS;
-  return PCT_QUESTIONS;
+  if (mode === 'pct') return PCT_QUESTIONS;
+  if (mode === 'speed') return [...UNIT_QUESTIONS, ...DISP_QUESTIONS, ...PCT_QUESTIONS];
+  if (mode === 'wrong') return getMathWrongList();
+  return UNIT_QUESTIONS;
 }
-
 function normalizeAns(s) {
   return String(s || '').trim().replace(/，/g, ',').replace(/\s+/g, '').toLowerCase();
 }
@@ -542,33 +707,74 @@ function normalizeAns(s) {
 function openStudyOverlay() { document.getElementById('study-screen').classList.remove('hidden'); }
 function closeStudyOverlay() { document.getElementById('study-screen').classList.add('hidden'); }
 
+function buyStepHint() {
+  let coins = getPlayerCoins();
+  if (coins < 1) { alert('金幣不足 1 枚！'); return; }
+  updatePlayerCoins(coins - 1);
+  updateSummonButtonsUI();
+  const box = document.getElementById('hint-display-box');
+  if (box) { box.innerText = getStepHint(currentQuestion); box.classList.remove('hidden'); }
+  const btn = document.getElementById('hint-buy-btn');
+  if (btn) btn.disabled = true;
+}
+
+function tapPad(val) {
+  const input = document.getElementById('answer-input');
+  if (!input || input.disabled) return;
+  if (val === 'DEL') input.value = input.value.slice(0, -1);
+  else if (val === 'CLR') input.value = '';
+  else input.value += val;
+  input.focus();
+}
+
 function loadNextQuestion() {
   wrongAttempts = 0;
-  if (deckCursor >= questionDeck.length) {
+  if (currentMode === 'wrong') {
+    const list = getMathWrongList();
+    if (list.length === 0) {
+      document.getElementById('question-section').innerHTML = `
+        <div style="text-align:center; padding:18px;">
+          <div style="font-size:1.8rem; color:#2e7d32; font-weight:bold; margin-bottom:10px;">🎉 恭喜！數學錯題本已清空！</div>
+          <button class="start-btn" onclick="backToMathLobby()">返回模式選單</button>
+        </div>`;
+      return;
+    }
+    questionDeck = shuffleArray([...list]);
+    deckCursor = 0;
+  } else if (deckCursor >= questionDeck.length) {
     roundCount++;
     questionDeck = shuffleArray([...getPool(currentMode)]);
     deckCursor = 0;
   }
+
   currentQuestion = questionDeck[deckCursor];
-  const progressStr = `第 ${roundCount} 輪 ｜ 進度 ${deckCursor + 1} / ${questionDeck.length}`;
+  const progressStr = currentMode === 'wrong'
+    ? `錯題本剩餘：${getMathWrongList().length} 題`
+    : `第 ${roundCount} 輪 ｜ 進度 ${deckCursor + 1} / ${questionDeck.length}`;
   deckCursor++;
 
   const qSection = document.getElementById('question-section');
   qSection.innerHTML = '';
 
-  const modeLabel = currentMode === 'unit' ? '📏 容量與體積轉換' : (currentMode === 'disp' ? '💧 排水法求體積' : '％ 百分數互轉');
-  const meta = document.createElement('div');
-  meta.className = 'question-meta';
-  meta.innerHTML = `
-    <span style="background:#3e2723; color:#d4af37; padding:3px 10px; border-radius:6px;">${modeLabel}</span>
-    <span>${progressStr}</span>
-  `;
-  qSection.appendChild(meta);
+  const labels = { unit: '📏 單位轉換', disp: '💧 排水法求體積', pct: '％ 百分數互轉', speed: '⚡ 極速煉金 60s', wrong: '📕 錯題本重練' };
+  const layout = document.createElement('div');
+  layout.className = 'q-layout';
 
-  const qText = document.createElement('div');
-  qText.className = 'question-text-inline';
-  qText.innerText = currentQuestion.q;
-  qSection.appendChild(qText);
+  const beakerHTML = renderBeakerSVG(currentQuestion.q);
+  if (beakerHTML) layout.innerHTML += beakerHTML;
+
+  const mainCol = document.createElement('div');
+  mainCol.className = 'q-main';
+
+  mainCol.innerHTML = `
+    <div class="question-meta">
+      <span style="background:#3e2723; color:#d4af37; padding:2px 9px; border-radius:6px;">${labels[currentMode] || '數學科'}</span>
+      <span>${progressStr}</span>
+      <button id="hint-buy-btn" class="hint-btn" onclick="buyStepHint()">💡 步驟提示 (1🪙)</button>
+    </div>
+    <div id="hint-display-box" class="hint-box hidden"></div>
+    <div class="question-text-inline">${currentQuestion.q}</div>
+  `;
 
   const isBool = (currentQuestion.a === '會' || currentQuestion.a === '不會');
   if (isBool) {
@@ -578,7 +784,7 @@ function loadNextQuestion() {
       <button class="bool-btn yes" onclick="submitQuickBool('會')">會</button>
       <button class="bool-btn no" onclick="submitQuickBool('不會')">不會</button>
     `;
-    qSection.appendChild(grid);
+    mainCol.appendChild(grid);
   } else {
     const row = document.createElement('div');
     row.className = 'input-row';
@@ -592,27 +798,37 @@ function loadNextQuestion() {
     btn.className = 'submit-btn'; btn.innerText = '➔';
     btn.onclick = submitAnswer;
     row.appendChild(input); row.appendChild(btn);
-    qSection.appendChild(row);
-    setTimeout(() => input.focus(), 60);
+    mainCol.appendChild(row);
+
+    // 螢幕快速數字鍵盤 (#4)
+    const pad = document.createElement('div');
+    pad.className = 'quick-pad';
+    const keys = ['7','8','9','4','5','6','1','2','3','0','.','/','%',',','DEL','CLR'];
+    keys.forEach(k => {
+      const kb = document.createElement('button');
+      kb.className = `pad-key ${['.','/','%',',','DEL','CLR'].includes(k) ? 'special' : ''}`;
+      kb.innerText = k === 'DEL' ? '⌫' : (k === 'CLR' ? '清除' : k);
+      kb.onclick = () => tapPad(k);
+      pad.appendChild(kb);
+    });
+    mainCol.appendChild(pad);
+    setTimeout(() => input.focus(), 50);
   }
 
   const fb = document.createElement('div');
   fb.id = 'answer-feedback'; fb.className = 'feedback-banner';
-  qSection.appendChild(fb);
+  mainCol.appendChild(fb);
+
+  layout.appendChild(mainCol);
+  qSection.appendChild(layout);
 }
 
-function submitQuickBool(val) {
-  if (gameState !== 'PLAYING') return;
-  processAnswer(val, null);
-}
-
+function submitQuickBool(val) { if (gameState === 'PLAYING') processAnswer(val, null); }
 function submitAnswer() {
   if (gameState !== 'PLAYING') return;
   const input = document.getElementById('answer-input');
-  if (!input) return;
-  const val = input.value.trim();
-  if (!val) return;
-  processAnswer(val, input);
+  if (!input || !input.value.trim()) return;
+  processAnswer(input.value.trim(), input);
 }
 
 function processAnswer(val, inputEl) {
@@ -620,41 +836,50 @@ function processAnswer(val, inputEl) {
   const ans = currentQuestion.a;
   if (normalizeAns(val) === normalizeAns(ans)) {
     playSfx('correct');
-    score++;
-    correctStreak++;
-    updateComboHUD();
+    score++; correctStreak++; mana = Math.min(MAX_MANA, mana + 1);
+    updateUltUI(); updateComboHUD();
     let reward = correctStreak >= 2 ? 2 : 1;
     updatePlayerCoins(getPlayerCoins() + reward);
+    if (currentMode === 'wrong') removeMathWrong(currentQuestion.q);
+    if (currentMode === 'speed') {
+      speedTimer += 3;
+      updateSpeedTimerUI();
+      // 極速賽答對直接派出雙倍速劍士衝鋒！
+      const starLv = getHeroLevels()['swordsman'] || 1;
+      const e = new Entity(90, (canvas.height * 0.75) + 10, 0, CLASSES['swordsman'], starLv);
+      e.baseSpeed *= 2; e.isHaste = true;
+      entities.push(e);
+      spawnBurstParticles(90, canvas.height * 0.75, '#fde047', 12);
+    }
     updateSummonButtonsUI();
 
     if (inputEl) inputEl.disabled = true;
     fb.style.color = '#2e7d32';
-    fb.innerText = `✅ 正確！「${ans}」 (+${reward} 🪙)`;
-    setTimeout(loadNextQuestion, 600);
+    fb.innerText = `✅ 正確！「${ans}」 (+${reward} 🪙${currentMode === 'speed' ? ' | +3秒⚡' : ''})`;
+    setTimeout(loadNextQuestion, 520);
   } else {
     playSfx('wrong');
-    correctStreak = 0;
-    updateComboHUD();
-    wrongAttempts++;
+    correctStreak = 0; updateComboHUD(); wrongAttempts++;
+    addMathWrong(currentQuestion);
     reportWrongToCloud("數學科", currentQuestion.q, ans);
     spawnEnemyMonster();
     fb.style.color = '#8b0000';
 
     if (currentQuestion.a === '會' || currentQuestion.a === '不會' || wrongAttempts >= 3) {
-      fb.innerText = `❌ 答錯了！正確答案是：「${ans}」，敵軍增援已出動！`;
+      fb.innerText = `❌ 答錯了！正確答案是：「${ans}」，已加入錯題本！`;
       if (inputEl) { inputEl.value = ans; inputEl.disabled = true; }
-      setTimeout(loadNextQuestion, 1500);
+      setTimeout(loadNextQuestion, 1400);
     } else if (wrongAttempts === 1) {
-      fb.innerText = `❌ 回答錯誤，請再試一次！（提示：可點右上角「公式表」）`;
+      fb.innerText = `❌ 回答錯誤，可按上方「💡 步驟提示」再試一次！`;
       if (inputEl) {
         inputEl.style.backgroundColor = '#FFEBEE';
-        setTimeout(() => { inputEl.style.backgroundColor = 'rgba(255,255,255,0.9)'; inputEl.focus(); }, 300);
+        setTimeout(() => { inputEl.style.backgroundColor = 'rgba(255,255,255,0.92)'; inputEl.focus(); }, 280);
       }
     } else {
       fb.innerText = `❌ 再錯 1 次就公佈答案囉，請仔細計算！`;
       if (inputEl) {
         inputEl.style.backgroundColor = '#FFEBEE';
-        setTimeout(() => { inputEl.style.backgroundColor = 'rgba(255,255,255,0.9)'; inputEl.focus(); }, 300);
+        setTimeout(() => { inputEl.style.backgroundColor = 'rgba(255,255,255,0.92)'; inputEl.focus(); }, 280);
       }
     }
   }
@@ -669,38 +894,106 @@ function scaleGameContainer() {
 window.addEventListener('resize', scaleGameContainer);
 scaleGameContainer();
 
-// ==================== RPG 塔防引擎（與中文 / 英文 / 常識完全一致） ====================
+// ==================== RPG 塔防引擎（全特效進化版） ====================
 let gameState = 'START';
 let wave = 1, score = 0;
 let baseMaxHp = 500, baseHp = 500;
 let enemyBaseMaxHp = 100, enemyBaseHp = 100;
 let isWaveClearing = false;
-let animationId, lastTime = 0, entities = [], projectiles = [], floatingTexts = [];
-let enemySpawnTimer = 0, currentBgKey = 'bg1';
+let animationId, lastTime = 0, entities = [], projectiles = [], floatingTexts = [], particles = [], meteors = [];
+let enemySpawnTimer = 0, turretTimer = 0, currentBgKey = 'bg1';
 
-function addFloatingText(x, y, text, color) {
-  floatingTexts.push({ x, y, text, color, life: 1.0 });
+function triggerScreenShake() {
+  const gc = document.getElementById('game-container');
+  if (!gc) return;
+  gc.classList.remove('shake');
+  void gc.offsetWidth;
+  gc.classList.add('shake');
 }
 
+function spawnBurstParticles(x, y, color, count = 10) {
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 35 + Math.random() * 90;
+    particles.push({
+      x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 30,
+      color, size: 2.5 + Math.random() * 3.5, life: 0.45 + Math.random() * 0.25
+    });
+  }
+}
+
+function addFloatingText(x, y, text, color, scale = 1) {
+  floatingTexts.push({ x, y, text, color, life: 1.0, scale });
+}
 function spawnProjectile(x, y, targetX, targetY, type) {
   projectiles.push({ x, y, startX: x, startY: y, targetX, targetY, type, progress: 0 });
+}
+
+// 英雄必殺技：全螢幕隕石雨 + 群體大回血 (#7)
+function updateUltUI() {
+  const btn = document.getElementById('ult-btn');
+  if (!btn) return;
+  if (mana >= MAX_MANA) {
+    btn.disabled = false;
+    btn.classList.add('ready');
+    btn.innerText = `☄️ 必殺技就緒！(Space)`;
+  } else {
+    btn.disabled = true;
+    btn.classList.remove('ready');
+    btn.innerText = `✨ 必殺能量 ${mana}/${MAX_MANA}`;
+  }
+}
+
+function castUltimate() {
+  if (gameState !== 'PLAYING' || mana < MAX_MANA) return;
+  mana = 0;
+  updateUltUI();
+  playSfx('ult');
+  triggerScreenShake();
+
+  // 召喚 8 顆隕石從天而降
+  for (let i = 0; i < 8; i++) {
+    meteors.push({
+      x: 240 + i * 85 + (Math.random() * 30 - 15),
+      y: -40 - i * 35,
+      targetY: canvas.height * 0.78,
+      exploded: false
+    });
+  }
+  // 友軍群體大回血
+  entities.forEach(e => {
+    if (e.team === 0 && e.state !== 'dead') {
+      e.hp = Math.min(e.maxHp, e.hp + 45);
+      addFloatingText(e.x, e.y - 40, '+45 HP', '#4ade80', 1.1);
+      spawnBurstParticles(e.x, e.y - 15, '#4ade80', 8);
+    }
+  });
+  // 對所有敵人造成重創
+  entities.forEach(e => {
+    if (e.team === 1 && e.state !== 'dead') {
+      e.takeDamage(55, 1, true);
+    }
+  });
+  addFloatingText(canvas.width / 2, 110, '☄️ 煉金隕石雨！', '#fde047', 1.6);
 }
 
 function updateComboHUD() {
   const cEl = document.getElementById('combo-text');
   if (cEl) {
-    if (correctStreak >= 2) {
-      cEl.innerHTML = `<span class="combo-fire">🔥 連對 ${correctStreak} Combo！（金幣獎勵 x2 生效中）</span>`;
-    } else {
-      cEl.innerText = `🔥 連對 Combo：${correctStreak}（連對 2 題起每次答對獲得 2 枚金幣！）`;
-    }
+    if (correctStreak >= 2) cEl.innerHTML = `<span class="combo-fire">🔥 連對 ${correctStreak} Combo！（金幣獎勵 x2 生效中）</span>`;
+    else cEl.innerText = `🔥 連對 Combo：${correctStreak}（連對 2 題起金幣 x2！）`;
   }
   const castleLv = getHeroLevels().castle || 1;
   const kEl = document.getElementById('castle-tier-text');
   if (kEl) {
-    let badge = castleLv >= 5 ? '✨ 滿星聖光護盾' : (castleLv >= 3 ? '🚩 皇家戰旗' : `Lv.${castleLv}`);
-    kEl.innerText = `🏰 城堡防禦：${badge}`;
+    let badge = castleLv >= 5 ? '✨ 聖光護盾+箭塔' : (castleLv >= 3 ? '🚩 戰旗+箭塔' : (castleLv >= 2 ? '🏹 自動箭塔' : `Lv.${castleLv}`));
+    kEl.innerText = `🏰 城堡：${badge}`;
   }
+}
+
+function updateSpeedTimerUI() {
+  const el = document.getElementById('speed-timer-badge');
+  if (el) el.innerText = `⏱️ 剩餘：${Math.max(0, speedTimer)}s`;
 }
 
 const loadedSprites = {};
@@ -719,16 +1012,15 @@ const spriteData = {
   'mo2': 'https://pmath-lab.github.io/2dbattle/mo2.png'
 };
 for (const [key, url] of Object.entries(spriteData)) {
-  loadedSprites[key] = new Image();
-  loadedSprites[key].src = url;
+  loadedSprites[key] = new Image(); loadedSprites[key].src = url;
 }
 
 const CLASSES = {
-  'swordsman': { classKey: 'swordsman', name: '劍士', cost: 1, hp: 50, dmg: 10, range: 40, speed: 40, atkSpeed: 1500, color: '#e67e22', size: 1.0, defaultUnlocked: true },
-  'defender': { classKey: 'defender', name: '盾戰士', cost: 1, hp: 120, dmg: 0, range: 35, speed: 25, atkSpeed: 2250, color: '#7f8c8d', size: 1.1, defaultUnlocked: true },
-  'archer': { classKey: 'archer', name: '弓手', cost: 1, hp: 30, dmg: 12, range: 160, speed: 45, atkSpeed: 1575, color: '#27ae60', size: 0.9, defaultUnlocked: false, projType: 'arrow' },
-  'cleric': { classKey: 'cleric', name: '牧師', cost: 1, hp: 40, dmg: 15, range: 120, speed: 35, atkSpeed: 2600, color: '#f1c40f', size: 0.9, defaultUnlocked: false, isHealer: true, projType: 'healWave' },
-  'mage': { classKey: 'mage', name: '法師', cost: 1, hp: 35, dmg: 20, range: 130, speed: 30, atkSpeed: 2500, color: '#9b59b6', size: 1.0, defaultUnlocked: false, isFrost: true, projType: 'iceOrb' }
+  'swordsman': { classKey: 'swordsman', name: '劍士', cost: 1, hp: 50, dmg: 12, range: 42, speed: 42, atkSpeed: 1450, color: '#e67e22', size: 1.0, defaultUnlocked: true },
+  'defender': { classKey: 'defender', name: '盾戰士', cost: 1, hp: 130, dmg: 2, range: 35, speed: 26, atkSpeed: 2200, color: '#7f8c8d', size: 1.1, defaultUnlocked: true },
+  'archer': { classKey: 'archer', name: '弓手', cost: 1, hp: 32, dmg: 14, range: 170, speed: 45, atkSpeed: 1500, color: '#27ae60', size: 0.9, defaultUnlocked: false, projType: 'arrow' },
+  'cleric': { classKey: 'cleric', name: '牧師', cost: 1, hp: 42, dmg: 14, range: 125, speed: 35, atkSpeed: 2500, color: '#f1c40f', size: 0.9, defaultUnlocked: false, isHealer: true, projType: 'healWave' },
+  'mage': { classKey: 'mage', name: '法師', cost: 1, hp: 36, dmg: 22, range: 135, speed: 30, atkSpeed: 2400, color: '#9b59b6', size: 1.0, defaultUnlocked: false, isFrost: true, projType: 'iceOrb' }
 };
 
 const ENEMY_TYPES = [
@@ -737,18 +1029,20 @@ const ENEMY_TYPES = [
 ];
 
 class Entity {
-  constructor(x, y, team, config, starLv = 1) {
+  constructor(x, y, team, config, starLv = 1, isBoss = false) {
     this.x = x; this.y = y; this.team = team; this.config = config;
-    this.starLv = starLv;
-    const starMult = team === 0 ? (1 + (starLv - 1) * 0.2) : 1;
-    this.maxHp = config.hp * starMult * (team === 1 ? (1 + (wave-1)*0.2) : 1);
+    this.starLv = starLv; this.isBoss = isBoss; this.isHaste = false;
+    const starMult = team === 0 ? (1 + (starLv - 1) * 0.22) : 1;
+    this.maxHp = (isBoss ? 320 + wave * 35 : config.hp) * starMult * (team === 1 && !isBoss ? (1 + (wave-1)*0.2) : 1);
     this.hp = this.maxHp;
-    this.dmg = config.dmg * starMult * (team === 1 ? (1 + (wave-1)*0.1) : 1);
-    this.width = 30 * (config.size || 1); this.height = 40 * (config.size || 1);
-    this.range = config.range; this.baseSpeed = config.speed; this.atkSpeed = config.atkSpeed;
+    this.dmg = (isBoss ? 22 + wave * 2 : config.dmg) * starMult * (team === 1 && !isBoss ? (1 + (wave-1)*0.1) : 1);
+    this.width = (isBoss ? 56 : 30 * (config.size || 1));
+    this.height = (isBoss ? 72 : 40 * (config.size || 1));
+    this.range = isBoss ? 55 : config.range;
+    this.baseSpeed = isBoss ? 12 : config.speed;
+    this.atkSpeed = config.atkSpeed;
     this.state = 'walk'; this.attackTimer = 0; this.healTimer = 0; this.slowTimer = 0;
-    this.hitFlash = 0; this.knockbackX = 0;
-    this.target = null; this.color = config.color;
+    this.hitFlash = 0; this.knockbackX = 0; this.target = null; this.color = config.color;
   }
   draw(ctx) {
     if (this.state === 'dead') return;
@@ -756,29 +1050,32 @@ class Entity {
     const img = loadedSprites[this.config.classKey];
     if (img && img.complete && img.naturalWidth) {
       let drawW = this.width * 1.5; let drawH = drawW * (img.naturalHeight / img.naturalWidth);
-      if (this.hitFlash > 0) ctx.filter = 'brightness(2.5)';
+      if (this.isHaste) {
+        ctx.strokeStyle = 'rgba(253,224,71,0.65)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(0, 4, drawW * 0.45, 10, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      if (this.isBoss) {
+        ctx.strokeStyle = 'rgba(239,68,68,0.75)'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.ellipse(0, 6, drawW * 0.52, 16, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+      if (this.hitFlash > 0) ctx.filter = 'brightness(2.8)';
       ctx.drawImage(img, -drawW / 2, -drawH + 10, drawW, drawH);
       ctx.filter = 'none';
 
-      const barW = 36, barH = 5, barY = -drawH - 2;
+      const barW = this.isBoss ? 68 : 36, barH = this.isBoss ? 7 : 5, barY = -drawH - 4;
       ctx.fillStyle = "rgba(0,0,0,0.75)";
       ctx.fillRect(-barW / 2 - 1, barY - 1, barW + 2, barH + 2);
       const hpRatio = Math.max(0, this.hp / this.maxHp);
-      ctx.fillStyle = this.team === 0 ? (hpRatio > 0.4 ? "#22c55e" : "#eab308") : "#ef4444";
+      ctx.fillStyle = this.team === 0 ? (hpRatio > 0.4 ? "#22c55e" : "#eab308") : (this.isBoss ? "#f97316" : "#ef4444");
       ctx.fillRect(-barW / 2, barY, barW * hpRatio, barH);
 
       if (this.slowTimer > 0) {
         ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
-        ctx.beginPath();
-        ctx.arc(0, -drawH / 2 + 5, drawW * 0.55, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(0, -drawH / 2 + 5, drawW * 0.55, 0, Math.PI * 2); ctx.fill();
       }
       if (this.config.isHealer) {
-        ctx.strokeStyle = "rgba(74, 222, 128, 0.45)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.ellipse(0, 6, 45, 14, 0, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.strokeStyle = "rgba(74, 222, 128, 0.45)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(0, 6, 45, 14, 0, 0, Math.PI * 2); ctx.stroke();
       }
     } else {
       ctx.fillStyle = this.color; ctx.fillRect(-this.width/2, -this.height, this.width, this.height);
@@ -838,32 +1135,59 @@ class Entity {
     this.attackTimer = this.slowTimer > 0 ? this.atkSpeed * 1.4 : this.atkSpeed;
     const tx = this.target.isBase ? (this.team === 0 ? canvas.width - 60 : 60) : this.target.x;
     const ty = this.target.isBase ? this.y - 20 : this.target.y - 20;
-    if (this.config.projType) {
-      spawnProjectile(this.x, this.y - 22, tx, ty, this.config.projType);
+    if (this.config.projType) spawnProjectile(this.x, this.y - 22, tx, ty, this.config.projType);
+
+    // 暴擊系統 (#8)：星級越高暴擊率越高
+    let isCrit = false;
+    let finalDmg = this.dmg;
+    if (this.team === 0 && this.dmg > 0) {
+      const critChance = 0.08 + (this.starLv - 1) * 0.08;
+      if (Math.random() < critChance) {
+        isCrit = true; finalDmg = Math.round(this.dmg * 2);
+      }
     }
 
     if (this.target.isBase) {
       if (this.team === 0 && enemyBaseHp > 0) {
-        enemyBaseHp -= this.dmg;
+        enemyBaseHp -= finalDmg;
+        if (isCrit) { addFloatingText(tx, ty - 28, `CRIT! -${finalDmg}`, '#fde047', 1.25); triggerScreenShake(); }
         if (enemyBaseHp <= 0) { enemyBaseHp = 0; triggerWaveClear(); }
       } else if (this.team === 1) {
-        baseHp -= this.dmg;
-        if (baseHp <= 0) gameOver();
+        baseHp -= finalDmg;
+        if (baseHp <= 0) gameOver('防線崩潰');
       }
     } else {
-      this.target.takeDamage(this.dmg, this.team === 0 ? 1 : -1);
+      this.target.takeDamage(finalDmg, this.team === 0 ? 1 : -1, isCrit);
       if (this.team === 0 && this.config.isFrost && this.target.state !== 'dead') {
         this.target.slowTimer = 3000;
         addFloatingText(this.target.x, this.target.y - 38, "❄️ 減速", "#38bdf8");
+        spawnBurstParticles(this.target.x, this.target.y - 18, '#38bdf8', 6);
       }
     }
   }
-  takeDamage(amount, pushDir = 0) {
+  takeDamage(amount, pushDir = 0, isCrit = false) {
     if (this.state === 'dead' || amount <= 0) return;
     this.hp -= amount;
     this.hitFlash = 140;
-    if (pushDir !== 0) this.knockbackX = pushDir * 6;
-    if (this.hp <= 0) { this.hp = 0; this.state = 'dead'; }
+    if (pushDir !== 0) this.knockbackX = pushDir * (isCrit ? 12 : 6);
+    if (isCrit) {
+      addFloatingText(this.x, this.y - 42, `CRIT! -${Math.round(amount)}`, '#fde047', 1.3);
+      spawnBurstParticles(this.x, this.y - 20, '#fde047', 12);
+      triggerScreenShake();
+    } else {
+      spawnBurstParticles(this.x, this.y - 20, this.team === 1 ? '#fb923c' : '#f87171', 4);
+    }
+    if (this.hp <= 0) {
+      this.hp = 0; this.state = 'dead';
+      if (this.isBoss) {
+        updatePlayerCoins(getPlayerCoins() + 10);
+        updateSummonButtonsUI();
+        addFloatingText(this.x, this.y - 50, '🎁 BOSS 掉落 +10🪙!', '#fde047', 1.5);
+        spawnBurstParticles(this.x, this.y - 25, '#fde047', 28);
+        triggerScreenShake();
+        document.getElementById('boss-bar-container').classList.add('hidden');
+      }
+    }
   }
 }
 
@@ -873,9 +1197,14 @@ const combatArea = document.getElementById('combat-area');
 const summonSection = document.getElementById('summon-section');
 
 function initSummonButtons() {
-  summonSection.innerHTML = `<div class="wave-badge">第 ${wave} 波</div>`;
+  summonSection.innerHTML = `
+    <div class="left-hud">
+      <div class="wave-badge">第 ${wave} 波${wave % 5 === 0 ? ' (BOSS)' : ''}</div>
+      <button id="ult-btn" onclick="castUltimate()" disabled>✨ 必殺能量 ${mana}/${MAX_MANA}</button>
+    </div>
+  `;
   const btnContainer = document.createElement('div');
-  btnContainer.style.display = 'flex'; btnContainer.style.gap = '12px'; btnContainer.style.justifyContent = 'center';
+  btnContainer.style.display = 'flex'; btnContainer.style.gap = '10px'; btnContainer.style.justifyContent = 'center';
 
   let pData = getPlayerData();
   let unlockedMap = pData.unlocked || { mage: false, cleric: false, archer: false };
@@ -906,11 +1235,12 @@ function initSummonButtons() {
   const rightHud = document.createElement('div');
   rightHud.className = 'right-hud';
   rightHud.innerHTML = `
-    <div class="coin-container">🪙 金幣: <span id="coin-text" style="margin-left: 5px;">${getPlayerCoins()}</span></div>
+    <div class="coin-container">🪙 <span id="coin-text" style="margin-left: 4px;">${getPlayerCoins()}</span></div>
     <button id="repair-castle-btn" class="repair-btn" onclick="repairMyCastle()">🏰 修城 +100HP (2🪙)</button>
   `;
   summonSection.appendChild(rightHud);
   updateSummonButtonsUI();
+  updateUltUI();
   updateComboHUD();
 }
 
@@ -926,11 +1256,8 @@ function updateSummonButtonsUI() {
   }
   const coinText = document.getElementById('coin-text');
   if (coinText) coinText.innerText = coins;
-
   const repairBtn = document.getElementById('repair-castle-btn');
-  if (repairBtn) {
-    repairBtn.disabled = (coins < 2 || baseHp >= baseMaxHp || gameState !== 'PLAYING');
-  }
+  if (repairBtn) repairBtn.disabled = (coins < 2 || baseHp >= baseMaxHp || gameState !== 'PLAYING');
 }
 
 function repairMyCastle() {
@@ -940,6 +1267,7 @@ function repairMyCastle() {
   baseHp = Math.min(baseMaxHp, baseHp + 100);
   playSfx('heal');
   addFloatingText(65, canvas.height * 0.55, "+100 城堡HP", "#4ade80");
+  spawnBurstParticles(65, canvas.height * 0.65, '#4ade80', 14);
   updateSummonButtonsUI();
 }
 
@@ -950,19 +1278,22 @@ function summonAlly(classKey) {
     playSfx('summon');
     updateSummonButtonsUI();
     const starLv = getHeroLevels()[classKey] || 1;
-    let spawnY = (canvas.height * 0.75) + 15 + (Math.random() * 50 - 25);
+    let spawnY = (canvas.height * 0.75) + 15 + (Math.random() * 44 - 22);
     entities.push(new Entity(90, spawnY, 0, CLASSES[classKey], starLv));
+    spawnBurstParticles(90, spawnY, '#fde047', 8);
   }
 }
 
 window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && mana >= MAX_MANA && gameState === 'PLAYING') {
+    e.preventDefault(); castUltimate(); return;
+  }
   if (e.altKey && ['1','2','3','4','5'].includes(e.key)) {
     const keys = Object.keys(CLASSES);
     const key = keys[Number(e.key) - 1];
     if (key) {
       const pData = getPlayerData();
-      const unlockedMap = pData.unlocked || {};
-      if (CLASSES[key].defaultUnlocked || unlockedMap[key]) summonAlly(key);
+      if (CLASSES[key].defaultUnlocked || (pData.unlocked || {})[key]) summonAlly(key);
     }
   }
 });
@@ -972,7 +1303,7 @@ function spawnEnemyMonster() {
   let enemyCount = entities.filter(e => e.team === 1 && e.state !== 'dead').length;
   if (enemyCount <= allyCount + 1) {
     let typeIndex = (wave >= 3 && Math.random() > 0.5) ? 1 : 0;
-    let spawnY = (canvas.height * 0.75) + 15 + (Math.random() * 50 - 25);
+    let spawnY = (canvas.height * 0.75) + 15 + (Math.random() * 44 - 22);
     entities.push(new Entity(canvas.width - 90, spawnY, 1, ENEMY_TYPES[typeIndex]));
   }
 }
@@ -982,6 +1313,21 @@ function startMathBattle(mode) {
   document.getElementById('lobby-screen').classList.add('hidden');
   document.getElementById('game-over-screen').classList.add('hidden');
   document.getElementById('victory-screen').classList.add('hidden');
+  document.getElementById('boss-bar-container').classList.add('hidden');
+
+  if (speedInterval) { clearInterval(speedInterval); speedInterval = null; }
+  const timerBadge = document.getElementById('speed-timer-badge');
+  if (mode === 'speed') {
+    speedTimer = 60; updateSpeedTimerUI();
+    timerBadge.classList.remove('hidden');
+    speedInterval = setInterval(() => {
+      if (gameState !== 'PLAYING') return;
+      speedTimer--; updateSpeedTimerUI();
+      if (speedTimer <= 0) { clearInterval(speedInterval); speedInterval = null; gameOver('時間到！極速煉金結束'); }
+    }, 1000);
+  } else {
+    timerBadge.classList.add('hidden');
+  }
 
   roundCount = 1;
   questionDeck = shuffleArray([...getPool(currentMode)]);
@@ -989,13 +1335,11 @@ function startMathBattle(mode) {
 
   canvas.width = combatArea.clientWidth;
   canvas.height = combatArea.clientHeight;
-
-  const castleLv = getHeroLevels().castle || 1;
-  baseMaxHp = 500 + (castleLv - 1) * 100;
+  baseMaxHp = 500 + ((getHeroLevels().castle || 1) - 1) * 100;
 
   gameState = 'PLAYING';
-  wave = 1; score = 0; correctStreak = 0;
-  entities = []; projectiles = []; floatingTexts = [];
+  wave = 1; score = 0; correctStreak = 0; mana = 0;
+  entities = []; projectiles = []; floatingTexts = []; particles = []; meteors = [];
 
   initSummonButtons();
   loadNextQuestion();
@@ -1006,59 +1350,116 @@ function startMathBattle(mode) {
 
 function backToMathLobby() {
   gameState = 'START';
+  if (speedInterval) { clearInterval(speedInterval); speedInterval = null; }
+  document.getElementById('speed-timer-badge').classList.add('hidden');
+  document.getElementById('boss-bar-container').classList.add('hidden');
   document.getElementById('game-over-screen').classList.add('hidden');
   document.getElementById('victory-screen').classList.add('hidden');
   document.getElementById('lobby-screen').classList.remove('hidden');
+  updateWrongCountUI();
 }
 
 function startWave() {
   currentBgKey = `bg${((wave - 1) % 3) + 1}`;
   isWaveClearing = false;
-  enemyBaseMaxHp = 100 + (wave - 1) * 50;
+  enemyBaseMaxHp = 100 + (wave - 1) * 55;
   enemyBaseHp = enemyBaseMaxHp;
   baseHp = baseMaxHp;
   updateSummonButtonsUI();
-  spawnEnemyMonster();
+
+  if (wave % 5 === 0) {
+    // Boss 關卡 (#6)
+    const boss = new Entity(canvas.width - 110, canvas.height * 0.75 + 10, 1, ENEMY_TYPES[1], 1, true);
+    entities.push(boss);
+    document.getElementById('boss-bar-container').classList.remove('hidden');
+    document.getElementById('boss-bar-label').innerText = `☠️ 第 ${wave} 波 BOSS 巨型魔像 (擊敗掉落 +10🪙)`;
+    addFloatingText(canvas.width / 2, 130, '⚠️ BOSS 來襲！', '#ef4444', 1.6);
+    triggerScreenShake();
+  } else {
+    document.getElementById('boss-bar-container').classList.add('hidden');
+    spawnEnemyMonster();
+  }
 }
 
 function triggerWaveClear() {
   if (isWaveClearing) return;
   isWaveClearing = true; enemyBaseHp = 0;
   entities.forEach(e => { if (e.team === 1) e.state = 'dead'; });
-  setTimeout(() => { if (gameState === 'PLAYING') document.getElementById('victory-screen').classList.remove('hidden'); }, 1200);
+  document.getElementById('boss-bar-container').classList.add('hidden');
+  setTimeout(() => { if (gameState === 'PLAYING') document.getElementById('victory-screen').classList.remove('hidden'); }, 900);
 }
 
 function nextWave() {
   document.getElementById('victory-screen').classList.add('hidden');
   wave++;
-  entities = []; projectiles = []; floatingTexts = [];
+  entities = []; projectiles = []; floatingTexts = []; particles = []; meteors = [];
   initSummonButtons();
   const announcer = document.getElementById('wave-announcer');
-  announcer.innerText = `WAVE ${wave}`; announcer.classList.add('show');
-  setTimeout(() => { announcer.classList.remove('show'); startWave(); }, 1200);
+  announcer.innerText = wave % 5 === 0 ? `BOSS WAVE ${wave}` : `WAVE ${wave}`;
+  announcer.classList.add('show');
+  setTimeout(() => { announcer.classList.remove('show'); startWave(); }, 1100);
 }
 
-function gameOver() {
+function gameOver(title = '防線崩潰') {
   gameState = 'GAMEOVER';
+  if (speedInterval) { clearInterval(speedInterval); speedInterval = null; }
+  document.getElementById('end-title').innerText = title;
   document.getElementById('end-stats').innerText = `你守住了 ${wave - 1} 波，本次答對 ${score} 題！`;
   document.getElementById('game-over-screen').classList.remove('hidden');
 }
 
 function loop(timestamp) {
   let dt = timestamp - lastTime; if (dt > 100) dt = 100; lastTime = timestamp;
-  projectiles.forEach(p => { p.progress += dt / 260; });
+  projectiles.forEach(p => { p.progress += dt / 250; });
   projectiles = projectiles.filter(p => p.progress < 1);
 
-  floatingTexts.forEach(ft => { ft.y -= dt * 0.03; ft.life -= dt / 1000; });
+  particles.forEach(pt => { pt.x += pt.vx * (dt / 1000); pt.y += pt.vy * (dt / 1000); pt.vy += 180 * (dt / 1000); pt.life -= dt / 1000; });
+  particles = particles.filter(pt => pt.life > 0);
+
+  meteors.forEach(m => {
+    if (!m.exploded) {
+      m.y += 420 * (dt / 1000);
+      if (m.y >= m.targetY) {
+        m.exploded = true;
+        spawnBurstParticles(m.x, m.targetY, '#f97316', 18);
+      }
+    }
+  });
+  meteors = meteors.filter(m => !m.exploded);
+
+  floatingTexts.forEach(ft => { ft.y -= dt * 0.032; ft.life -= dt / 1000; });
   floatingTexts = floatingTexts.filter(ft => ft.life > 0);
 
   if (gameState === 'PLAYING') {
     enemySpawnTimer += dt;
-    if (enemySpawnTimer >= 12000 && !isWaveClearing) {
-      enemySpawnTimer = 0;
-      spawnEnemyMonster();
+    if (enemySpawnTimer >= 12000 && !isWaveClearing) { enemySpawnTimer = 0; spawnEnemyMonster(); }
+
+    // 城堡自動箭塔 (#9)：城堡 Lv.2 以上自動射箭防禦！
+    const castleLv = getHeroLevels().castle || 1;
+    if (castleLv >= 2 && !isWaveClearing) {
+      turretTimer += dt;
+      const fireInterval = Math.max(1400, 3200 - castleLv * 350);
+      if (turretTimer >= fireInterval) {
+        const enemies = entities.filter(e => e.team === 1 && e.state !== 'dead');
+        if (enemies.length > 0) {
+          enemies.sort((a, b) => a.x - b.x);
+          const closest = enemies[0];
+          if (closest.x < 480) {
+            turretTimer = 0;
+            spawnProjectile(52, canvas.height * 0.56, closest.x, closest.y - 20, 'arrow');
+            closest.takeDamage(10 + castleLv * 2, 1, false);
+          }
+        }
+      }
     }
+
     entities.forEach(e => e.update(dt));
+    // 更新 Boss 大血條
+    const aliveBoss = entities.find(e => e.isBoss && e.state !== 'dead');
+    if (aliveBoss) {
+      const fill = document.getElementById('boss-bar-fill');
+      if (fill) fill.style.width = `${Math.max(0, (aliveBoss.hp / aliveBoss.maxHp) * 100)}%`;
+    }
     updateSummonButtonsUI();
   }
   draw();
@@ -1076,21 +1477,14 @@ function draw() {
   if (castleA && castleA.complete && castleA.naturalWidth) {
     const w = 160, h = w * (castleA.naturalHeight / castleA.naturalWidth);
     ctx.drawImage(castleA, -w/2, groundY - h + 10, w, h);
-
     if (castleLv >= 3) {
-      ctx.fillStyle = "#dc2626";
-      ctx.fillRect(36, groundY - h - 18, 26, 16);
-      ctx.strokeStyle = "#fde047";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(36, groundY - h - 18, 26, 16);
+      ctx.fillStyle = "#dc2626"; ctx.fillRect(36, groundY - h - 18, 26, 16);
+      ctx.strokeStyle = "#fde047"; ctx.lineWidth = 2; ctx.strokeRect(36, groundY - h - 18, 26, 16);
       ctx.beginPath(); ctx.moveTo(36, groundY - h - 18); ctx.lineTo(36, groundY - h + 10); ctx.stroke();
     }
     if (castleLv >= 5) {
-      ctx.strokeStyle = "rgba(250, 204, 21, 0.75)";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(10, groundY - h * 0.4, 85, -Math.PI * 0.45, Math.PI * 0.25);
-      ctx.stroke();
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.75)"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(10, groundY - h * 0.4, 85, -Math.PI * 0.45, Math.PI * 0.25); ctx.stroke();
     }
   }
   const castleB = loadedSprites['castle_b'];
@@ -1099,56 +1493,61 @@ function draw() {
     ctx.drawImage(castleB, canvas.width - w/2, groundY - h + 10, w, h);
   }
 
-  ctx.fillStyle = "rgba(0,0,0,0.7)";
-  ctx.fillRect(8, groundY + 14, 68, 8);
-  ctx.fillStyle = "#22c55e";
-  ctx.fillRect(9, groundY + 15, 66 * Math.max(0, baseHp / baseMaxHp), 6);
+  ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillRect(8, groundY + 14, 68, 8);
+  ctx.fillStyle = "#22c55e"; ctx.fillRect(9, groundY + 15, 66 * Math.max(0, baseHp / baseMaxHp), 6);
+  ctx.fillStyle = "rgba(0,0,0,0.7)"; ctx.fillRect(canvas.width - 76, groundY + 14, 68, 8);
+  ctx.fillStyle = "#ef4444"; ctx.fillRect(canvas.width - 75, groundY + 15, 66 * Math.max(0, enemyBaseHp / enemyBaseMaxHp), 6);
 
-  ctx.fillStyle = "rgba(0,0,0,0.7)";
-  ctx.fillRect(canvas.width - 76, groundY + 14, 68, 8);
-  ctx.fillStyle = "#ef4444";
-  ctx.fillRect(canvas.width - 75, groundY + 15, 66 * Math.max(0, enemyBaseHp / enemyBaseMaxHp), 6);
-
-  ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 4; ctx.strokeStyle = "#FFF";
-  ctx.strokeText(Math.max(0, Math.ceil(baseHp)), 42, groundY + 38);
-  ctx.fillStyle = "#000"; ctx.fillText(Math.max(0, Math.ceil(baseHp)), 42, groundY + 38);
-  ctx.strokeText(Math.max(0, Math.ceil(enemyBaseHp)), canvas.width - 42, groundY + 38);
-  ctx.fillStyle = "#000"; ctx.fillText(Math.max(0, Math.ceil(enemyBaseHp)), canvas.width - 42, groundY + 38);
+  ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "#FFF";
+  ctx.strokeText(Math.max(0, Math.ceil(baseHp)), 42, groundY + 37); ctx.fillStyle = "#000"; ctx.fillText(Math.max(0, Math.ceil(baseHp)), 42, groundY + 37);
+  ctx.strokeText(Math.max(0, Math.ceil(enemyBaseHp)), canvas.width - 42, groundY + 37); ctx.fillStyle = "#000"; ctx.fillText(Math.max(0, Math.ceil(enemyBaseHp)), canvas.width - 42, groundY + 37);
 
   entities.filter(e => e.state !== 'dead').sort((a, b) => a.y - b.y).forEach(e => e.draw(ctx));
 
+  // 投射物
   projectiles.forEach(p => {
     const curX = p.startX + (p.targetX - p.startX) * p.progress;
     const arcY = Math.sin(p.progress * Math.PI) * 24;
     const curY = p.startY + (p.targetY - p.startY) * p.progress - arcY;
     ctx.save();
     if (p.type === 'arrow') {
-      ctx.strokeStyle = "#fef08a";
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#fef08a"; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(curX - 10, curY); ctx.lineTo(curX + 10, curY); ctx.stroke();
     } else if (p.type === 'iceOrb') {
-      ctx.fillStyle = "#38bdf8";
-      ctx.beginPath(); ctx.arc(curX, curY, 7, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#e0f2fe";
-      ctx.beginPath(); ctx.arc(curX, curY, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(curX, curY, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#e0f2fe"; ctx.beginPath(); ctx.arc(curX, curY, 3, 0, Math.PI * 2); ctx.fill();
     } else if (p.type === 'healWave') {
-      ctx.strokeStyle = "#4ade80";
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(curX, curY, 9, 0, Math.PI * 2); ctx.stroke();
     }
     ctx.restore();
   });
 
+  // 隕石特效
+  meteors.forEach(m => {
+    ctx.save();
+    ctx.fillStyle = "#f97316"; ctx.beginPath(); ctx.arc(m.x, m.y, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(m.x, m.y, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+
+  // 爆裂粒子特效
+  particles.forEach(pt => {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, pt.life * 1.5);
+    ctx.fillStyle = pt.color;
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  });
+
+  // 飄浮字
   floatingTexts.forEach(ft => {
     ctx.save();
     ctx.globalAlpha = Math.max(0, ft.life);
-    ctx.font = "bold 14px sans-serif";
-    ctx.textAlign = "center";
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = "#000";
+    ctx.font = `bold ${Math.round(14 * (ft.scale || 1))}px sans-serif`;
+    ctx.textAlign = "center"; ctx.lineWidth = 3; ctx.strokeStyle = "#000";
     ctx.strokeText(ft.text, ft.x, ft.y);
-    ctx.fillStyle = ft.color;
-    ctx.fillText(ft.text, ft.x, ft.y);
+    ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y);
     ctx.restore();
   });
 }
@@ -1158,6 +1557,8 @@ function toggleFullscreen() {
   if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
   else document.exitFullscreen();
 }
+
+updateWrongCountUI();
 </script>
 </body>
 </html>
