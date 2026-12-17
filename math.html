@@ -840,6 +840,9 @@ function processAnswer(val, inputEl) {
     updateUltUI(); updateComboHUD();
     let reward = correctStreak >= 2 ? 2 : 1;
     updatePlayerCoins(getPlayerCoins() + reward);
+    if (window.parent && typeof window.parent.addCorrectCount === 'function') {
+      window.parent.addCorrectCount('chi');
+    }
     if (currentMode === 'wrong') removeMathWrong(currentQuestion.q);
     if (currentMode === 'speed') {
       speedTimer += 3;
@@ -1018,7 +1021,7 @@ for (const [key, url] of Object.entries(spriteData)) {
 const CLASSES = {
   'swordsman': { classKey: 'swordsman', name: '劍士', cost: 1, hp: 50, dmg: 12, range: 42, speed: 42, atkSpeed: 1450, color: '#e67e22', size: 1.0, defaultUnlocked: true },
   'defender': { classKey: 'defender', name: '盾戰士', cost: 1, hp: 130, dmg: 2, range: 35, speed: 26, atkSpeed: 2200, color: '#7f8c8d', size: 1.1, defaultUnlocked: true },
-  'archer': { classKey: 'archer', name: '弓手', cost: 1, hp: 32, dmg: 14, range: 170, speed: 45, atkSpeed: 1500, color: '#27ae60', size: 0.9, defaultUnlocked: false, projType: 'arrow' },
+  'archer': { classKey: 'archer', name: '弓手', cost: 1, hp: 28, dmg: 7, range: 170, speed: 48, atkSpeed: 1450, color: '#27ae60', size: 0.9, defaultUnlocked: false, projType: 'arrow' },
   'cleric': { classKey: 'cleric', name: '牧師', cost: 1, hp: 42, dmg: 14, range: 125, speed: 35, atkSpeed: 2500, color: '#f1c40f', size: 0.9, defaultUnlocked: false, isHealer: true, projType: 'healWave' },
   'mage': { classKey: 'mage', name: '法師', cost: 1, hp: 36, dmg: 22, range: 135, speed: 30, atkSpeed: 2400, color: '#9b59b6', size: 1.0, defaultUnlocked: false, isFrost: true, projType: 'iceOrb' }
 };
@@ -1278,6 +1281,7 @@ function summonAlly(classKey) {
     playSfx('summon');
     updateSummonButtonsUI();
     const starLv = getHeroLevels()[classKey] || 1;
+
     let spawnY = (canvas.height * 0.75) + 15 + (Math.random() * 44 - 22);
     entities.push(new Entity(90, spawnY, 0, CLASSES[classKey], starLv));
     spawnBurstParticles(90, spawnY, '#fde047', 8);

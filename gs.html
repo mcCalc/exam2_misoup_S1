@@ -491,6 +491,78 @@ const gsQuestions = [
   { type: 'mc', q: '《南京條約》、《北京條約》、《馬關條約》和《辛丑和約》的共同點是甚麼？', opts: ['全部都要向列強賠款', '全部都要割讓香港島', '全部都要拆除大沽口炮台', '全部都由孫中山簽署'], ans: '全部都要向列強賠款' }
 ];
 
+// ==================== 自動向 GAS 拉取雲端題庫 (重試 3 次，全部失敗才用本地 temp) ====================
+let cloudQuestionsLoaded = false;
+const FALLBACK_GS_QUESTIONS = [...gsQuestions]; // 保留原本 15 fill + 3 mc 作最後後備
+
+async function loadCloudGSQuestions(maxRetries = 3) {
+  if (cloudQuestionsLoaded || typeof GAS_URL === 'undefined' || !GAS_URL) return false;
+
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    try {
+      const res = await fetch(`${GAS_URL}?action=getQuestions`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!data || !data.success || !Array.isArray(data.questions) || data.questions.length === 0) {
+        throw new Error('GAS 回傳空題庫');
+      }
+
+      const cloudList = [];
+      data.questions.forEach(item => {
+        if (item.type === 'fill' && item.q && item.a) {
+          const match = String(item.q).match(/^(.*?)(?:（\s*）|\(\s*\)|_{2,})(.*)$/);
+          cloudList.push({
+            id: item.id,
+            type: 'fill',
+            prefix: match ? match[1] : String(item.q),
+            ans: String(item.a).trim(),
+            suffix: match ? match[2] : '',
+            alts: []
+          });
+        } else if (item.type === 'mc' && item.q && Array.isArray(item.options)) {
+          const opts = item.options.map(o => String(o || '').trim()).filter(Boolean);
+          const ansIdx = Number(item.ans) || 0;
+          if (opts.length >= 2) {
+            cloudList.push({
+              id: item.id,
+              type: 'mc',
+              q: String(item.q),
+              opts: opts,
+              ans: opts[ansIdx] !== undefined ? opts[ansIdx] : opts[0]
+            });
+          }
+        }
+      });
+
+      if (cloudList.length > 0) {
+        // 成功：完全清空並只使用 GAS 雲端題庫（唔溝入原本 15/3）
+        gsQuestions.length = 0;
+        cloudList.forEach(q => gsQuestions.push(q));
+        cloudQuestionsLoaded = true;
+        console.log(`✅ 第 ${attempt} 次成功從 GAS 載入 ${gsQuestions.length} 題（純雲端模式）`);
+        return true;
+      }
+      throw new Error('解析後無有效題目');
+    } catch (err) {
+      console.warn(`⚠️ 第 ${attempt}/${maxRetries} 次載入 GAS 失敗：`, err.message);
+      if (attempt < maxRetries) {
+        // 等 0.8 秒再重試
+        await new Promise(r => setTimeout(r, 800));
+      }
+    }
+  }
+
+  // 3 次全部失敗，先退回使用本地 temp (15 fill + 3 mc)
+  gsQuestions.length = 0;
+  FALLBACK_GS_QUESTIONS.forEach(q => gsQuestions.push(q));
+  console.warn('⚠️ GAS 重試 3 次仍失敗，改用本地 temp 題庫 (15 fill + 3 mc)');
+  return false;
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadCloudGSQuestions(3);
+});
+
 function buildSmartFirstWrongHint(userGuess, correctAns) {
   const guess = String(userGuess || "").trim().toLowerCase();
   const ans = String(correctAns || "").trim();
@@ -633,8 +705,12 @@ function buildRoundDeck(mode) {
   return shuffleArray([...pool]);
 }
 
+let questionStartTime = 0;
+
 function loadNextQuestion() {
   wrongAttempts = 0;
+  questionStartTime = Date.now();
+
   if (deckCursor >= questionDeck.length) {
     roundCount++;
     questionDeck = buildRoundDeck(currentMode);
@@ -707,14 +783,43 @@ function handleCorrectAnswer(msgText) {
   score++;
   correctStreak++;
   updateComboHUD();
+
+  // 計算 WPM（答對且 WPM >= 35 時顯示）
+  let wpmText = '';
+  let currentWpm = 0;
+  if (questionStartTime > 0) {
+    const elapsedMin = Math.max((Date.now() - questionStartTime) / 60000, 0.01);
+    const ansText = String(currentQuestion.ans || '');
+    const wordCount = currentQuestion.type === 'fill'
+      ? Math.max(1, ansText.length / 2)
+      : Math.max(1, String(currentQuestion.q || '').length / 5);
+    currentWpm = Math.round(wordCount / elapsedMin);
+    if (currentWpm >= 35) {
+      wpmText = ` ｜ ⚡ ${currentWpm} WPM`;
+    }
+  }
+
   let reward = correctStreak >= 2 ? 2 : 1;
-  updatePlayerCoins(getPlayerCoins() + reward);
+  let p = getPlayerData();
+  p.coins = Math.max(0, (Number(p.coins) || 0) + reward);
+  p.extra = p.extra || {};
+  p.extra.totalCorrect = (Number(p.extra.totalCorrect) || 0) + 1;
+  p.extra.bestStreak = Math.max(Number(p.extra.bestStreak) || 0, correctStreak);
+  if (currentWpm > (Number(p.extra.bestWpm) || 0)) {
+    p.extra.bestWpm = currentWpm;
+  }
+  p.extra.subjectStats = p.extra.subjectStats || { gs: 0, chi: 0, math: 0, eng: 0 };
+  p.extra.subjectStats.gs = (Number(p.extra.subjectStats.gs) || 0) + 1;
+  savePlayerData(p);
+  if (window.parent && typeof window.parent.addCorrectCount === 'function') {
+    window.parent.addCorrectCount('chi');
+  }
   updateSummonButtonsUI();
 
   const fb = document.getElementById('answer-feedback');
   if (fb) {
     fb.style.color = '#2e7d32';
-    fb.innerText = `${msgText} (+${reward} 🪙)`;
+    fb.innerText = `${msgText} (+${reward} 🪙)${wpmText}`;
   }
   setTimeout(loadNextQuestion, 680);
 }
@@ -845,7 +950,7 @@ for (const [key, url] of Object.entries(spriteData)) {
 const CLASSES = {
   'swordsman': { classKey: 'swordsman', name: '劍士', cost: 1, hp: 50, dmg: 10, range: 40, speed: 40, atkSpeed: 1500, color: '#e67e22', size: 1.0, defaultUnlocked: true },
   'defender': { classKey: 'defender', name: '盾戰士', cost: 1, hp: 120, dmg: 0, range: 35, speed: 25, atkSpeed: 2250, color: '#7f8c8d', size: 1.1, defaultUnlocked: true },
-  'archer': { classKey: 'archer', name: '弓手', cost: 1, hp: 30, dmg: 12, range: 160, speed: 45, atkSpeed: 1575, color: '#27ae60', size: 0.9, defaultUnlocked: false, projType: 'arrow' },
+  'archer': { classKey: 'archer', name: '弓手', cost: 1, hp: 28, dmg: 7, range: 170, speed: 48, atkSpeed: 1450, color: '#27ae60', size: 0.9, defaultUnlocked: false, projType: 'arrow' },
   'cleric': { classKey: 'cleric', name: '牧師', cost: 1, hp: 40, dmg: 15, range: 120, speed: 35, atkSpeed: 2600, color: '#f1c40f', size: 0.9, defaultUnlocked: false, isHealer: true, projType: 'healWave' },
   'mage': { classKey: 'mage', name: '法師', cost: 1, hp: 35, dmg: 20, range: 130, speed: 30, atkSpeed: 2500, color: '#9b59b6', size: 1.0, defaultUnlocked: false, isFrost: true, projType: 'iceOrb' }
 };
@@ -1069,6 +1174,10 @@ function summonAlly(classKey) {
     playSfx('summon');
     updateSummonButtonsUI();
     const starLv = getHeroLevels()[classKey] || 1;
+    // 喺 const starLv = getHeroLevels()[classKey] || 1; 下面加：
+    const dmgMult = classKey === 'archer'
+      ? (1 + (starLv - 1) * 0.55)   // 弓手：Lv1=7, Lv2=11, Lv3=15, Lv5=22, Lv8=34！
+      : (1 + (starLv - 1) * 0.25);  // 其他英雄維持原本成長
     let spawnY = (canvas.height * 0.75) + 15 + (Math.random() * 50 - 25);
     entities.push(new Entity(90, spawnY, 0, CLASSES[classKey], starLv));
   }
