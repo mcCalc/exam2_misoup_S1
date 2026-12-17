@@ -1212,16 +1212,6 @@
         let normalAnnouncementText = "🎉 歡迎來到 misoup 溫習網！連對答題可發動全場雷擊，升級英雄稱霸排行榜！";
         let seasonTimer = null;
 
-        async function loadGlobalAnnouncement() {
-            try {
-                const res = await fetch(`${GAS_URL}?action=getAnnouncement`);
-                const data = await res.json();
-                if (data && data.success && data.announcement) {
-                    normalAnnouncementText = data.announcement;
-                }
-            } catch (e) {}
-            startSeasonAnnouncementTimer();
-        }
 
         function startSeasonAnnouncementTimer() {
             const el = document.getElementById('global-marquee-text');
@@ -1639,6 +1629,7 @@
                 msg.innerText = "連線失敗，請檢查網路！";
             }
         }
+
         async function handleLogin() {
             const u = document.getElementById('auth-username').value.trim();
             const p = document.getElementById('auth-password').value.trim();
@@ -2106,5 +2097,4 @@
         }
     </script>
 </body>
-
 </html>
