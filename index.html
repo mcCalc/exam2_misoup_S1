@@ -794,6 +794,11 @@
     </div>
     <script>
         const GAS_URL = "https://script.google.com/macros/s/AKfycbxo9slU8Uy_5I5ey67G6Gm5WJ2iPo0edrkwIa59iOkkZS0R74vwy75t243kGYwS1XJl/exec"
+        // 👇 加入這 4 行：強制清空舊賽季快取，開啟 Season 1
+        if (localStorage.getItem("misoup_season") !== "S1") {
+            localStorage.clear();
+            localStorage.setItem("misoup_season", "S1");
+        }
         let currentUser = null;
         let isDirty = false;
         let isSyncing = false;
@@ -1207,8 +1212,11 @@
             saveUserData();
         };
         async function loadGlobalAnnouncement() {
-        // 目標時間：今晚 21:00 HKT (2026-12-17 21:00:00)
-        const SEASON_RESET_TIME = new Date("2026-12-17T21:00:00+08:00").getTime();
+            startSeasonAnnouncementTimer();
+        }
+
+        // 目標時間：今晚 2300 HKT (2026-12-17 23:00:00)
+        const SEASON_RESET_TIME = new Date("2026-12-17T23:00:00+08:00").getTime();
         let normalAnnouncementText = "🎉 歡迎來到 misoup 溫習網！連對答題可發動全場雷擊，升級英雄稱霸排行榜！";
         let seasonTimer = null;
 
@@ -1225,9 +1233,9 @@
                 if (diff > 0) {
                     const mins = Math.floor(diff / 60000);
                     const secs = Math.floor((diff % 60000) / 1000);
-                    el.innerText = `📢 【重要通知】今晚 21:00 將開啟新賽季 Season 1（保留 35% 舊金幣與總答對數，重置各科答對數/英雄/星級）！距離開始仲有：${mins} 分 ${secs} 秒 ⏳`;
+                    el.innerText = `📢 【重要通知】今晚 23:00 將開啟新賽季 Season 1（保留 35% 舊金幣與總答對數，重置各科答對數/英雄/星級）！距離開始仲有：${mins} 分 ${secs} 秒 ⏳`;
                 } else {
-                    // 過咗 21:00 自動轉返正常公告
+                    // 過咗 23:00 自動轉返正常公告
                     el.innerText = normalAnnouncementText;
                     if (seasonTimer) {
                         clearInterval(seasonTimer);
@@ -1689,7 +1697,7 @@
             document.getElementById('player-name-display').innerText = currentUser;
             localStorage.setItem('misoup_active_user', currentUser);
             updateGlobalUI();
-            isDirty = true;          // 👈 一登入即刻強制同步一次
+            isDirty = false;          // 👈 一登入即刻強制同步一次
             silentCloudSync();       // 👈 自動推佢上 Leaderboard
             loadLeaderboard();
             loadGlobalAnnouncement();
