@@ -379,13 +379,37 @@
             text-shadow: 1px 1px 2px #000;
             white-space: nowrap;
         }
+        /* 🎄 聖誕賽季專屬配色與飄雪 */
+        body {
+            background: radial-gradient(circle at top, #1b4332 0%, #081c15 60%, #1a090d 100%) !important;
+        }
+        .auth-box, .subject-card {
+            border-color: #dc2626 !important;
+            box-shadow: 0 8px 0 #14532d, 0 10px 25px rgba(220, 38, 38, 0.35) !important;
+        }
+        .marquee-box {
+            background: linear-gradient(90deg, #7f1d1d, #14532d, #7f1d1d) !important;
+            border-color: #fde047 !important;
+        }
+        .snowflake {
+            position: fixed;
+            top: -20px;
+            color: #fff;
+            user-select: none;
+            pointer-events: none;
+            z-index: 9999;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to { transform: translateY(105vh); }
+        }
     </style>
 </head>
 
 <body class="h-screen w-full overflow-hidden m-0 p-0 text-amber-100">
     <!-- 登入 / 註冊畫面 -->
     <div id="auth-screen" class="auth-screen">
-        <h1 class="text-3xl md:text-4xl font-bold text-[#c59b27] mb-2 drop-shadow">🥣 misoup 溫習網</h1>
+        <h1 class="text-3xl md:text-4xl font-bold text-[#c59b27] mb-2 drop-shadow">🎅 misoup 溫習網</h1>
         <p class="text-sm text-[#e6d5b8] mb-6">雲端帳戶同步版（每 5 秒自動於後台靜默同步存檔）</p>
         <div class="auth-box">
             <div>
@@ -614,7 +638,7 @@
     <div id="sidebar" class="fixed top-0 left-0 w-72 h-full bg-[#3e2723] text-[#f4e4bc] border-r-4 border-[#d4af37] shadow-2xl overflow-y-auto z-50">
         <div class="p-6 pt-20">
             <button type="button" onclick="goHome()" class="w-full text-left block mb-6 border-b-2 border-[#d4af37] pb-2 hover:opacity-80">
-                <h2 class="text-xl font-bold text-[#d4af37]">🥣 misoup 溫習網</h2>
+                <h2 class="text-xl font-bold text-[#d4af37]">🎅 misoup 溫習網</h2>
             </button>
             <div class="mb-6">
                 <h3 class="text-lg font-bold text-[#e6d5b8] mb-3">🏠 主頁與功能</h3>
@@ -668,7 +692,10 @@
                 </div>
             </div>
             <header class="text-center mb-6">
-                <h1 class="text-3xl md:text-5xl font-bold text-[#d4af37] mb-2 drop-shadow">🥣 misoup 溫習網</h1>
+                <h1 class="text-3xl md:text-4xl font-bold text-[#c59b27] mb-2 drop-shadow">
+                    🎅 misoup 溫習網 <span class="bg-[#8b0000] text-[#fde047] text-sm px-2.5 py-1 rounded-full border border-[#fde047] align-middle">🎄 Season 1 聖誕賽季</span>
+                </h1>
+
                 <div class="flex flex-wrap justify-center items-center gap-3 mt-2">
                     <div id="hero-rank-banner" class="inline-flex items-center gap-3 bg-[#3e2723] border-2 border-[#d4af37] px-4 py-1.5 rounded-full text-sm font-bold text-[#fde047] shadow">
                         <span id="rank-title-display">🎖️ Lv.1 見習學徒</span>
@@ -794,6 +821,10 @@
     </div>
     <script>
         const GAS_URL = "https://script.google.com/macros/s/AKfycbxo9slU8Uy_5I5ey67G6Gm5WJ2iPo0edrkwIa59iOkkZS0R74vwy75t243kGYwS1XJl/exec"
+        if (localStorage.getItem("misoup_season_ver") !== "S1_100") {
+            localStorage.clear();
+            localStorage.setItem("misoup_season_ver", "S1_100");
+        }
         // 👇 加入這 4 行：強制清空舊賽季快取，開啟 Season 1
         if (localStorage.getItem("misoup_season") !== "S1") {
             localStorage.clear();
@@ -1217,7 +1248,7 @@
 
         // 目標時間：今晚 2300 HKT (2026-12-17 23:00:00)
         const SEASON_RESET_TIME = new Date("2026-12-17T23:00:00+08:00").getTime();
-        let normalAnnouncementText = "🎉 歡迎來到 misoup 溫習網！連對答題可發動全場雷擊，升級英雄稱霸排行榜！";
+        let normalAnnouncementText = "🎄🎅【Season 1 聖誕賽季正式開戰】全員重置為 100 🪙 起步！英雄與排行榜已歸零，快來衝榜贏取聖誕榮譽！🎁";
         let seasonTimer = null;
 
 
@@ -2103,6 +2134,20 @@
         function closeProfileModal() {
             document.getElementById('profile-modal').classList.add('hidden');
         }
+        // ❄️ 聖誕飄雪特效
+        setInterval(() => {
+            const snow = document.createElement('div');
+            snow.className = 'snowflake';
+            snow.innerText = Math.random() > 0.5 ? '❄️' : '✨';
+            snow.style.left = Math.random() * 100 + 'vw';
+            snow.style.fontSize = (Math.random() * 12 + 10) + 'px';
+            snow.style.opacity = Math.random() * 0.7 + 0.3;
+            const duration = Math.random() * 4 + 4;
+            snow.style.animationDuration = duration + 's';
+            document.body.appendChild(snow);
+            setTimeout(() => snow.remove(), duration * 1000);
+        }, 450);
+
     </script>
 </body>
 </html>
