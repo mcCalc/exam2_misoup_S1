@@ -953,26 +953,28 @@
         }
         
         // 👗 4. 打開衣櫃換裝 / 購買造型
+                // 👗 4. 打開衣櫃換裝 / 購買造型
         function openWardrobeModal() {
+            pullLatestFromStorage();
             if (!playerData.extra) playerData.extra = {};
             if (!Array.isArray(playerData.extra.ownedSkins)) playerData.extra.ownedSkins = ["default"];
             const currentSkin = playerData.extra.skin || "default";
-        
+
             const grid = document.getElementById('wardrobe-grid');
             grid.innerHTML = Object.keys(SKIN_CATALOG).map(id => {
                 const item = SKIN_CATALOG[id];
                 const owned = playerData.extra.ownedSkins.includes(id);
                 const equipped = currentSkin === id;
-        
+
                 let btnHtml = "";
                 if (equipped) {
-                    btnHtml = `<button disabled class="w-full py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-        xs">✅ 穿戴中</button>`;
+                    btnHtml = `<button disabled class="w-full py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-xs">✅ 穿戴中</button>`;
                 } else if (owned) {
-                    btnHtml = `<button onclick="equipSkin('${id}')" class="w-full py-1.5 rounded-lg bg-amber-600 hover:bg-        amber-500 text-white font-bold text-xs">👕 立即換上</button>`;
+                    btnHtml = `<button onclick="equipSkin('${id}')" class="w-full py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs cursor-pointer">👕 立即換上</button>`;
                 } else {
-                    btnHtml = `<button onclick="buySkin('${id}')" class="w-full py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-yellow-200 font-bold text-xs">🪙 ${item.price} 解鎖</button>`;
+                    btnHtml = `<button onclick="buySkin('${id}')" class="w-full py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-yellow-200 font-bold text-xs cursor-pointer">🪙 ${item.price} 解鎖</button>`;
                 }
-        
+
                 return `
                     <div class="bg-[#081c15] border-2 ${equipped ? 'border-yellow-400' : 'border-emerald-700'} rounded-xl p-3 text-center flex flex-col justify-between">
                         <div>
@@ -984,34 +986,41 @@
                     </div>
                 `;
             }).join('');
-        
+
             document.getElementById('wardrobe-modal').classList.remove('hidden');
         }
-        
+
         function buySkin(id) {
+            pullLatestFromStorage();
             const item = SKIN_CATALOG[id];
             if (!item) return;
+            if (!Array.isArray(playerData.extra.ownedSkins)) playerData.extra.ownedSkins = ["default"];
+            if (playerData.extra.ownedSkins.includes(id)) {
+                equipSkin(id);
+                return;
+            }
             if ((playerData.coins || 0) < item.price) {
-                alert(`金幣不足！需要 ${item.price} 🪙`);
+                alert(`金幣不足！需要 ${item.price} 🪙（你目前有 ${playerData.coins || 0} 🪙）`);
                 return;
             }
             playerData.coins -= item.price;
             playerData.extra.ownedSkins.push(id);
             playerData.extra.skin = id;
+            saveUserData(); // 👈 關鍵：一定要呼叫 saveUserData() 存入本地並排隊同步雲端！
             updateGlobalUI();
-            isDirty = true;
-            silentCloudSync();
             openWardrobeModal();
-            loadLeaderboard();
+            setTimeout(loadLeaderboard, 800);
+            alert(`🎉 成功解鎖並穿上【${item.name}】！`);
         }
-        
+
         function equipSkin(id) {
+            pullLatestFromStorage();
             playerData.extra.skin = id;
-            isDirty = true;
-            silentCloudSync();
+            saveUserData(); // 👈 關鍵：存入本地並同步雲端
             openWardrobeModal();
-            loadLeaderboard();
+            setTimeout(loadLeaderboard, 800);
         }
+
 
         if (localStorage.getItem("misoup_season_ver") !== "S1_100") {
             localStorage.clear();
