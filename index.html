@@ -403,10 +403,69 @@
         @keyframes fall {
             to { transform: translateY(105vh); }
         }
+        /* 🎨 像素小人與三強頒獎台樣式 */
+        .podium-wrap {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding-top: 12px;
+        }
+        .podium-card {
+            flex: 1;
+            max-width: 150px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .podium-card:hover {
+            transform: translateY(-4px);
+        }
+        .podium-avatar {
+            animation: pixelFloat 2.2s ease-in-out infinite;
+            filter: drop-shadow(0 6px 6px rgba(0,0,0,0.45));
+        }
+        @keyframes pixelFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .podium-base-1 {
+            background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+            color: #422006;
+            height: 92px;
+            border-radius: 12px 12px 6px 6px;
+            border: 2px solid #fef08a;
+            box-shadow: 0 4px 12px rgba(234, 179, 8, 0.4);
+        }
+        .podium-base-2 {
+            background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
+            color: #0f172a;
+            height: 74px;
+            border-radius: 12px 12px 6px 6px;
+            border: 2px solid #f8fafc;
+        }
+        .podium-base-3 {
+            background: linear-gradient(180deg, #fdba74 0%, #ea580c 100%);
+            color: #431407;
+            height: 62px;
+            border-radius: 12px 12px 6px 6px;
+            border: 2px solid #fed7aa;
+        }
     </style>
 </head>
 
 <body class="h-screen w-full overflow-hidden m-0 p-0 text-amber-100">
+    <!-- 👗 聖誕衣櫃換裝彈窗 -->
+    <div id="wardrobe-modal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+        <div class="bg-[#143628] border-4 border-red-500 rounded-2xl max-w-md w-full p-5 text-amber-50 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-emerald-600 pb-3 mb-4">
+                <h3 class="text-xl font-extrabold text-amber-300">👗 英雄衣櫃 & 聖誕限定造型</h3>
+            <button onclick="document.getElementById('wardrobe-modal').classList.add('hidden')" class="text-2xl leading-none text-amber-200 hover:text-white">&times;</button>
+           </div>
+            <div id="wardrobe-grid" class="grid grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+        </div>
+    </div>
     <!-- 登入 / 註冊畫面 -->
     <div id="auth-screen" class="auth-screen">
         <h1 class="text-3xl md:text-4xl font-bold text-[#c59b27] mb-2 drop-shadow">🎅 misoup 溫習網</h1>
@@ -744,6 +803,8 @@
                         <div class="flex justify-between items-center border-b-2 border-[#c59b27] pb-2 mb-2">
                             <h2 id="lb-title" class="text-lg font-bold text-[#8b0000]">🏆 全服玩家金幣排行榜</h2>
                             <button onclick="loadLeaderboard()" class="text-xs bg-[#4a2511] text-[#fdf6e2] px-2.5 py-1 rounded font-bold">🔄 刷新</button>
+                            <button onclick="openWardrobeModal()" class="px-3 py-1 rounded-lg bg-red-700 hover:bg-red-600 text-yellow-200 font-bold text-xs shadow">👗 造型衣櫃</button>
+
                         </div>
 
                         <!-- 排行榜分類切換列 -->
@@ -757,6 +818,9 @@
                             <button class="lb-tab px-2.5 py-1 rounded-md text-xs font-bold border border-[#3e2723] bg-[#5c3a21] text-[#f4e4bc]" onclick="switchLbTab('math', this)">數</button>
                             <button class="lb-tab px-2.5 py-1 rounded-md text-xs font-bold border border-[#3e2723] bg-[#5c3a21] text-[#f4e4bc]" onclick="switchLbTab('gs', this)">常</button>
                         </div>
+                        
+                        <!-- 🏆 前三名像素小人頒獎台 -->
+                        <div id="leaderboard-podium" class="podium-wrap"></div>
 
                         <div id="leaderboard-list" class="space-y-2 text-sm">
                             <div class="text-center opacity-70 py-6">⏳ 正在載入雲端排行榜...</div>
@@ -821,6 +885,134 @@
     </div>
     <script>
         const GAS_URL = "https://script.google.com/macros/s/AKfycbxo9slU8Uy_5I5ey67G6Gm5WJ2iPo0edrkwIa59iOkkZS0R74vwy75t243kGYwS1XJl/exec"
+        // 🎨 1. 服裝造型資料庫（含聖誕限定款！）
+        const SKIN_CATALOG = {
+            default: { name: "見習實習生", price: 0, hat: "#1e293b", visor: "#38bdf8", body: "#475569", trim: "#94a3b8", desc: "預設特工制服" },
+            santa:   { name: "🎅 聖誕老人裝", price: 80, hat: "#dc2626", visor: "#ffffff", body: "#dc2626", trim: "#fde047", desc: "Season 1 聖誕限定！" },
+            elf:     { name: "🎄 聖誕小精靈", price: 60, hat: "#15803d", visor: "#fde047", body: "#16a34a", trim: "#dc2626", desc: "節日綠紅配色" },
+            gold:    { name: "👑 黃金戰神甲", price: 200, hat: "#eab308", visor: "#fef08a", body: "#ca8a04", trim: "#ffffff", desc: "榜首專屬榮耀金甲" },
+            cyber:   { name: "⚡ 霓虹賽博裝", price: 150, hat: "#312e81", visor: "#f43f5e", body: "#1e1b4b", trim: "#22d3ee", desc: "未來科技感裝甲" }
+        };
+
+        // 🎨 2. 根據 skin ID 生成像素小人 SVG（跟截圖同款方塊像素風！）
+        function renderPixelAvatarSVG(skinId = "default", size = 64) {
+            const s = SKIN_CATALOG[skinId] || SKIN_CATALOG.default;
+            return `
+            <svg width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges" class="mx-auto inline-block">
+                <!-- 帽子/頭盔 -->
+                <rect x="4" y="1" width="8" height="2" fill="${s.hat}"/>
+                <rect x="3" y="3" width="10" height="1" fill="${s.trim}"/>
+                <!-- 臉部與護目鏡 -->
+                <rect x="4" y="4" width="8" height="4" fill="#fed7aa"/>
+                <rect x="5" y="5" width="2" height="1" fill="#0f172a"/>
+                <rect x="9" y="5" width="2" height="1" fill="#0f172a"/>
+                <rect x="4" y="4" width="8" height="1" fill="${s.visor}" opacity="0.6"/>
+                <!-- 身體裝甲 -->
+                <rect x="3" y="8" width="10" height="5" fill="${s.body}"/>
+                <rect x="6" y="8" width="4" height="5" fill="${s.trim}"/>
+                <!-- 雙手 -->
+                <rect x="2" y="9" width="1" height="3" fill="#fed7aa"/>
+                <rect x="13" y="9" width="1" height="3" fill="#fed7aa"/>
+                <!-- 雙腳 -->
+                <rect x="4" y="13" width="3" height="3" fill="#1e293b"/>
+                <rect x="9" y="13" width="3" height="3" fill="#1e293b"/>
+            </svg>`;
+        }
+        
+        // 🏆 3. 渲染前三名頒獎台（在你的 loadLeaderboard 拿到 list 後呼叫 renderPodium(list)）
+        function renderPodium(list) {
+            const podium = document.getElementById('leaderboard-podium');
+            if (!podium || !list || list.length === 0) return;
+        
+            // 頒獎台順序：左邊第 2 名、中間第 1 名、右邊第 3 名
+            const order = [
+                { idx: 1, rank: 2, medal: "🥈", baseClass: "podium-base-2", avatarSize: 62 },
+                { idx: 0, rank: 1, medal: "🥇", baseClass: "podium-base-1", avatarSize: 78 },
+                { idx: 2, rank: 3, medal: "🥉", baseClass: "podium-base-3", avatarSize: 56 }
+            ];
+        
+            podium.innerHTML = order.map(slot => {
+                const u = list[slot.idx];
+                if (!u) return `<div class="podium-card"></div>`;
+                const skinId = u.skin || "default";
+                const rankObj = getRankInfo(Number(u.totalCorrect) || 0);
+                const realTitle = `Lv.${rankObj.current.lv} ${rankObj.current.title}`;
+                const icon = (LB_META[lbMetric] && LB_META[lbMetric].icon) || '🪙';
+                return `
+                    <div class="podium-card" onclick="openPlayerProfile('${u.username}')">
+                        <div class="podium-avatar mb-1">${renderPixelAvatarSVG(skinId, slot.avatarSize)}</div>
+                        <div class="font-extrabold text-xs md:text-sm text-amber-950 truncate px-1">${u.username}</div>
+                        <div class="text-[10px] text-emerald-800 font-bold mb-1 truncate">${realTitle}</div>
+                        <div class="${slot.baseClass} flex flex-col justify-center items-center px-1">
+                            <div class="font-black text-sm md:text-base">${slot.medal} 第 ${slot.rank} 名</div>
+                            <div class="text-xs font-extrabold">${icon} ${getLbPlayerValue(u)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // 👗 4. 打開衣櫃換裝 / 購買造型
+        function openWardrobeModal() {
+            if (!playerData.extra) playerData.extra = {};
+            if (!Array.isArray(playerData.extra.ownedSkins)) playerData.extra.ownedSkins = ["default"];
+            const currentSkin = playerData.extra.skin || "default";
+        
+            const grid = document.getElementById('wardrobe-grid');
+            grid.innerHTML = Object.keys(SKIN_CATALOG).map(id => {
+                const item = SKIN_CATALOG[id];
+                const owned = playerData.extra.ownedSkins.includes(id);
+                const equipped = currentSkin === id;
+        
+                let btnHtml = "";
+                if (equipped) {
+                    btnHtml = `<button disabled class="w-full py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-        xs">✅ 穿戴中</button>`;
+                } else if (owned) {
+                    btnHtml = `<button onclick="equipSkin('${id}')" class="w-full py-1.5 rounded-lg bg-amber-600 hover:bg-        amber-500 text-white font-bold text-xs">👕 立即換上</button>`;
+                } else {
+                    btnHtml = `<button onclick="buySkin('${id}')" class="w-full py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-yellow-200 font-bold text-xs">🪙 ${item.price} 解鎖</button>`;
+                }
+        
+                return `
+                    <div class="bg-[#081c15] border-2 ${equipped ? 'border-yellow-400' : 'border-emerald-700'} rounded-xl p-3 text-center flex flex-col justify-between">
+                        <div>
+                            <div class="my-1">${renderPixelAvatarSVG(id, 58)}</div>
+                            <div class="font-extrabold text-sm text-amber-200">${item.name}</div>
+                            <div class="text-[11px] text-emerald-300/80 mb-2">${item.desc}</div>
+                        </div>
+                        ${btnHtml}
+                    </div>
+                `;
+            }).join('');
+        
+            document.getElementById('wardrobe-modal').classList.remove('hidden');
+        }
+        
+        function buySkin(id) {
+            const item = SKIN_CATALOG[id];
+            if (!item) return;
+            if ((playerData.coins || 0) < item.price) {
+                alert(`金幣不足！需要 ${item.price} 🪙`);
+                return;
+            }
+            playerData.coins -= item.price;
+            playerData.extra.ownedSkins.push(id);
+            playerData.extra.skin = id;
+            updateGlobalUI();
+            isDirty = true;
+            silentCloudSync();
+            openWardrobeModal();
+            loadLeaderboard();
+        }
+        
+        function equipSkin(id) {
+            playerData.extra.skin = id;
+            isDirty = true;
+            silentCloudSync();
+            openWardrobeModal();
+            loadLeaderboard();
+        }
+
         if (localStorage.getItem("misoup_season_ver") !== "S1_100") {
             localStorage.clear();
             localStorage.setItem("misoup_season_ver", "S1_100");
@@ -1508,31 +1700,32 @@
             const container = document.getElementById("leaderboard-list");
             if (!container) return;
             container.innerHTML = `<div class="text-center py-6 text-amber-900 font-bold">⏳ 正在載入雲端排行榜...</div>`;
+    try {
+        // 同時兼容 data.list 同 data.leaderboard
+        const res = await fetch(`${GAS_URL}?action=getLeaderboard&category=coins&limit=50`);
+        const data = await res.json();
+        const arr = Array.isArray(data.list) ? data.list : (Array.isArray(data.leaderboard) ? data.leaderboard : null);
 
-            try {
-                // 同時相容 data.list 同 data.leaderboard
-                const res = await fetch(`${GAS_URL}?action=getLeaderboard&category=coins&limit=50`);
-                const data = await res.json();
-                const arr = Array.isArray(data.list) ? data.list : (Array.isArray(data.leaderboard) ? data.leaderboard : null);
-
-                if (!data.success || !arr) {
-                    container.innerHTML = `<div class="text-center py-6 text-red-700 font-bold">❌ 載入失敗，請稍後再試</div>`;
-                    return;
-                }
-
-                leaderboardData = arr;
-                lbStatsMap = {};
-                arr.forEach(row => {
-                    if (row && row.username) lbStatsMap[row.username] = row;
-                });
-
-                lbCurrentPage = 1;
-                renderLeaderboardPage();
-            } catch (err) {
-                console.error("Leaderboard Error：", err);
-                container.innerHTML = `<div class="text-center py-6 text-red-700 font-bold">❌ 連線失敗</div>`;
-            }
+        if (!data.success || !arr) {
+            container.innerHTML = `<div class="text-center py-6 text-red-700 font-bold">❌ 載入失敗，請稍後再試</div>`;
+            return;
         }
+
+        leaderboardData = arr;
+        lbStatsMap = {};
+        arr.forEach(row => {
+            if (row && row.username) lbStatsMap[row.username] = row;
+        });
+
+        renderPodium(leaderboardData); // 👈 加上這行：畫出前三名像素小人頒獎台！
+        lbCurrentPage = 1;
+        renderLeaderboardPage();
+    } catch (err) {
+        console.error("Leaderboard Error:", err);
+        container.innerHTML = `<div class="text-center py-6 text-red-700 font-bold">❌ 連線失敗</div>`;
+    }
+}
+
 
         async function switchLbTab(metric, btn) {
             lbMetric = metric;
@@ -1571,7 +1764,7 @@
             renderLeaderboardPage();
         }
 
-        function renderLeaderboardPage() {
+                function renderLeaderboardPage() {
             const container = document.getElementById("leaderboard-list");
             if (!container) return;
 
@@ -1582,11 +1775,40 @@
 
             // 依目前揀緊嘅分類重新排序
             const sorted = [...leaderboardData].sort((a, b) => getLbPlayerValue(b) - getLbPlayerValue(a));
+            const icon = (LB_META[lbMetric] && LB_META[lbMetric].icon) || '🪙';
+
+            // 🏆 渲染前三名像素小人頒獎台（左2、中1、右3）
+            const podiumEl = document.getElementById("leaderboard-podium");
+            if (podiumEl && typeof renderPixelAvatarSVG === "function") {
+                const slots = [
+                    { idx: 1, rank: 2, medal: "🥈", baseClass: "podium-base-2", size: 60 },
+                    { idx: 0, rank: 1, medal: "🥇", baseClass: "podium-base-1", size: 76 },
+                    { idx: 2, rank: 3, medal: "🥉", baseClass: "podium-base-3", size: 54 }
+                ];
+                podiumEl.innerHTML = slots.map(s => {
+                    const u = sorted[s.idx];
+                    if (!u) return `<div class="podium-card"></div>`;
+                    const safeName = String(u.username || "").replace(/'/g, "\\'");
+                    const skinId = u.skin || "default";
+                    const rankObj = getRankInfo(Number(u.totalCorrect) || 0);
+                    const realTitle = `Lv.${rankObj.current.lv} ${rankObj.current.title}`;
+                    return `
+                        <div class="podium-card" onclick="openPlayerProfile('${safeName}')">
+                            <div class="podium-avatar mb-1">${renderPixelAvatarSVG(skinId, s.size)}</div>
+                            <div class="font-extrabold text-xs text-amber-950 truncate px-1">${u.username}</div>
+                            <div class="text-[10px] text-emerald-800 font-bold mb-1 truncate">${realTitle}</div>
+                            <div class="${s.baseClass} flex flex-col justify-center items-center px-1">
+                                <div class="font-black text-xs md:text-sm">${s.medal} 第 ${s.rank} 名</div>
+                                <div class="text-xs font-extrabold">${icon} ${getLbPlayerValue(u)}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
 
             const totalPages = Math.max(1, Math.ceil(sorted.length / LB_PAGE_SIZE));
             const start = (lbCurrentPage - 1) * LB_PAGE_SIZE;
             const slice = sorted.slice(start, start + LB_PAGE_SIZE);
-            const icon = (LB_META[lbMetric] && LB_META[lbMetric].icon) || '🪙';
 
             const rowsHtml = slice.map((u, i) => {
                 const rank = start + i + 1;
@@ -1605,10 +1827,15 @@
                 }
 
                 const safeName = String(u.username || "").replace(/'/g, "\\'");
+                const avatarHtml = (typeof renderPixelAvatarSVG === "function")
+                    ? renderPixelAvatarSVG(u.skin || "default", 32)
+                    : "";
+
                 return `
-                  <div onclick="openPlayerProfile('${safeName}')" class="flex items-center justify-between px-3 py-2.5 mb-2 rounded-xl border cursor-pointer hover:scale-[1.01] transition-transform ${rowStyle}">
-                    <div class="flex items-center gap-3 min-w-0">
+                  <div onclick="openPlayerProfile('${safeName}')" class="flex items-center justify-between px-3 py-2 mb-2 rounded-xl border cursor-pointer hover:scale-[1.01] transition-transform ${rowStyle}">
+                    <div class="flex items-center gap-2.5 min-w-0">
                       ${badge}
+                      <div class="shrink-0">${avatarHtml}</div>
                       <span class="font-bold text-amber-950 truncate hover:underline">${u.username}</span>
                     </div>
                     <span class="font-extrabold text-amber-800 whitespace-nowrap ml-2">${icon} ${getLbPlayerValue(u)}</span>
@@ -1632,6 +1859,7 @@
 
             container.innerHTML = rowsHtml + pagerHtml;
         }
+
         async function handleRegister() {
             const u = document.getElementById('auth-username').value.trim();
             const p = document.getElementById('auth-password').value.trim();
@@ -2147,7 +2375,8 @@
             document.body.appendChild(snow);
             setTimeout(() => snow.remove(), duration * 1000);
         }, 450);
-
     </script>
+
+
 </body>
 </html>
