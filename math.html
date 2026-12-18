@@ -834,23 +834,46 @@ function submitAnswer() {
 function processAnswer(val, inputEl) {
   const fb = document.getElementById('answer-feedback');
   const ans = currentQuestion.a;
+  const pData = getPlayerData();
+  const levels = getHeroLevels();
+
   if (normalizeAns(val) === normalizeAns(ans)) {
     playSfx('correct');
-    score++; correctStreak++; mana = Math.min(MAX_MANA, mana + 1);
-    updateUltUI(); updateComboHUD();
+    score++;
+    correctStreak++;
+
+    let manaGain = 1;
     let reward = correctStreak >= 2 ? 2 : 1;
+    let skillNote = '';
+
+    // ❄️ 英雄被動技能：解鎖「法師」後，數學科答對固定額外 +1 金幣；3星以上連對3題額外 +1 必殺能量
+    if (pData.unlocked && pData.unlocked.mage) {
+      const mageLv = levels.mage || 1;
+      reward += 1;
+      skillNote += ' ❄️法師共鳴+1🪙';
+      if (mageLv >= 3 && correctStreak % 3 === 0) {
+        manaGain += 1;
+        skillNote += ' ⚡+1能量';
+      }
+    }
+
+    mana = Math.min(MAX_MANA, mana + manaGain);
+    updateUltUI();
+    updateComboHUD();
+
     updatePlayerCoins(getPlayerCoins() + reward);
     if (window.parent && typeof window.parent.addCorrectCount === 'function') {
-      window.parent.addCorrectCount('chi');
+      window.parent.addCorrectCount('math');
     }
     if (currentMode === 'wrong') removeMathWrong(currentQuestion.q);
     if (currentMode === 'speed') {
       speedTimer += 3;
       updateSpeedTimerUI();
       // 極速賽答對直接派出雙倍速劍士衝鋒！
-      const starLv = getHeroLevels()['swordsman'] || 1;
+      const starLv = levels['swordsman'] || 1;
       const e = new Entity(90, (canvas.height * 0.75) + 10, 0, CLASSES['swordsman'], starLv);
-      e.baseSpeed *= 2; e.isHaste = true;
+      e.baseSpeed *= 2;
+      e.isHaste = true;
       entities.push(e);
       spawnBurstParticles(90, canvas.height * 0.75, '#fde047', 12);
     }
@@ -858,14 +881,25 @@ function processAnswer(val, inputEl) {
 
     if (inputEl) inputEl.disabled = true;
     fb.style.color = '#2e7d32';
-    fb.innerText = `✅ 正確！「${ans}」 (+${reward} 🪙${currentMode === 'speed' ? ' | +3秒⚡' : ''})`;
+    fb.innerText = `✅ 正確！「${ans}」 (+${reward} 🪙${skillNote}${currentMode === 'speed' ? ' | +3秒⚡' : ''})`;
     setTimeout(loadNextQuestion, 520);
   } else {
     playSfx('wrong');
-    correctStreak = 0; updateComboHUD(); wrongAttempts++;
+    correctStreak = 0;
+    updateComboHUD();
+    wrongAttempts++;
     addMathWrong(currentQuestion);
     reportWrongToCloud("數學科", currentQuestion.q, ans);
-    spawnEnemyMonster();
+
+    // 🏰 英雄被動技能：「城堡」達 3 星以上，第 1 次答錯自動抵擋敵軍增援
+    const castleLv = levels.castle || 1;
+    let blockedEnemy = false;
+    if (wrongAttempts === 1 && castleLv >= 3) {
+      blockedEnemy = true;
+    } else {
+      spawnEnemyMonster();
+    }
+
     fb.style.color = '#8b0000';
 
     if (currentQuestion.a === '會' || currentQuestion.a === '不會' || wrongAttempts >= 3) {
@@ -873,7 +907,8 @@ function processAnswer(val, inputEl) {
       if (inputEl) { inputEl.value = ans; inputEl.disabled = true; }
       setTimeout(loadNextQuestion, 1400);
     } else if (wrongAttempts === 1) {
-      fb.innerText = `❌ 回答錯誤，可按上方「💡 步驟提示」再試一次！`;
+      const shieldMsg = blockedEnemy ? `（🏰 城堡 Lv.${castleLv} 護盾抵擋了敵軍增援！）` : '';
+      fb.innerText = `❌ 回答錯誤，可按上方「💡 步驟提示」再試一次！${shieldMsg}`;
       if (inputEl) {
         inputEl.style.backgroundColor = '#FFEBEE';
         setTimeout(() => { inputEl.style.backgroundColor = 'rgba(255,255,255,0.92)'; inputEl.focus(); }, 280);

@@ -697,21 +697,37 @@ function submitAnswer() {
   const val = input.value.trim();
   if (!val) return;
 
+  const pData = getPlayerData();
+  const levels = getHeroLevels();
+
   if (normalizeEng(val) === normalizeEng(currentQuestion.ans)) {
     playSfx('correct');
     score++;
     correctStreak++;
     updateComboHUD();
+
     let reward = correctStreak >= 2 ? 2 : 1;
+    let skillNote = '';
+
+    // 🏹 英雄被動技能：解鎖「弓手」後，英文連對額外 +1 金幣（3星以上連對2題觸發，1~2星連對3題觸發）
+    if (pData.unlocked && pData.unlocked.archer) {
+      const archerLv = levels.archer || 1;
+      const reqStreak = archerLv >= 3 ? 2 : 3;
+      if (correctStreak >= reqStreak) {
+        reward += 1;
+        skillNote = ` 🏹弓手連擊+1🪙`;
+      }
+    }
+
     updatePlayerCoins(getPlayerCoins() + reward);
     if (window.parent && typeof window.parent.addCorrectCount === 'function') {
-        window.parent.addCorrectCount('chi');
+      window.parent.addCorrectCount('eng');
     }
     updateSummonButtonsUI();
 
     input.disabled = true;
     fb.style.color = '#2e7d32';
-    fb.innerText = `✅ 正確！「${currentQuestion.ans}」 (+${reward} 🪙)`;
+    fb.innerText = `✅ 正確！「${currentQuestion.ans}」 (+${reward} 🪙${skillNote})`;
     setTimeout(loadNextQuestion, 650);
   } else {
     playSfx('wrong');
@@ -719,12 +735,22 @@ function submitAnswer() {
     updateComboHUD();
     wrongAttempts++;
     reportWrongToCloud("英文科", `${currentQuestion.prefix}___${currentQuestion.suffix}`, currentQuestion.ans);
-    spawnEnemyMonster();
+
+    // 🛡️ 英雄被動技能：「盾戰士」達 3 星以上，第 1 次答錯自動抵擋敵軍增援
+    const defLv = levels.defender || 1;
+    let blockedEnemy = false;
+    if (wrongAttempts === 1 && defLv >= 3) {
+      blockedEnemy = true;
+    } else {
+      spawnEnemyMonster();
+    }
+
     fb.style.color = '#8b0000';
 
     if (wrongAttempts === 1) {
       speakText(currentQuestion.ans, 0.65);
-      fb.innerText = buildSmartFirstWrongHint(val, currentQuestion.ans);
+      const shieldMsg = blockedEnemy ? `（🛡️ 盾戰士 Lv.${defLv} 抵擋了敵軍增援！）` : '';
+      fb.innerText = buildSmartFirstWrongHint(val, currentQuestion.ans) + shieldMsg;
       input.style.backgroundColor = '#FFEBEE';
       setTimeout(() => { input.style.backgroundColor = 'rgba(255,255,255,0.85)'; input.focus(); }, 350);
     } else if (wrongAttempts === 2) {

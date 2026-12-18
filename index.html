@@ -751,6 +751,16 @@
                 </div>
             </div>
             <header class="text-center mb-6">
+                <div class="max-w-4xl mx-auto mb-5 bg-[#3e2723] border-4 border-[#dc2626] rounded-xl p-4 shadow-lg">
+                  <div class="flex justify-between items-center mb-1.5">
+                    <span id="raid-boss-name" class="font-extrabold text-[#fde047] text-base">🐉 全服討伐戰：聖誕考驗巨龍</span>
+                    <span id="raid-boss-hp-text" class="text-xs font-bold text-white">5000 / 5000 HP</span>
+                  </div>
+                  <div class="w-full bg-black/70 h-4 rounded-full overflow-hidden border border-[#d4af37]">
+                    <div id="raid-boss-bar" class="bg-gradient-to-r from-red-600 to-amber-500 h-full transition-all" style="width: 100%;"></div>
+                  </div>
+                </div>
+
                 <h1 class="text-3xl md:text-4xl font-bold text-[#c59b27] mb-2 drop-shadow">
                     🎅 misoup 溫習網 <span class="bg-[#8b0000] text-[#fde047] text-sm px-2.5 py-1 rounded-full border border-[#fde047] align-middle">🎄 Season 1 聖誕賽季</span>
                 </h1>
@@ -764,6 +774,38 @@
                     <button onclick="openHwModal()" class="bg-[#15803d] hover:bg-[#166534] text-white border-2 border-[#fde047] px-4 py-1.5 rounded-full text-sm font-bold shadow cursor-pointer">🎄 聖誕功課 ( <span id="hw-main-badge">0/0</span>) </button>
                     <button onclick="openLuckyWheel()" class="bg-[#16a34a] hover:bg-[#15803d] text-white border-2 border-[#fde047] px-4 py-1.5 rounded-full text-sm font-bold shadow cursor-pointer">🎡 每日幸運轉盤</button>
                 </div>
+            <!-- 🐉 第 1 點：全服組隊打 Boss（Co-op Raid） -->
+            <section class="mb-6 bg-[#3e2723] border-4 border-[#dc2626] rounded-xl p-4 shadow-xl">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">🐉</span>
+                        <div>
+                            <h2 id="raid-boss-name" class="font-extrabold text-[#fde047] text-base md:text-lg">全服討伐戰：聖誕考驗巨龍</h2>
+                            <p class="text-xs text-[#e6d5b8]">全服玩家在任何科目答對 1 題，自動對巨龍造成 15 點傷害！</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="raid-boss-hp-text" class="text-xs md:text-sm font-extrabold bg-black/60 text-white px-3 py-1 rounded-full border border-[#d4af37]">5000 / 5000 HP</span>
+                        <button id="btn-claim-raid" onclick="claimRaidReward()" class="hidden bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-bold px-3 py-1 rounded-full text-xs border border-[#fde047] shadow animate-bounce cursor-pointer">🎁 領取討伐寶箱 +20 🪙</button>
+                    </div>
+                </div>
+                <div class="w-full bg-black/80 h-4 rounded-full overflow-hidden border-2 border-[#d4af37]">
+                    <div id="raid-boss-bar" class="bg-gradient-to-r from-red-600 via-orange-500 to-amber-400 h-full transition-all duration-500" style="width: 100%;"></div>
+                </div>
+            </section>
+
+            <!-- 🎟️ 第 8 點：Season 1 聖誕賽季通行證進度條 -->
+            <section class="subject-card rounded-xl p-5 border-4 border-[#d4af37] shadow-lg mb-6">
+                <div class="flex flex-wrap justify-between items-center border-b-2 border-[#d4af37] pb-2 mb-3 gap-2">
+                    <div>
+                        <h2 class="text-lg font-bold text-[#8b0000]">🎟️ Season 1 聖誕賽季通行證 (Season Pass)</h2>
+                        <p class="text-xs opacity-80">累計答對指定題數，即可解鎖階段性聖誕金幣大獎！</p>
+                    </div>
+                    <span id="sp-total-label" class="text-xs font-bold bg-[#8b0000] text-[#fde047] px-3 py-1 rounded-full">本季累計：0 題</span>
+                </div>
+                <div id="season-pass-grid" class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center text-xs"></div>
+            </section>
+
             </header>
             <!-- 每日簽到任務板 + 全服金幣排行榜 -->
             <section class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
@@ -817,6 +859,8 @@
                             <button class="lb-tab px-2.5 py-1 rounded-md text-xs font-bold border border-[#3e2723] bg-[#5c3a21] text-[#f4e4bc]" onclick="switchLbTab('eng', this)">英</button>
                             <button class="lb-tab px-2.5 py-1 rounded-md text-xs font-bold border border-[#3e2723] bg-[#5c3a21] text-[#f4e4bc]" onclick="switchLbTab('math', this)">數</button>
                             <button class="lb-tab px-2.5 py-1 rounded-md text-xs font-bold border border-[#3e2723] bg-[#5c3a21] text-[#f4e4bc]" onclick="switchLbTab('gs', this)">常</button>
+                            <button class="lb-tab px-2.5 py-1 rounded-md text-xs font-bold border border-[#3e2723] bg-[#5c3a21] text-[#f4e4bc]" onclick="switchLbTab('dayStreak', this)">📅 簽到</button>
+
                         </div>
                         
                         <!-- 🏆 前三名像素小人頒獎台 -->
@@ -1702,8 +1746,10 @@
             chi:          { title: '🏆 中文科答對排行榜',   icon: '✍️' },
             eng:          { title: '🏆 英文科答對排行榜',   icon: '📖' },
             math:         { title: '🏆 數學科答對排行榜',   icon: '📐' },
-            gs:           { title: '🏆 常識科答對排行榜',   icon: '🌍' }
+            gs:           { title: '🏆 常識科答對排行榜',   icon: '🌍' },
+            dayStreak:    { title: '🏆 每日連續簽到排行榜', icon: '📅' }
         };
+
 
         async function loadLeaderboard() {
             const container = document.getElementById("leaderboard-list");
@@ -1970,6 +2016,7 @@
             loadLeaderboard();
             loadGlobalAnnouncement();
             loadCloudHomework();
+            loadRaidBoss();
         }
         window.addEventListener('DOMContentLoaded', () => {
             loadSettings();
@@ -2026,6 +2073,7 @@
             document.getElementById('rank-progress-display').innerText = rank.next ? `累計答對: ${total} 題（距離「${rank.next.title}」還差 ${rank.next.min - total} 題）` : `累計答對: ${total} 題（已達最高榮譽稱號！）`;
             updateDailyUI();
             updateHwBadges();
+            renderSeasonPass();
         }
         let currentShopTab = 1;
 
@@ -2345,9 +2393,14 @@
             if (subject && playerData.extra.subjectStats[subject] !== undefined) {
                 playerData.extra.subjectStats[subject] += 1;
             }
+            fetch(`${GAS_URL}?action=hitRaidBoss&dmg=15`).then(r => r.json()).then(d => {
+                if (d.success) updateRaidBossUI(d.hp, 5000);
+            }).catch(() => {});
+
 
             updateGlobalUI();
             saveUserData();
+            hitRaidBoss(15);
         };
     function openPlayerProfile(username) {
             const u = lbStatsMap[username] || leaderboardData.find(x => x.username === username) || {};
@@ -2384,6 +2437,119 @@
             document.body.appendChild(snow);
             setTimeout(() => snow.remove(), duration * 1000);
         }, 450);
+        // ==================== 🐉 第 1 點：全服 Raid Boss 邏輯 ====================
+        let currentRaidState = { hp: 5000, maxHp: 5000, round: 1 };
+
+        function updateRaidBossUI(hp, maxHp, name, round) {
+            currentRaidState = { hp, maxHp, round: round || 1 };
+            const nameEl = document.getElementById('raid-boss-name');
+            const hpEl = document.getElementById('raid-boss-hp-text');
+            const barEl = document.getElementById('raid-boss-bar');
+            const claimBtn = document.getElementById('btn-claim-raid');
+
+            if (nameEl && name) nameEl.innerText = `🐉 全服討伐戰：${name} (第 ${currentRaidState.round} 輪)`;
+            if (hpEl) hpEl.innerText = `${hp} / ${maxHp} HP`;
+            if (barEl) barEl.style.width = `${Math.max(0, Math.min(100, (hp / maxHp) * 100))}%`;
+
+            ensureStructures();
+            if (!playerData.extra.raidClaimedRound) playerData.extra.raidClaimedRound = 0;
+
+            if (claimBtn) {
+                if (hp <= 0 && playerData.extra.raidClaimedRound < currentRaidState.round) {
+                    claimBtn.classList.remove('hidden');
+                } else {
+                    claimBtn.classList.add('hidden');
+                }
+            }
+        }
+
+        async function loadRaidBoss() {
+            try {
+                const res = await fetch(`${GAS_URL}?action=getRaidBoss`);
+                const data = await res.json();
+                if (data && data.success) {
+                    updateRaidBossUI(Number(data.hp), Number(data.maxHp) || 5000, data.name, Number(data.round) || 1);
+                }
+            } catch (e) {}
+        }
+
+        async function hitRaidBoss(dmg = 15) {
+            try {
+                const res = await fetch(`${GAS_URL}?action=hitRaidBoss&dmg=${dmg}`);
+                const data = await res.json();
+                if (data && data.success) {
+                    updateRaidBossUI(Number(data.hp), Number(data.maxHp) || 5000, data.name, Number(data.round) || 1);
+                }
+            } catch (e) {}
+        }
+
+        function claimRaidReward() {
+            pullLatestFromStorage();
+            if (currentRaidState.hp > 0) return;
+            if ((playerData.extra.raidClaimedRound || 0) >= currentRaidState.round) return;
+
+            playerData.extra.raidClaimedRound = currentRaidState.round;
+            playerData.coins += 20;
+            saveUserData();
+            updateGlobalUI();
+            updateRaidBossUI(currentRaidState.hp, currentRaidState.maxHp, null, currentRaidState.round);
+            loadLeaderboard();
+            alert("🎉 恭喜！全服成功擊敗聖誕巨龍，你獲得了 +20 枚討伐寶箱金幣！");
+        }
+
+        // ==================== 🎟️ 第 8 點：Season Pass 通行證邏輯 ====================
+        const SP_TIERS = [
+            { id: "sp_10",  req: 10,  reward: 10, label: "青銅禮包 (10 題)" },
+            { id: "sp_25",  req: 25,  reward: 20, label: "白銀禮包 (25 題)" },
+            { id: "sp_50",  req: 50,  reward: 40, label: "黃金禮包 (50 題)" },
+            { id: "sp_100", req: 100, reward: 80, label: "聖誕傳說大獎 (100 題)" }
+        ];
+
+        function renderSeasonPass() {
+            ensureStructures();
+            if (!playerData.extra.spClaimed) playerData.extra.spClaimed = {};
+            const total = Number(playerData.extra.totalCorrect) || 0;
+            const lbl = document.getElementById('sp-total-label');
+            if (lbl) lbl.innerText = `本季累計：${total} 題`;
+
+            const grid = document.getElementById('season-pass-grid');
+            if (!grid) return;
+
+            grid.innerHTML = SP_TIERS.map(t => {
+                const claimed = !!playerData.extra.spClaimed[t.id];
+                const reached = total >= t.req;
+                let btnHtml = `<span class="block mt-2 py-1 rounded bg-gray-400 text-white font-bold">還差 ${t.req - total} 題</span>`;
+                if (claimed) {
+                    btnHtml = `<span class="block mt-2 py-1 rounded bg-gray-600 text-white font-bold">✓ 已領取</span>`;
+                } else if (reached) {
+                    btnHtml = `<button onclick="claimSpReward('${t.id}', ${t.reward})" class="w-full mt-2 py-1 rounded bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-bold shadow cursor-pointer">領取 +${t.reward} 🪙</button>`;
+                }
+
+                return `
+                    <div class="bg-white/85 p-3 rounded-lg border-2 ${reached ? 'border-[#2e7d32]' : 'border-[#c59b27]'} flex flex-col justify-between">
+                        <div>
+                            <div class="font-extrabold text-[#8b0000]">${t.label}</div>
+                            <div class="font-bold text-amber-800 mt-1 text-sm">+${t.reward} 🪙</div>
+                        </div>
+                        ${btnHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function claimSpReward(id, reward) {
+            pullLatestFromStorage();
+            if (!playerData.extra.spClaimed) playerData.extra.spClaimed = {};
+            if (playerData.extra.spClaimed[id]) return;
+
+            playerData.extra.spClaimed[id] = true;
+            playerData.coins += reward;
+            saveUserData();
+            updateGlobalUI();
+            loadLeaderboard();
+            alert(`🎟️ 恭喜解鎖賽季通行證獎勵，獲得 +${reward} 枚金幣！`);
+        }
+
     </script>
 
 

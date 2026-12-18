@@ -799,8 +799,21 @@ function handleCorrectAnswer(msgText) {
     }
   }
 
-  let reward = correctStreak >= 2 ? 2 : 1;
   let p = getPlayerData();
+  const levels = getHeroLevels();
+  let reward = correctStreak >= 2 ? 2 : 1;
+  let skillNote = '';
+
+  // ✨ 英雄被動技能：解鎖「牧師」後，常識科答對機率額外 +1 金幣（每星 +5% 機率）
+  if (p.unlocked && p.unlocked.cleric) {
+    const clericLv = levels.cleric || 1;
+    const bonusChance = 0.20 + clericLv * 0.05; // 1星 25% ~ 5星 45%
+    if (Math.random() < bonusChance) {
+      reward += 1;
+      skillNote = ' ✨牧師祝福+1🪙';
+    }
+  }
+
   p.coins = Math.max(0, (Number(p.coins) || 0) + reward);
   p.extra = p.extra || {};
   p.extra.totalCorrect = (Number(p.extra.totalCorrect) || 0) + 1;
@@ -811,15 +824,16 @@ function handleCorrectAnswer(msgText) {
   p.extra.subjectStats = p.extra.subjectStats || { gs: 0, chi: 0, math: 0, eng: 0 };
   p.extra.subjectStats.gs = (Number(p.extra.subjectStats.gs) || 0) + 1;
   savePlayerData(p);
+
   if (window.parent && typeof window.parent.addCorrectCount === 'function') {
-    window.parent.addCorrectCount('chi');
+    window.parent.addCorrectCount('gs');
   }
   updateSummonButtonsUI();
 
   const fb = document.getElementById('answer-feedback');
   if (fb) {
     fb.style.color = '#2e7d32';
-    fb.innerText = `${msgText} (+${reward} 🪙)${wpmText}`;
+    fb.innerText = `${msgText} (+${reward} 🪙${skillNote})${wpmText}`;
   }
   setTimeout(loadNextQuestion, 680);
 }
@@ -842,11 +856,21 @@ function submitFillAnswer() {
     updateComboHUD();
     wrongAttempts++;
     reportWrongToCloud("常識科", `${currentQuestion.prefix}___${currentQuestion.suffix}`, currentQuestion.ans);
-    spawnEnemyMonster();
+
+    // 🛡️ 英雄被動技能：「盾戰士」達 3 星以上，第 1 次答錯自動抵擋敵軍增援
+    const defLv = getHeroLevels().defender || 1;
+    let blockedEnemy = false;
+    if (wrongAttempts === 1 && defLv >= 3) {
+      blockedEnemy = true;
+    } else {
+      spawnEnemyMonster();
+    }
+
     fb.style.color = '#8b0000';
 
     if (wrongAttempts === 1) {
-      fb.innerText = buildSmartFirstWrongHint(val, currentQuestion.ans);
+      const shieldMsg = blockedEnemy ? `（🛡️ 盾戰士 Lv.${defLv} 抵擋了敵軍增援！）` : '';
+      fb.innerText = buildSmartFirstWrongHint(val, currentQuestion.ans) + shieldMsg;
       input.style.backgroundColor = '#FFEBEE';
       setTimeout(() => { input.style.backgroundColor = 'rgba(255,255,255,0.85)'; input.focus(); }, 350);
     } else if (wrongAttempts === 2) {
@@ -874,13 +898,25 @@ function submitMcAnswer(chosenOpt, btnEl) {
     playSfx('wrong');
     correctStreak = 0;
     updateComboHUD();
+    wrongAttempts++;
     reportWrongToCloud("常識科", currentQuestion.q, currentQuestion.ans);
-    spawnEnemyMonster();
+
+    // 🛡️ 英雄被動技能：「盾戰士」達 3 星以上，第 1 次答錯自動抵擋敵軍增援
+    const defLv = getHeroLevels().defender || 1;
+    let blockedEnemy = false;
+    if (wrongAttempts === 1 && defLv >= 3) {
+      blockedEnemy = true;
+    } else {
+      spawnEnemyMonster();
+    }
+
     btnEl.disabled = true;
     btnEl.style.background = '#fecaca';
     btnEl.style.borderColor = '#8b0000';
     fb.style.color = '#8b0000';
-    fb.innerText = `❌ 選錯了！敵軍增援已出動，請重新選擇！`;
+    fb.innerText = blockedEnemy
+      ? `❌ 選錯了！但 🛡️ 盾戰士 Lv.${defLv} 擋住了敵軍增援，請重新選擇！`
+      : `❌ 選錯了！敵軍增援已出動，請重新選擇！`;
   }
 }
 

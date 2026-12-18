@@ -978,22 +978,41 @@ function submitAnswer() {
   const val = input.value.trim();
   if (!val) return;
 
+  const pData = getPlayerData();
+  const levels = getHeroLevels();
   const ans = String(currentQuestion.ans || '').trim();
+
   if (val.toLowerCase() === ans.toLowerCase()) {
     playSfx('correct');
     score++;
     correctStreak++;
     updateComboHUD();
     removeMistake(currentQuestion);
+
     let reward = correctStreak >= 2 ? 2 : 1;
+    let skillNote = '';
+
+    // ✨ 英雄被動技能：解鎖「牧師」後，中文科答對機率額外 +1 金幣（每星 +5% 機率）
+    if (pData.unlocked && pData.unlocked.cleric) {
+      const clericLv = levels.cleric || 1;
+      const bonusChance = 0.20 + clericLv * 0.05; // 1星 25% ~ 5星 45%
+      if (Math.random() < bonusChance) {
+        reward += 1;
+        skillNote = ' ✨牧師祝福+1🪙';
+      }
+    }
+
     updatePlayerCoins(getPlayerCoins() + reward);
     if (window.parent && typeof window.parent.addCorrectCount === 'function') {
-        window.parent.addCorrectCount('chi');
+      window.parent.addCorrectCount('chi');
     }
     updateSummonButtonsUI();
-    if (txt) { txt.style.color = '#2e7d32'; txt.innerText = `✅ 正確！「${ans}」 (+${reward} 🪙)`; }
+    if (txt) {
+      txt.style.color = '#2e7d32';
+      txt.innerText = `✅ 正確！「${ans}」 (+${reward} 🪙${skillNote})`;
+    }
     input.disabled = true;
-    setTimeout(loadQuestion, 380);
+    setTimeout(loadQuestion, 450);
   } else {
     playSfx('wrong');
     correctStreak = 0;
@@ -1001,11 +1020,21 @@ function submitAnswer() {
     wrongAttempts++;
     recordMistake(currentQuestion);
     reportWrongToCloud("中文科", currentQuestion.sentence, ans);
-    spawnEnemyMonster();
+
+    // 🛡️ 英雄被動技能：「劍士」達 3 星以上，第 1 次答錯自動抵擋敵軍增援
+    const swordLv = levels.swordsman || 1;
+    let blockedEnemy = false;
+    if (wrongAttempts === 1 && swordLv >= 3) {
+      blockedEnemy = true;
+    } else {
+      spawnEnemyMonster();
+    }
+
     if (txt) txt.style.color = '#8b0000';
 
     if (wrongAttempts === 1) {
-      if (txt) txt.innerText = buildSmartFirstWrongHint(val, ans);
+      const shieldMsg = blockedEnemy ? '（🛡️ 劍士 Lv.' + swordLv + ' 抵擋了敵軍增援！）' : '';
+      if (txt) txt.innerText = buildSmartFirstWrongHint(val, ans) + shieldMsg;
       input.style.backgroundColor = '#FFEBEE';
       setTimeout(() => { input.style.backgroundColor = 'rgba(255,255,255,0.85)'; input.focus(); }, 350);
     } else if (wrongAttempts === 2) {
