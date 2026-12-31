@@ -181,7 +181,7 @@
 <div id="game-container">
 
   <div id="top-controls">
-    <button class="control-btn" onclick="openChiStudyOverlay()" title="查看26個詞語溫習表">📚 詞語表</button>
+    <button class="control-btn" onclick="openChiStudyOverlay()" title="查看詞語溫習表">📚 詞語表</button>
     <button class="control-btn" onclick="backToLobby()" title="返回中文模式大廳">📋 模式</button>
     <button id="mute-btn" class="control-btn" onclick="toggleMute()" title="音效開關">🔊</button>
     <button id="fullscreen-btn" class="control-btn" onclick="toggleFullscreen()" title="全螢幕">⛶</button>
@@ -189,21 +189,21 @@
 
   <div id="lobby-screen" class="overlay-screen">
     <h1 class="lobby-title">✍️ 中文不供詞填充 & RPG 戰鬥特訓 ✍️</h1>
-    <p class="lobby-sub">內建 26 個指定詞語溫習卡、部隊血條與投射物特效、錯第 1 次智能逐字提示！</p>
+    <p class="lobby-sub">內建指定詞語溫習卡、部隊血條與投射物特效、錯第 1 次智能逐字提示！</p>
 
     <div class="lobby-cards">
       <div class="lobby-card" onclick="openChiStudyOverlay()">
         <div>
-          <div class="card-title">📚 26 個指定詞語「生字溫習卡」</div>
-          <div class="card-desc">先溫習全部 26 個指定詞語與詞解，支援「遮罩背誦模式」自我測試後再出戰！</div>
+          <div class="card-title">📚 指定詞語「生字溫習卡」</div>
+          <div class="card-desc">先溫習全部定詞語與詞解，支援「遮罩背誦模式」自我測試後再出戰！</div>
         </div>
-        <div class="card-btn" style="background: #5c3a21;">開啟 26 詞溫習表 ➔</div>
+        <div class="card-btn" style="background: #5c3a21;">開啟溫習表 ➔</div>
       </div>
 
       <div class="lobby-card" onclick="startChineseBattle('normal')">
         <div>
           <div class="card-title">⚔️ 模式一：標準填充行軍特訓</div>
-          <div class="card-desc">自動載入雲端 Chi 分頁與 26 個指定詞語題庫，連對 2 題起金幣翻倍！</div>
+          <div class="card-desc">自動載入雲端 Chi 分頁與指定詞語題庫，連對 2 題起金幣翻倍！</div>
         </div>
         <div class="card-btn" style="background: var(--health-green);">進入標準特訓 ➔</div>
       </div>
@@ -223,7 +223,7 @@
     <div class="study-wrapper">
       <div class="flex flex-wrap justify-between items-center mb-3 pb-2 border-b-2 border-[#3e2723] gap-2">
         <div>
-          <h2 class="text-xl font-bold text-[#8b0000]">📚 中文不供詞填充：26 個指定詞語溫習表</h2>
+          <h2 class="text-xl font-bold text-[#8b0000]">📚 中文不供詞填充：指定詞語溫習表</h2>
           <p class="text-xs text-[#5c3a21]">點擊「開啟遮罩」可隱藏詞語，滑鼠移過去即可偷看測試！</p>
         </div>
         <div class="flex gap-2">
